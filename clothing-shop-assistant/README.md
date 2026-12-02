@@ -1,8 +1,10 @@
+Change: switched the default AI to Google Gemini (Claude still works if you set ANTHROPIC_API_KEY).
+
 # Men's Clothing Assistant
 
 A chat assistant for the **Men's Clothing** shop website. Customers can ask about products, prices, sizes in stock, materials, shipping and returns, and browse the catalog next to the chat.
 
-The assistant uses Claude and only answers from the shop's own data. It never makes up prices or stock, and it politely declines questions that aren't about the shop.
+The assistant uses Google Gemini (or Anthropic Claude) and only answers from the shop's own data. It never makes up prices or stock, and it politely declines questions that aren't about the shop.
 
 > The products in `data/products.json` are **fictional sample data**. Replace them with your real catalog.
 
@@ -11,7 +13,7 @@ The assistant uses Claude and only answers from the shop's own data. It never ma
 | File | What it does |
 |---|---|
 | `app.py` | Web server: the shop page, `/api/health`, `/api/products`, `/api/chat` |
-| `agent.py` | Sends the chat to Claude, runs the tools it asks for (max 6 rounds) |
+| `agent.py` | Sends the chat to Gemini (or Claude), runs the tools it asks for (max 6 rounds) |
 | `tools.py` | The 5 tools: search products, product details, check stock, delivery info, calculate shipping |
 | `instructions.md` | The assistant's rules and tone. Edit this to change how it behaves |
 | `data/products.json` | 26 sample products with sizes and stock |
@@ -25,8 +27,8 @@ The assistant uses Claude and only answers from the shop's own data. It never ma
 1. Install **Python 3.11 or newer**.
    - Windows: `winget install Python.Python.3.12`
    - Mac: `brew install python@3.12`
-2. Get an Anthropic API key at https://console.anthropic.com
-3. Copy `.env.example` to `.env` and put your key after `ANTHROPIC_API_KEY=`. Never share this file.
+2. Get a free Google Gemini API key at https://aistudio.google.com/apikey
+3. Copy `.env.example` to `.env` and put your key after `GEMINI_API_KEY=`. Never share this file.
 
 ## Run it
 
@@ -61,6 +63,7 @@ pytest -q
 - **Products / stock:** edit `data/products.json`
 - **Shipping and returns:** edit `data/delivery.json`
 - **How the assistant talks:** edit `instructions.md`
-- **Model:** the default is `claude-opus-5-5`. Set `CLAUDE_MODEL` in `.env` to change it. `CLAUDE_EFFORT` (low / medium / high) trades speed for thoroughness.
+- **Model:** the default is `gemini-3.8-flash`. If Google retires it or you get a "model wasn't found" message, set `GEMINI_MODEL` in `.env` to a current model.
+- **Use Claude instead:** put `ANTHROPIC_API_KEY` in `.env` (and `AI_PROVIDER=anthropic` if a Gemini key is also set). Default model `claude-opus-5-5`.
 
 Restart the app after editing.

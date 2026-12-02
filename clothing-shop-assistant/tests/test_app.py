@@ -117,14 +117,14 @@ def test_execute_tool_reports_errors():
     assert is_error
 
 
-# ---------- chat (AI faked) ----------
+# ---------- chat with Claude (AI faked) ----------
 
 def test_chat_stock_question_uses_check_stock():
     fake = FakeClient(
         response("tool_use", tool_block("check_stock", {"product": "oxford shirt", "size": "L"})),
         response("end_turn", text_block("Sorry, the Classic Oxford Shirt is sold out in L.")),
     )
-    result = agent.run_agent(ask("Do you have the oxford shirt in L?"), client=fake)
+    result = agent.run_agent(ask("Do you have the oxford shirt in L?"), client=fake, provider="anthropic")
     assert result["tools_used"] == ["check_stock"]
     assert "sold out" in result["reply"]
     tool_result = fake.calls[1][-1]["content"][0]
@@ -137,14 +137,14 @@ def test_chat_shipping_question_uses_calculate_shipping():
         response("tool_use", tool_block("calculate_shipping", {"order_total": 120})),
         response("end_turn", text_block("Standard shipping on $120 is free!")),
     )
-    result = agent.run_agent(ask("How much is shipping on $120?"), client=fake)
+    result = agent.run_agent(ask("How much is shipping on $120?"), client=fake, provider="anthropic")
     assert result["tools_used"] == ["calculate_shipping"]
     assert json.loads(fake.calls[1][-1]["content"][0]["content"])["free_shipping"] is True
 
 
 def test_chat_off_topic_is_declined_without_tools():
     fake = FakeClient(response("end_turn", text_block("I can only help with shopping at Men's Clothing.")))
-    result = agent.run_agent(ask("What's the weather today?"), client=fake)
+    result = agent.run_agent(ask("What's the weather today?"), client=fake, provider="anthropic")
     assert result["tools_used"] == []
     assert "only help" in result["reply"]
 
@@ -156,25 +156,108 @@ def test_chat_multiple_tools_in_one_turn():
                  tool_block("get_delivery_info", {}, "b")),
         response("end_turn", text_block("Yes, and delivery is 5-7 business days.")),
     )
-    result = agent.run_agent(ask("Crew tee in M and delivery time?"), client=fake)
+    result = agent.run_agent(ask("Crew tee in M and delivery time?"), client=fake, provider="anthropic")
     assert result["tools_used"] == ["check_stock", "get_delivery_info"]
     assert len(fake.calls[1][-1]["content"]) == 2  # both results sent back together
 
 
 def test_chat_stops_after_max_tool_rounds():
     loops = [response("tool_use", tool_block("get_delivery_info", {}, f"t{i}")) for i in range(agent.MAX_TOOL_ROUNDS + 1)]
-    result = agent.run_agent(ask("loop"), client=FakeClient(*loops))
+    result = agent.run_agent(ask("loop"), client=FakeClient(*loops), provider="anthropic")
     assert result["error"] and "too many steps" in result["reply"]
 
 
+def _no_keys(monkeypatch):
+    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "ANTHROPIC_API_KEY", "AI_PROVIDER"):
+        monkeypatch.delenv(k, raising=False)
+
+
 def test_missing_key_gives_friendly_message(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    _no_keys(monkeypatch)
     result = agent.run_agent(ask("hi"))
     assert result["error"] and ".env" in result["reply"]
 
 
 def test_chat_endpoint_without_key(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    _no_keys(monkeypatch)
     r = client.post("/api/chat", json={"messages": [{"role": "user", "content": "hi"}]})
     assert r.status_code == 200
     assert r.json()["error"] is True
+
+
+def test_provider_choice(monkeypatch):
+    _no_keys(monkeypatch)
+    assert agent.pick_provider() is None
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    assert agent.pick_provider() == "anthropic"
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    assert agent.pick_provider() == "gemini"  # Gemini wins when both are set
+    monkeypatch.setenv("AI_PROVIDER", "anthropic")
+    assert agent.pick_provider() == "anthropic"
+
+
+# ---------- chat with Gemini (AI faked) ----------
+
+from google.genai import types  # noqa: E402
+
+
+def g_text(text):
+    return types.GenerateContentResponse(candidates=[types.Candidate(
+        content=types.Content(role="model", parts=[types.Part(text=text)]))])
+
+
+def g_calls(*calls):
+    return types.GenerateContentResponse(candidates=[types.Candidate(content=types.Content(
+        role="model",
+        parts=[types.Part(function_call=types.FunctionCall(id=f"c{i}", name=n, args=a)) for i, (n, a) in enumerate(calls)]))])
+
+
+class FakeGemini:
+    def __init__(self, *responses):
+        self.responses = list(responses)
+        self.calls = []
+        self.models = SimpleNamespace(generate_content=self._gen)
+
+    def _gen(self, model, contents, config):
+        self.calls.append(list(contents))
+        return self.responses.pop(0)
+
+
+def test_gemini_stock_question_uses_check_stock():
+    fake = FakeGemini(g_calls(("check_stock", {"product": "oxford shirt", "size": "L"})),
+                      g_text("Sorry, the Classic Oxford Shirt is sold out in L."))
+    result = agent.run_agent(ask("Do you have the oxford shirt in L?"), client=fake, provider="gemini")
+    assert result == {"reply": "Sorry, the Classic Oxford Shirt is sold out in L.", "tools_used": ["check_stock"], "error": False}
+    fr = fake.calls[1][-1].parts[0].function_response
+    assert fr.name == "check_stock" and fr.id == "c0"
+    assert json.loads(fr.response["result"])["status"] == "sold out"
+
+
+def test_gemini_multiple_tools_and_history():
+    fake = FakeGemini(g_calls(("calculate_shipping", {"order_total": 120}), ("get_delivery_info", {})),
+                      g_text("Shipping is free on $120."))
+    history = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "Hello!"},
+               {"role": "user", "content": "Shipping on $120?"}]
+    result = agent.run_agent(history, client=fake, provider="gemini")
+    assert result["tools_used"] == ["calculate_shipping", "get_delivery_info"]
+    assert [c.role for c in fake.calls[0]] == ["user", "model", "user"]
+    assert len(fake.calls[1][-1].parts) == 2  # both results sent back together
+
+
+def test_gemini_tool_error_is_reported():
+    fake = FakeGemini(g_calls(("get_product", {"product": "Leather Trench Coat"})), g_text("We don't sell that."))
+    agent.run_agent(ask("trench coat?"), client=fake, provider="gemini")
+    assert "error" in fake.calls[1][-1].parts[0].function_response.response
+
+
+def test_gemini_off_topic_and_blocked():
+    fake = FakeGemini(g_text("I can only help with shopping at Men's Clothing."))
+    assert agent.run_agent(ask("Weather?"), client=fake, provider="gemini")["tools_used"] == []
+    blocked = FakeGemini(types.GenerateContentResponse(candidates=[]))
+    assert agent.run_agent(ask("bad"), client=blocked, provider="gemini")["reply"] == agent.SAFETY_MESSAGE
+
+
+def test_gemini_stops_after_max_tool_rounds():
+    loops = [g_calls(("get_delivery_info", {})) for _ in range(agent.MAX_TOOL_ROUNDS + 1)]
+    result = agent.run_agent(ask("loop"), client=FakeGemini(*loops), provider="gemini")
+    assert result["error"] and "too many steps" in result["reply"]

@@ -1,11 +1,11 @@
 {
   "app_name": "clothing-shop-assistant",
   "mode": "guided",
-  "provider": "anthropic",
-  "model": "claude-opus-5-5",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
   "created": "2026-12-02T04:46:22+00:00",
   "status": "tested",
-  "tests": "17 passed",
+  "tests": "23 passed",
   "source_files": [
     ".env.example",
     ".gitattributes",
@@ -23,5 +23,5 @@
     "tests/test_app.py",
     "tools.py"
   ],
-  "fingerprint": "f95c83e51dbb0971c06469ad0abe14fc73b6b8bcf644cfe5b460b8396ace8f90"
+  "fingerprint": "eb8db35c0cd550eacb46468864518b9b6334eff1d5f9facd91a279e76955d7e8"
 }

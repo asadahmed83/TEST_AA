@@ -1,9 +1,12 @@
-"""The AI part: sends the chat to Claude, runs the tools it asks for, and returns the reply."""
+"""The AI part: sends the chat to the AI, runs the tools it asks for, and returns the reply.
+
+Works with Google Gemini (GEMINI_API_KEY) or Anthropic Claude (ANTHROPIC_API_KEY).
+If both keys are set, Gemini is used unless AI_PROVIDER=anthropic.
+"""
 
 import os
 from pathlib import Path
 
-import anthropic
 from dotenv import load_dotenv
 
 from tools import TOOLS, execute_tool
@@ -11,8 +14,9 @@ from tools import TOOLS, execute_tool
 HERE = Path(__file__).parent
 load_dotenv(HERE / ".env")
 
-MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
-EFFORT = os.getenv("CLAUDE_EFFORT", "low")  # low keeps chat replies quick; raise to medium/high if answers feel thin
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
+CLAUDE_EFFORT = os.getenv("CLAUDE_EFFORT", "low")
 MAX_TOOL_ROUNDS = 6
 MAX_HISTORY = 20  # only the last 20 chat messages are sent, to keep requests small
 
@@ -20,8 +24,22 @@ SYSTEM_PROMPT = (HERE / "instructions.md").read_text(encoding="utf-8")
 
 NO_KEY_MESSAGE = (
     "The assistant isn't set up yet: no AI key was found. "
-    "Copy .env.example to .env, put your ANTHROPIC_API_KEY in it, then restart the app."
+    "Copy .env.example to .env, put your GEMINI_API_KEY in it, then restart the app."
 )
+SAFETY_MESSAGE = "Sorry, I can't help with that. I can answer questions about our clothes, stock and delivery."
+TOO_MANY_STEPS = "Sorry, that took too many steps. Could you ask a simpler question?"
+EMPTY_REPLY = "Sorry, I couldn't work that out. Could you rephrase your question?"
+
+
+def pick_provider():
+    choice = os.getenv("AI_PROVIDER", "").strip().lower()
+    if choice in ("gemini", "anthropic"):
+        return choice
+    if os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"):
+        return "gemini"
+    if os.getenv("ANTHROPIC_API_KEY"):
+        return "anthropic"
+    return None
 
 
 def _clean_history(history):
@@ -40,42 +58,123 @@ def _clean_history(history):
     return msgs
 
 
-def _text_of(response):
-    return "\n".join(b.text for b in response.content if b.type == "text").strip()
+def _result(reply, tools_used, error=False):
+    return {"reply": reply, "tools_used": tools_used, "error": error}
 
 
-def run_agent(history, client=None):
+def run_agent(history, client=None, provider=None):
     """history: list of {"role": "user"|"assistant", "content": str}, ending with the customer's question.
 
     Returns {"reply": str, "tools_used": [names], "error": bool}.
     """
     messages = _clean_history(history)
     if not messages or messages[-1]["role"] != "user":
-        return {"reply": "Please type a question.", "tools_used": [], "error": True}
+        return _result("Please type a question.", [], True)
+
+    provider = provider or pick_provider()
+    if provider is None:
+        return _result(NO_KEY_MESSAGE, [], True)
+    if provider == "gemini":
+        return _run_gemini(messages, client)
+    return _run_claude(messages, client)
+
+
+# ---------------- Google Gemini ----------------
+
+def _run_gemini(messages, client=None):
+    import httpx
+    from google import genai
+    from google.genai import errors, types
+
+    if client is None:
+        key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+        if not key:
+            return _result(NO_KEY_MESSAGE, [], True)
+        client = genai.Client(api_key=key)
+
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT,
+        tools=[types.Tool(function_declarations=[
+            types.FunctionDeclaration(name=t["name"], description=t["description"],
+                                      parameters_json_schema=t["input_schema"])
+            for t in TOOLS
+        ])],
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),  # we run the tools ourselves
+    )
+    contents = [
+        types.Content(role="user" if m["role"] == "user" else "model", parts=[types.Part(text=m["content"])])
+        for m in messages
+    ]
+
+    tools_used = []
+    try:
+        for round_no in range(MAX_TOOL_ROUNDS + 1):
+            response = client.models.generate_content(model=GEMINI_MODEL, contents=contents, config=config)
+
+            if not response.candidates or response.candidates[0].content is None:
+                return _result(SAFETY_MESSAGE, tools_used)
+
+            calls = response.function_calls or []
+            if calls:
+                if round_no == MAX_TOOL_ROUNDS:
+                    break  # still asking for tools after the limit
+                contents.append(response.candidates[0].content)  # keeps Gemini's thought signatures intact
+                parts = []
+                for call in calls:
+                    tools_used.append(call.name)
+                    output, is_error = execute_tool(call.name, dict(call.args or {}))
+                    payload = {"error": output} if is_error else {"result": output}
+                    parts.append(types.Part(function_response=types.FunctionResponse(
+                        id=call.id, name=call.name, response=payload)))
+                contents.append(types.Content(role="user", parts=parts))  # all results in one message
+                continue
+
+            text = "".join(p.text for p in (response.candidates[0].content.parts or []) if getattr(p, "text", None))
+            return _result(text.strip() or EMPTY_REPLY, tools_used)
+
+        return _result(TOO_MANY_STEPS, tools_used, True)
+
+    except errors.ClientError as e:
+        if e.code in (400, 401, 403) and "key" in str(e).lower():
+            return _result("The Gemini key in .env isn't valid. Check GEMINI_API_KEY and restart the app.", tools_used, True)
+        if e.code == 429:
+            return _result("The assistant is busy or the free quota is used up. Please try again in a minute.", tools_used, True)
+        if e.code == 404:
+            return _result(f"The model '{GEMINI_MODEL}' wasn't found. Set GEMINI_MODEL in .env to a current Gemini model.", tools_used, True)
+        return _result(f"The AI service returned an error ({e.code}). Please try again.", tools_used, True)
+    except errors.APIError as e:
+        return _result(f"The AI service returned an error ({e.code}). Please try again.", tools_used, True)
+    except httpx.TransportError:
+        return _result("Couldn't reach the AI service. Check your internet connection.", tools_used, True)
+
+
+# ---------------- Anthropic Claude ----------------
+
+def _run_claude(messages, client=None):
+    import anthropic
 
     if client is None:
         if not os.getenv("ANTHROPIC_API_KEY"):
-            return {"reply": NO_KEY_MESSAGE, "tools_used": [], "error": True}
+            return _result(NO_KEY_MESSAGE, [], True)
         client = anthropic.Anthropic()
 
     tools_used = []
     try:
         for round_no in range(MAX_TOOL_ROUNDS + 1):
             response = client.beta.messages.create(
-                model=MODEL,
+                model=CLAUDE_MODEL,
                 max_tokens=16000,
                 system=SYSTEM_PROMPT,
                 tools=TOOLS,
                 messages=messages,
-                output_config={"effort": EFFORT},
+                output_config={"effort": CLAUDE_EFFORT},
                 # If the model declines a request for policy reasons, the API retries on a fallback model.
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
             )
 
             if response.stop_reason == "refusal":
-                return {"reply": "Sorry, I can't help with that. I can answer questions about our clothes, stock and delivery.",
-                        "tools_used": tools_used, "error": False}
+                return _result(SAFETY_MESSAGE, tools_used)
 
             if response.stop_reason == "pause_turn":
                 messages.append({"role": "assistant", "content": response.content})
@@ -95,23 +194,16 @@ def run_agent(history, client=None):
                 messages.append({"role": "user", "content": results})  # all results in one message
                 continue
 
-            reply = _text_of(response)
-            if not reply:
-                reply = "Sorry, I couldn't work that out. Could you rephrase your question?"
-            return {"reply": reply, "tools_used": tools_used, "error": False}
+            reply = "\n".join(b.text for b in response.content if b.type == "text").strip()
+            return _result(reply or EMPTY_REPLY, tools_used)
 
-        return {"reply": "Sorry, that took too many steps. Could you ask a simpler question?",
-                "tools_used": tools_used, "error": True}
+        return _result(TOO_MANY_STEPS, tools_used, True)
 
     except anthropic.AuthenticationError:
-        return {"reply": "The AI key in .env isn't valid. Check ANTHROPIC_API_KEY and restart the app.",
-                "tools_used": tools_used, "error": True}
+        return _result("The Claude key in .env isn't valid. Check ANTHROPIC_API_KEY and restart the app.", tools_used, True)
     except anthropic.RateLimitError:
-        return {"reply": "The assistant is busy right now. Please try again in a minute.",
-                "tools_used": tools_used, "error": True}
+        return _result("The assistant is busy right now. Please try again in a minute.", tools_used, True)
     except anthropic.APIConnectionError:
-        return {"reply": "Couldn't reach the AI service. Check your internet connection.",
-                "tools_used": tools_used, "error": True}
+        return _result("Couldn't reach the AI service. Check your internet connection.", tools_used, True)
     except anthropic.APIStatusError as e:
-        return {"reply": f"The AI service returned an error ({e.status_code}). Please try again.",
-                "tools_used": tools_used, "error": True}
+        return _result(f"The AI service returned an error ({e.status_code}). Please try again.", tools_used, True)

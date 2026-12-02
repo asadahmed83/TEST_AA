@@ -20,7 +20,7 @@ pip install -q -r requirements.txt || (echo Installing packages failed. & pause 
 if not exist .env (
   copy .env.example .env >nul
   echo.
-  echo A .env file was created. Open it in Notepad, put your ANTHROPIC_API_KEY after the = sign, save it, then run START.bat again.
+  echo A .env file was created. Open it in Notepad, put your GEMINI_API_KEY after the = sign, save it, then run START.bat again.
   notepad .env
   pause
   exit /b 0
