@@ -1,4 +1,4 @@
-Change: switched the default AI to Google Gemini (Claude still works if you set ANTHROPIC_API_KEY).
+Change: auto-retry when Google is busy (503); default AI is Google Gemini (Claude still works with ANTHROPIC_API_KEY).
 
 # Men's Clothing Assistant
 

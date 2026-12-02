@@ -90,7 +90,10 @@ def _run_gemini(messages, client=None):
         key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         if not key:
             return _result(NO_KEY_MESSAGE, [], True)
-        client = genai.Client(api_key=key)
+        # Retry automatically when Google is busy (503) or rate-limits us: up to 4 tries, waiting 1s, 2s, 4s...
+        retry = types.HttpRetryOptions(attempts=4, initial_delay=1.0, max_delay=8.0,
+                                       http_status_codes=[429, 500, 502, 503, 504])
+        client = genai.Client(api_key=key, http_options=types.HttpOptions(retry_options=retry))
 
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_PROMPT,
@@ -142,6 +145,8 @@ def _run_gemini(messages, client=None):
         if e.code == 404:
             return _result(f"The model '{GEMINI_MODEL}' wasn't found. Set GEMINI_MODEL in .env to a current Gemini model.", tools_used, True)
         return _result(f"The AI service returned an error ({e.code}). Please try again.", tools_used, True)
+    except errors.ServerError as e:
+        return _result(f"Google's AI is overloaded right now ({e.code}). Please try again in a minute.", tools_used, True)
     except errors.APIError as e:
         return _result(f"The AI service returned an error ({e.code}). Please try again.", tools_used, True)
     except httpx.TransportError:
