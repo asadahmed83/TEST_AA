@@ -1,9 +1,13 @@
 """The AI part: sends the chat to the AI, runs the tools it asks for, and returns the reply.
 
-Works with Google Gemini (GEMINI_API_KEY) or Anthropic Claude (ANTHROPIC_API_KEY).
-If both keys are set, Gemini is used unless AI_PROVIDER=anthropic.
+Works with three "brains":
+  - Ollama: a free model running on your own PC (AI_PROVIDER=ollama)
+  - Google Gemini (GEMINI_API_KEY)
+  - Anthropic Claude (ANTHROPIC_API_KEY)
+Set AI_PROVIDER in .env to choose. Without it, Gemini is used if its key is set, then Claude.
 """
 
+import json
 import os
 import re
 from pathlib import Path
@@ -23,6 +27,9 @@ def _clean_name(value):
 GEMINI_MODEL = _clean_name(os.getenv("GEMINI_MODEL") or "gemini-3.8-flash")
 CLAUDE_MODEL = _clean_name(os.getenv("CLAUDE_MODEL") or "claude-opus-5-5")
 CLAUDE_EFFORT = os.getenv("CLAUDE_EFFORT", "low")
+OLLAMA_MODEL = _clean_name(os.getenv("OLLAMA_MODEL") or "qwen3:4b")
+OLLAMA_URL = (os.getenv("OLLAMA_URL") or "http://localhost:11434").rstrip("/")
+OLLAMA_TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT") or 300)  # local models on a CPU can be slow
 MAX_TOOL_ROUNDS = 6
 MAX_HISTORY = 20  # only the last 20 chat messages are sent, to keep requests small
 
@@ -30,7 +37,8 @@ SYSTEM_PROMPT = (HERE / "instructions.md").read_text(encoding="utf-8")
 
 NO_KEY_MESSAGE = (
     "The assistant isn't set up yet: no AI key was found. "
-    "Copy .env.example to .env, put your GEMINI_API_KEY in it, then restart the app."
+    "Copy .env.example to .env and either set AI_PROVIDER=ollama (free, runs on your PC) "
+    "or add a GEMINI_API_KEY, then restart the app."
 )
 SAFETY_MESSAGE = "Sorry, I can't help with that. I can answer questions about our clothes, stock and delivery."
 TOO_MANY_STEPS = "Sorry, that took too many steps. Could you ask a simpler question?"
@@ -39,12 +47,14 @@ EMPTY_REPLY = "Sorry, I couldn't work that out. Could you rephrase your question
 
 def pick_provider():
     choice = os.getenv("AI_PROVIDER", "").strip().lower()
-    if choice in ("gemini", "anthropic"):
+    if choice in ("gemini", "anthropic", "ollama"):
         return choice
     if os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"):
         return "gemini"
     if os.getenv("ANTHROPIC_API_KEY"):
         return "anthropic"
+    if os.getenv("OLLAMA_MODEL"):
+        return "ollama"
     return None
 
 
@@ -82,7 +92,75 @@ def run_agent(history, client=None, provider=None):
         return _result(NO_KEY_MESSAGE, [], True)
     if provider == "gemini":
         return _run_gemini(messages, client)
+    if provider == "ollama":
+        return _run_ollama(messages, client)
     return _run_claude(messages, client)
+
+
+# ---------------- Ollama (free, runs on your PC) ----------------
+
+def _run_ollama(messages, http=None):
+    """Same tool loop, using Ollama's local chat API: POST /api/chat with a list of tools."""
+    import httpx
+
+    http = http or httpx.Client(timeout=OLLAMA_TIMEOUT)
+    tools = [{"type": "function",
+              "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}
+             for t in TOOLS]
+    chat = [{"role": "system", "content": SYSTEM_PROMPT}] + [dict(m) for m in messages]
+
+    tools_used = []
+    try:
+        for round_no in range(MAX_TOOL_ROUNDS + 1):
+            r = http.post(f"{OLLAMA_URL}/api/chat",
+                          json={"model": OLLAMA_MODEL, "messages": chat, "tools": tools, "stream": False})
+            if r.status_code != 200:
+                return _ollama_error(r, tools_used)
+            msg = r.json().get("message") or {}
+
+            calls = msg.get("tool_calls") or []
+            if calls:
+                if round_no == MAX_TOOL_ROUNDS:
+                    break  # still asking for tools after the limit
+                chat.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
+                for call in calls:
+                    fn = call.get("function") or {}
+                    name, args = fn.get("name", ""), fn.get("arguments") or {}
+                    if isinstance(args, str):  # some models send the arguments as a JSON string
+                        try:
+                            args = json.loads(args or "{}")
+                        except json.JSONDecodeError:
+                            args = {}
+                    tools_used.append(name)
+                    output, _ = execute_tool(name, args if isinstance(args, dict) else {})
+                    chat.append({"role": "tool", "tool_name": name, "content": output})
+                continue
+
+            # some models write their thinking inside <think> tags; customers shouldn't see it
+            text = re.sub(r"<think>.*?</think>", "", msg.get("content") or "", flags=re.S).strip()
+            return _result(text or EMPTY_REPLY, tools_used)
+
+        return _result(TOO_MANY_STEPS, tools_used, True)
+
+    except httpx.ConnectError:
+        return _result("Can't reach Ollama. Open the Ollama app (or run 'ollama serve'), then try again.", tools_used, True)
+    except httpx.TimeoutException:
+        return _result("The local model took too long to answer. Try a smaller model (OLLAMA_MODEL in .env).", tools_used, True)
+
+
+def _ollama_error(r, tools_used):
+    try:
+        detail = str(r.json().get("error", ""))
+    except ValueError:
+        detail = r.text
+    low = detail.lower()
+    if r.status_code == 404 or "not found" in low:
+        return _result(f"The model '{OLLAMA_MODEL}' isn't downloaded yet. In a terminal run:  ollama pull {OLLAMA_MODEL}",
+                       tools_used, True)
+    if "does not support tools" in low:
+        return _result(f"The model '{OLLAMA_MODEL}' can't use tools, so it can't check stock. "
+                       "Pick a model with tool support (for example qwen3:4b) and set OLLAMA_MODEL in .env.", tools_used, True)
+    return _result(f"Ollama returned an error ({r.status_code}): {detail[:300]}", tools_used, True)
 
 
 # ---------------- Google Gemini ----------------

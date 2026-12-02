@@ -1,11 +1,11 @@
 {
   "app_name": "clothing-shop-assistant",
   "mode": "guided",
-  "provider": "gemini",
-  "model": "gemini-3.8-flash",
+  "provider": "ollama",
+  "model": "qwen3:4b",
   "created": "2026-12-02T04:46:22+00:00",
   "status": "tested",
-  "tests": "29 passed",
+  "tests": "33 passed",
   "source_files": [
     ".env.example",
     ".gitattributes",
@@ -23,5 +23,5 @@
     "tests/test_app.py",
     "tools.py"
   ],
-  "fingerprint": "21b120fed58a4705e23a6a826582cce5c049d32b6130369899b56687d94767ae"
+  "fingerprint": "bdd77d120cf7a7f16083b73269d173e900e9879d540db0c50f20f69c31d67c88"
 }

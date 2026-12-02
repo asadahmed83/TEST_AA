@@ -302,3 +302,62 @@ def test_products_endpoint_search():
     r = client.get("/api/products", params={"q": "navy", "category": "Jackets"}).json()
     assert {p["name"] for p in r["products"]} == {"Waxed Cotton Field Jacket", "Quilted Puffer Jacket", "Unstructured Blazer"}
     assert client.get("/api/products", params={"q": "brown"}).json()["count"] == 0
+
+
+# ---------- chat with Ollama (fake local server) ----------
+
+import httpx  # noqa: E402
+
+
+def fake_ollama(*replies, status=200):
+    """An httpx client whose /api/chat answers with the given messages, recording each request."""
+    sent, queue = [], list(replies)
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        if status != 200:
+            return httpx.Response(status, json={"error": queue[0]})
+        return httpx.Response(200, json={"message": queue.pop(0), "done": True})
+
+    return httpx.Client(transport=httpx.MockTransport(handler)), sent
+
+
+def o_call(name, args):
+    return {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": name, "arguments": args}}]}
+
+
+def test_ollama_stock_question_uses_tools():
+    http, sent = fake_ollama(o_call("check_stock", {"product": "oxford", "size": "L"}),
+                             {"role": "assistant", "content": "<think>sold out</think>Sorry, it's sold out in L."})
+    result = agent.run_agent(ask("Oxford shirt in L?"), client=http, provider="ollama")
+    assert result == {"reply": "Sorry, it's sold out in L.", "tools_used": ["check_stock"], "error": False}
+    assert sent[0]["messages"][0]["role"] == "system"
+    assert {t["function"]["name"] for t in sent[0]["tools"]} >= {"check_stock", "suggest_alternatives"}
+    tool_msg = sent[1]["messages"][-1]
+    assert tool_msg["role"] == "tool" and json.loads(tool_msg["content"])["status"] == "sold out"
+
+
+def test_ollama_string_arguments_are_parsed():
+    http, sent = fake_ollama(o_call("calculate_shipping", '{"order_total": 120}'),
+                             {"role": "assistant", "content": "Free!"})
+    agent.run_agent(ask("Shipping on $120?"), client=http, provider="ollama")
+    assert json.loads(sent[1]["messages"][-1]["content"])["free_shipping"] is True
+
+
+def test_ollama_friendly_errors():
+    http, _ = fake_ollama("model 'qwen3:4b' not found", status=404)
+    assert "ollama pull" in agent.run_agent(ask("hi"), client=http, provider="ollama")["reply"]
+    http, _ = fake_ollama("registry.ollama.ai/library/gemma:2b does not support tools", status=400)
+    assert "can't use tools" in agent.run_agent(ask("hi"), client=http, provider="ollama")["reply"]
+
+    def down(request):
+        raise httpx.ConnectError("refused")
+    http = httpx.Client(transport=httpx.MockTransport(down))
+    assert "Open the Ollama app" in agent.run_agent(ask("hi"), client=http, provider="ollama")["reply"]
+
+
+def test_ollama_chosen_by_ai_provider(monkeypatch):
+    _no_keys(monkeypatch)
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setenv("AI_PROVIDER", "ollama")
+    assert agent.pick_provider() == "ollama"
