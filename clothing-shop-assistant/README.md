@@ -1,4 +1,4 @@
-Change: auto-retry when Google is busy (503); default AI is Google Gemini (Claude still works with ANTHROPIC_API_KEY).
+Change: show Google's exact reason on usage-limit errors (429) and stop retrying them; auto-retry when Google is busy (503).
 
 # Men's Clothing Assistant
 

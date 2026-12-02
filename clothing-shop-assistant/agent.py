@@ -92,7 +92,7 @@ def _run_gemini(messages, client=None):
             return _result(NO_KEY_MESSAGE, [], True)
         # Retry automatically when Google is busy (503) or rate-limits us: up to 4 tries, waiting 1s, 2s, 4s...
         retry = types.HttpRetryOptions(attempts=4, initial_delay=1.0, max_delay=8.0,
-                                       http_status_codes=[429, 500, 502, 503, 504])
+                                       http_status_codes=[500, 502, 503, 504])  # not 429: retrying burns free quota
         client = genai.Client(api_key=key, http_options=types.HttpOptions(retry_options=retry))
 
     config = types.GenerateContentConfig(
@@ -141,7 +141,9 @@ def _run_gemini(messages, client=None):
         if e.code in (400, 401, 403) and "key" in str(e).lower():
             return _result("The Gemini key in .env isn't valid. Check GEMINI_API_KEY and restart the app.", tools_used, True)
         if e.code == 429:
-            return _result("The assistant is busy or the free quota is used up. Please try again in a minute.", tools_used, True)
+            why = (getattr(e, "message", None) or str(e)).strip()[:400]
+            return _result(f"Google's usage limit was hit for model '{GEMINI_MODEL}'. Wait a minute and try again. "
+                           f"Google says: {why}", tools_used, True)
         if e.code == 404:
             return _result(f"The model '{GEMINI_MODEL}' wasn't found. Set GEMINI_MODEL in .env to a current Gemini model.", tools_used, True)
         return _result(f"The AI service returned an error ({e.code}). Please try again.", tools_used, True)
