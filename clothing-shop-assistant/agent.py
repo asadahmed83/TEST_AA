@@ -5,6 +5,7 @@ If both keys are set, Gemini is used unless AI_PROVIDER=anthropic.
 """
 
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -14,8 +15,13 @@ from tools import TOOLS, execute_tool
 HERE = Path(__file__).parent
 load_dotenv(HERE / ".env")
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
+def _clean_name(value):
+    """Fix model names pasted with look-alike dashes, quotes or spaces."""
+    return re.sub(r"[\u2010-\u2015\u2212]", "-", value).strip().strip('"\'')
+
+
+GEMINI_MODEL = _clean_name(os.getenv("GEMINI_MODEL") or "gemini-3.8-flash")
+CLAUDE_MODEL = _clean_name(os.getenv("CLAUDE_MODEL") or "claude-opus-5-5")
 CLAUDE_EFFORT = os.getenv("CLAUDE_EFFORT", "low")
 MAX_TOOL_ROUNDS = 6
 MAX_HISTORY = 20  # only the last 20 chat messages are sent, to keep requests small
@@ -146,7 +152,9 @@ def _run_gemini(messages, client=None):
                            f"Google says: {why}", tools_used, True)
         if e.code == 404:
             return _result(f"The model '{GEMINI_MODEL}' wasn't found. Set GEMINI_MODEL in .env to a current Gemini model.", tools_used, True)
-        return _result(f"The AI service returned an error ({e.code}). Please try again.", tools_used, True)
+        why = (getattr(e, "message", None) or str(e)).strip()[:300]
+        return _result(f"The AI service returned an error ({e.code}) for model '{GEMINI_MODEL}'. Google says: {why}",
+                       tools_used, True)
     except errors.ServerError as e:
         return _result(f"Google's AI is overloaded right now ({e.code}). Please try again in a minute.", tools_used, True)
     except errors.APIError as e:

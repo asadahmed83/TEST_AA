@@ -261,3 +261,8 @@ def test_gemini_stops_after_max_tool_rounds():
     loops = [g_calls(("get_delivery_info", {})) for _ in range(agent.MAX_TOOL_ROUNDS + 1)]
     result = agent.run_agent(ask("loop"), client=FakeGemini(*loops), provider="gemini")
     assert result["error"] and "too many steps" in result["reply"]
+
+
+def test_model_name_cleanup():
+    assert agent._clean_name("gemini\u20113.8\u2011flash ") == "gemini-3.8-flash"
+    assert agent._clean_name('"gemini-3.1-flash-lite"') == "gemini-3.1-flash-lite"

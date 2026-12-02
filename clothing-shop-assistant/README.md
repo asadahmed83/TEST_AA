@@ -1,4 +1,4 @@
-Change: show Google's exact reason on usage-limit errors (429) and stop retrying them; auto-retry when Google is busy (503).
+Change: auto-fix look-alike dashes in GEMINI_MODEL and show Google's reason on errors.
 
 # Men's Clothing Assistant
 
