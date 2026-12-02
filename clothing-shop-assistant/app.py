@@ -33,9 +33,9 @@ def health():
 
 
 @app.get("/api/products")
-def products(category: str | None = None, size: str | None = None):
+def products(category: str | None = None, size: str | None = None, q: str | None = None):
     categories = sorted({p["category"] for p in load_products()})
-    result = search_products(category=category or None, size=size or None)
+    result = search_products(query=(q or "").strip()[:100] or None, category=category or None, size=size or None)
     return {"categories": categories, "sizes": CLOTHING_SIZES + ["One Size"], **result}
 
 

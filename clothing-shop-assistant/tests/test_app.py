@@ -294,3 +294,11 @@ def test_search_understands_colour_families():
     names = [p["name"] for p in tools.search_products(category="Shirts", colour="blue")["products"]]
     assert "Silk Evening Shirt" in names  # Midnight Navy counts as blue
     assert tools.search_products(colour="brown")["count"] == 0  # we really don't carry brown
+
+
+def test_products_endpoint_search():
+    r = client.get("/api/products", params={"q": "silk"}).json()
+    assert r["count"] == 4
+    r = client.get("/api/products", params={"q": "navy", "category": "Jackets"}).json()
+    assert {p["name"] for p in r["products"]} == {"Waxed Cotton Field Jacket", "Quilted Puffer Jacket", "Unstructured Blazer"}
+    assert client.get("/api/products", params={"q": "brown"}).json()["count"] == 0

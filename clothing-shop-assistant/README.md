@@ -1,4 +1,4 @@
-Change: suggestion brain (closest alternatives by colour family, size and budget), narrower chat, new colour theme, bold and bullet formatting in chat.
+Change: product names in chat replies are clickable (jump to the item in the catalog) and a search bar in the header searches the catalog.
 
 # Men's Clothing Assistant
 

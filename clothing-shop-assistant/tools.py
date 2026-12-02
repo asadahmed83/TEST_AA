@@ -110,9 +110,13 @@ def search_products(query=None, category=None, style=None, colour=None, material
     results = []
     for p in load_products():
         if query:
-            words = str(query).lower().split()
-            text = f"{p['name']} {p['description']} {p['category']} {p['style']}".lower()
-            if not all(w in text for w in words):
+            words = str(query).lower().replace(",", " ").split()
+            text = " ".join([p["name"], p["description"], p["category"], p["style"], p["material"], *p["colours"]]).lower()
+            families = {colour_family(c) for c in p["colours"]}
+            # general colour words ("blue") match the whole family; specific shades ("navy") match exactly
+            def hit(w):
+                return w in text or w.rstrip("s") in text or (w not in COLOUR_FAMILY and colour_family(w) in families)
+            if not all(hit(w) for w in words):
                 continue
         if category and category.lower() != p["category"].lower():
             continue
