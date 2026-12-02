@@ -266,3 +266,31 @@ def test_gemini_stops_after_max_tool_rounds():
 def test_model_name_cleanup():
     assert agent._clean_name("gemini\u20113.8\u2011flash ") == "gemini-3.8-flash"
     assert agent._clean_name('"gemini-3.1-flash-lite"') == "gemini-3.1-flash-lite"
+
+
+# ---------- suggestions ----------
+
+def test_suggest_brown_tshirt_offers_closest_colours():
+    r = tools.suggest_alternatives(category="T-Shirts", colour="brown")
+    top = r["suggestions"][0]
+    assert top["name"] == "Heavyweight Pocket Tee"
+    assert set(top["matching_colours"]) == {"Olive", "Rust"}
+    assert all(s["category"] == "T-Shirts" for s in r["suggestions"])
+
+
+def test_suggest_respects_size_budget_and_exclusion():
+    r = tools.suggest_alternatives(category="Shirts", size="L", exclude_product="MC-001", max_price=50)
+    names = [s["name"] for s in r["suggestions"]]
+    assert "Classic Oxford Shirt" not in names
+    assert all(s["price"] <= 50 and "L" in s["sizes_in_stock"] for s in r["suggestions"])
+
+
+def test_suggest_never_crosses_category():
+    r = tools.suggest_alternatives(category="Jackets", colour="navy", max_price=100)
+    assert [s["name"] for s in r["suggestions"]] == ["Lightweight Running Jacket"]
+
+
+def test_search_understands_colour_families():
+    names = [p["name"] for p in tools.search_products(category="Shirts", colour="blue")["products"]]
+    assert "Silk Evening Shirt" in names  # Midnight Navy counts as blue
+    assert tools.search_products(colour="brown")["count"] == 0  # we really don't carry brown

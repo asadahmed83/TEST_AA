@@ -1,4 +1,4 @@
-Change: auto-fix look-alike dashes in GEMINI_MODEL and show Google's reason on errors.
+Change: suggestion brain (closest alternatives by colour family, size and budget), narrower chat, new colour theme, bold and bullet formatting in chat.
 
 # Men's Clothing Assistant
 
@@ -14,7 +14,7 @@ The assistant uses Google Gemini (or Anthropic Claude) and only answers from the
 |---|---|
 | `app.py` | Web server: the shop page, `/api/health`, `/api/products`, `/api/chat` |
 | `agent.py` | Sends the chat to Gemini (or Claude), runs the tools it asks for (max 6 rounds) |
-| `tools.py` | The 5 tools: search products, product details, check stock, delivery info, calculate shipping |
+| `tools.py` | The 6 tools: search products, product details, check stock, suggest alternatives, delivery info, calculate shipping |
 | `instructions.md` | The assistant's rules and tone. Edit this to change how it behaves |
 | `data/products.json` | 26 sample products with sizes and stock |
 | `data/delivery.json` | Shipping prices, delivery times, free-shipping rule, returns |
