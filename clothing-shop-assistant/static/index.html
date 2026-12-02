@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Men's Clothing Assistant</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e2dc;
+    --accent: #1f3a5f; --accent-ink: #ffffff; --bubble: #eef1f5;
+    --ok: #2f6b3a; --ok-bg: #e5f1e6; --low: #8a5a00; --low-bg: #fbf0d9; --out: #8b2c2c; --out-bg: #f7e3e3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --panel: #1f1f1d; --ink: #ecebe7; --muted: #a09e98; --line: #33332f;
+      --accent: #8fb3e0; --accent-ink: #10151c; --bubble: #262a30;
+      --ok: #8fd19a; --ok-bg: #1f3323; --low: #f0c36b; --low-bg: #3a2f17; --out: #f0a0a0; --out-bg: #3b2020;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1.2fr); gap: 16px; padding: 16px; height: calc(100vh - 56px); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; min-height: 0; }
+  h2 { font-size: 15px; margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+
+  /* chat */
+  #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 85%; padding: 9px 13px; border-radius: 12px; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: var(--bubble); border-bottom-left-radius: 4px; }
+  .msg.err { border: 1px solid var(--out); }
+  .msg.typing { color: var(--muted); font-style: italic; }
+  #chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+  .chip { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  input[type=text] { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+  button.send { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; }
+  button.send:disabled { opacity: .5; cursor: default; }
+
+  /* catalog */
+  .filters { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+  select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+  #count { color: var(--muted); font-size: 13px; margin-left: auto; }
+  #grid { flex: 1; overflow-y: auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; align-content: start; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; background: var(--panel); text-align: left; color: var(--ink); font: inherit; display: flex; flex-direction: column; gap: 4px; }
+  .card:hover { border-color: var(--accent); }
+  .card .name { font-weight: 600; }
+  .card .meta { color: var(--muted); font-size: 12.5px; }
+  .card .row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .card .price { font-weight: 700; }
+  .badge { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .badge.in { color: var(--ok); background: var(--ok-bg); }
+  .badge.low { color: var(--low); background: var(--low-bg); }
+  .badge.out { color: var(--out); background: var(--out-bg); }
+  .empty { color: var(--muted); grid-column: 1 / -1; }
+
+  @media (max-width: 820px) {
+    main { grid-template-columns: 1fr; height: auto; padding: 12px 16px; }
+    section.chat { height: 70vh; }
+    section.catalog { max-height: none; }
+    #grid { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Men's Clothing</h1>
+  <span>Shop assistant · US shipping · Free standard shipping on orders over $99</span>
+</header>
+
+<main>
+  <section class="chat">
+    <h2>Ask our assistant</h2>
+    <div id="log" aria-live="polite"></div>
+    <div id="chips"></div>
+    <form id="form">
+      <input id="q" type="text" placeholder="Ask about stock, prices or delivery…" autocomplete="off" maxlength="500">
+      <button class="send" id="send" type="submit">Send</button>
+    </form>
+  </section>
+
+  <section class="catalog">
+    <h2>Catalog</h2>
+    <div class="filters">
+      <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+      <select id="size" aria-label="Size"><option value="">Any size</option></select>
+      <span id="count"></span>
+    </div>
+    <div id="grid"></div>
+  </section>
+</main>
+
+<script>
+const log = document.getElementById("log");
+const form = document.getElementById("form");
+const input = document.getElementById("q");
+const sendBtn = document.getElementById("send");
+const history = [];
+
+const SUGGESTIONS = [
+  "Do you have the Classic Oxford Shirt in L?",
+  "How much is shipping on a $120 order?",
+  "Show me silk items",
+  "What's your returns policy?",
+];
+
+function addMsg(text, who, extra = "") {
+  const div = document.createElement("div");
+  div.className = `msg ${who} ${extra}`.trim();
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (!question) return;
+  addMsg(question, "user");
+  history.push({ role: "user", content: question });
+  input.value = "";
+  sendBtn.disabled = true;
+  const typing = addMsg("Assistant is typing…", "bot", "typing");
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history }),
+    });
+    const data = await res.json();
+    typing.remove();
+    addMsg(data.reply || "Sorry, something went wrong.", "bot", data.error ? "err" : "");
+    if (data.error) history.pop();
+    else history.push({ role: "assistant", content: data.reply });
+  } catch (e) {
+    typing.remove();
+    addMsg("Couldn't reach the server. Is the app still running?", "bot", "err");
+    history.pop();
+  } finally {
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+
+form.addEventListener("submit", (e) => { e.preventDefault(); if (!sendBtn.disabled) ask(input.value); });
+
+for (const s of SUGGESTIONS) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = s;
+  b.onclick = () => { if (!sendBtn.disabled) ask(s); };
+  document.getElementById("chips").appendChild(b);
+}
+
+addMsg("Hi! I can help with our products, sizes in stock, prices and delivery. What are you looking for?", "bot");
+
+// ---- catalog ----
+const grid = document.getElementById("grid");
+const catSel = document.getElementById("cat");
+const sizeSel = document.getElementById("size");
+let filtersFilled = false;
+
+function badge(status) {
+  const cls = status === "sold out" ? "out" : status === "low stock" ? "low" : "in";
+  const label = status === "low stock" ? "Low stock" : status === "sold out" ? "Sold out" : "In stock";
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+async function loadCatalog() {
+  const params = new URLSearchParams();
+  if (catSel.value) params.set("category", catSel.value);
+  if (sizeSel.value) params.set("size", sizeSel.value);
+  try {
+    const res = await fetch("/api/products?" + params);
+    const data = await res.json();
+    if (!filtersFilled) {
+      for (const c of data.categories) catSel.add(new Option(c, c));
+      for (const s of data.sizes) sizeSel.add(new Option(s, s));
+      filtersFilled = true;
+    }
+    document.getElementById("count").textContent = `${data.count} item${data.count === 1 ? "" : "s"}`;
+    grid.innerHTML = data.count ? "" : `<p class="empty">Nothing matches these filters.</p>`;
+    for (const p of data.products) {
+      const card = document.createElement("button");
+      card.type = "button"; card.className = "card";
+      card.innerHTML = `
+        <span class="name">${esc(p.name)}</span>
+        <span class="meta">${esc(p.category)} · ${esc(p.style)} · ${esc(p.material)}</span>
+        <span class="meta">${esc(p.colours.join(", "))}</span>
+        <span class="meta">Sizes: ${p.sizes_in_stock.length ? esc(p.sizes_in_stock.join(", ")) : "none available"}</span>
+        <span class="row"><span class="price">$${p.price.toFixed(2)}</span>${badge(p.status)}</span>`;
+      card.onclick = () => { if (!sendBtn.disabled) ask(`Tell me about the ${p.name}. Which sizes are in stock?`); };
+      grid.appendChild(card);
+    }
+  } catch (e) {
+    grid.innerHTML = `<p class="empty">Couldn't load the catalog.</p>`;
+  }
+}
+
+catSel.onchange = loadCatalog;
+sizeSel.onchange = loadCatalog;
+loadCatalog();
+</script>
+</body>
+</html>

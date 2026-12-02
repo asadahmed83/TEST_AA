@@ -1,0 +1,11 @@
+{
+  "shipping_area": "United States only (all 50 states). We do not ship internationally.",
+  "methods": {
+    "standard": {"name": "Standard", "price": 5.99, "business_days": "5-7"},
+    "express": {"name": "Express", "price": 14.99, "business_days": "2-3"}
+  },
+  "free_standard_shipping_over": 99.00,
+  "free_shipping_note": "Standard shipping is free on orders over $99. Express shipping is always charged.",
+  "returns": "Returns accepted within 30 days of delivery. Items must be unworn with the original tags attached.",
+  "ordering": "Orders and payments are made through the website checkout. The assistant cannot place orders or take payments."
+}
