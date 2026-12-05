@@ -150,27 +150,30 @@ table.grid tr:hover td { background: var(--row-hover); }
 /* brain settings modal */
 .brain-pill:hover { border-color: var(--accent); }
 .modal { position: fixed; inset: 0; background: var(--backdrop); display: grid; place-items: center; z-index: 40; padding: 16px; }
-.modal-card { background: var(--surface); border-radius: 14px; padding: 22px 24px; width: min(520px, 100%); box-shadow: 0 20px 60px var(--shadow); max-height: 90vh; overflow-y: auto; }
+.modal-card { background: var(--surface); border-radius: 14px; padding: 20px 24px 18px; width: min(1000px, 100%); box-shadow: 0 20px 60px var(--shadow); max-height: 90vh; overflow-y: auto; }
 .modal-card h2 { margin: 0 0 4px; font-size: 18px; }
-.brain-opt { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 12px; transition: .15s; }
+.modal-card h2 .small { font-weight: 400; }
+.brain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.brain-opt { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 14px; transition: .15s; }
 .brain-opt.on { border-color: var(--accent); background: var(--opt-on-bg); }
 .brain-opt:not(.on) .field { opacity: .45; }
 .opt-head { display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .opt-head input { width: 16px; height: 16px; accent-color: var(--accent); }
-.field { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
-.field > span:first-child { width: 90px; flex: none; }
+.field { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.field > span:first-child { font-size: 12px; font-weight: 600; }
 .field input, .field select { flex: 1; min-width: 0; font: inherit; color: var(--ink); padding: 7px 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); }
 .field input:focus, .field select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
 .key-wrap { flex: 1; display: flex; gap: 6px; min-width: 0; }
-.hint { margin: 6px 0 0 100px; }
+.hint { margin: 6px 0 0; }
 .hint.bad { color: var(--critical); }
-.test-msg { min-height: 18px; margin-top: 12px; }
+.test-msg { min-height: 18px; margin-top: 8px; }
 .test-msg.ok { color: var(--good); }
 .test-msg.bad { color: var(--critical); }
-.modal-actions { display: flex; gap: 8px; margin-top: 10px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 6px; }
+@media (max-width: 760px) { .brain-grid { grid-template-columns: 1fr; } }
 .modal-actions .spacer { flex: 1; }
 .key-note { background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; margin-top: 8px; color: var(--ink); }
-.req-card { margin: 8px 0 0 100px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 12.5px; line-height: 1.6; }
+.req-card { margin: 8px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 12.5px; line-height: 1.6; }
 .req-card .req-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; color: var(--ink); }
 .req-card .info { cursor: help; white-space: nowrap; color: var(--ink-2); font-weight: 400; }
 .req-card .row { color: var(--ink-2); }
