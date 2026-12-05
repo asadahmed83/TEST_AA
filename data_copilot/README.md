@@ -22,10 +22,11 @@ cd data_copilot
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env        # then pick your brain (below)
-uvicorn app.main:app --reload
+python -m app                # serves on http://localhost:8002 (HOST/PORT in .env)
+# or: uvicorn app.main:app --reload --port 8002
 ```
 
-Open http://localhost:8000 and upload `sample_data/sales.csv` to try it.
+Open http://localhost:8002 and upload `sample_data/sales.csv` to try it.
 
 ## Choosing the brain (`.env`)
 
@@ -88,7 +89,7 @@ cancelled after 60 s; results are capped at `MAX_RESULT_ROWS`.
 | POST | `/api/datasets/{id}/sql` | `{sql}` → result (user SQL) |
 | POST | `/api/datasets/{id}/tables` | `{name, sql}` → save a SELECT as a table |
 
-Interactive docs at `/docs`.
+Interactive docs at http://localhost:8002/docs.
 
 ## Project layout
 

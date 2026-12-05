@@ -41,6 +41,8 @@ class Settings:
     gemini_api_key: str
     gemini_model: str
     # app
+    host: str
+    port: int
     data_dir: Path
     max_upload_mb: int
     max_result_rows: int
@@ -60,6 +62,8 @@ def get_settings() -> Settings:
         anthropic_fallbacks=_bool("ANTHROPIC_FALLBACKS", True),
         gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=_int("PORT", 8002),
         data_dir=data_dir,
         max_upload_mb=_int("MAX_UPLOAD_MB", 200),
         max_result_rows=_int("MAX_RESULT_ROWS", 5000),
