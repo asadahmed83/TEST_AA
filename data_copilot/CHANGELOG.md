@@ -5,6 +5,10 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Guided tour:** a 10-step spotlight walkthrough (brain, upload, datasets, schema, suggestions,
+  AI Assistant, SQL Editor, theme, replay). Runs once on a browser's first visit, then the AI brain
+  picker opens. Replay it anytime with the **?** button next to the theme switch. Keyboard: ← → to
+  move, Esc to close.
 - **Renamed to Data Orbit — AI Powered Data Analyzer.** New orbit logo: teal→blue tile in light mode,
   midnight-navy tile in dark mode (favicon follows the system theme). The folder is still
   `data_copilot`, so local paths and the `.bat` keep working.

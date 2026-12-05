@@ -86,7 +86,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .empty-state { max-width: 560px; margin: 18vh auto; text-align: center; }
 .empty-state h1 { font-size: 24px; }
 .empty-state p { color: var(--ink-2); }
-.ws-header { padding-right: 52px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+.ws-header { padding-right: 100px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
 .ws-header h1 { font-size: 20px; margin: 0; }
 .tabs { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
 .tab { border: 0; background: none; padding: 7px 14px; border-radius: 7px; cursor: pointer; font: inherit; color: var(--ink-2); }
@@ -185,3 +185,19 @@ table.grid tr:hover td { background: var(--row-hover); }
 [data-theme="dark"] .theme-toggle .i-sun { display: block; }
 [data-theme="dark"] .theme-toggle .i-moon { display: none; }
 body, .sidebar, .card, .modal-card, .btn, .chip { transition: background-color .2s, border-color .2s, color .2s; }
+
+/* ── guided tour ──────────────────────────────────────────── */
+.tour-btn { right: 64px; }
+.tour { position: fixed; inset: 0; z-index: 60; opacity: 0; transition: opacity .2s; }
+.tour.in { opacity: 1; }
+.tour-spot { position: fixed; border-radius: 12px; box-shadow: 0 0 0 200vmax var(--backdrop); outline: 2px solid var(--accent); outline-offset: 0; transition: all .28s ease; pointer-events: none; }
+.tour.centered .tour-spot { outline: none; }
+.tour-card { position: fixed; width: min(340px, calc(100vw - 24px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 14px; box-shadow: 0 18px 50px var(--shadow); transition: left .28s ease, top .28s ease; }
+.tour.centered .tour-card { width: min(420px, calc(100vw - 24px)); padding: 22px 24px 18px; }
+.tour-step { font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+.tour-card h3 { margin: 4px 0 6px; font-size: 17px; }
+.tour.centered .tour-card h3 { font-size: 21px; }
+.tour-body { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.tour-actions { display: flex; gap: 8px; align-items: center; }
+.tour-actions .spacer { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .tour, .tour-spot, .tour-card { transition: none; } }

@@ -744,8 +744,11 @@ wire();
 wireBrainModal();
 $("#theme-toggle").addEventListener("click", () => setTheme(theme() === "dark" ? "light" : "dark"));
 $("#theme-toggle").title = `Switch to ${theme() === "dark" ? "light" : "dark"} theme`;
+$("#tour-btn").addEventListener("click", () => { closeBrainModal(); DataOrbitTour.start(); });
 loadHealth().then(() => {
   renderBrainPill();
-  if (!loadBrainCfg().provider) openBrainModal();  // first visit: pick a brain
+  const needBrain = () => { if (!loadBrainCfg().provider) openBrainModal(); };  // first visit: pick a brain
+  if (!DataOrbitTour.seen()) DataOrbitTour.start({ onEnd: needBrain });         // first visit: tour first
+  else needBrain();
 });
 loadDatasets();
