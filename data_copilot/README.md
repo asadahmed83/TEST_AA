@@ -1,4 +1,4 @@
-# Data Orbit 🪐 — AI Data Analyzer
+# Data Orbit 🪐 — AI Powered Data Analyzer
 
 **Current version: v1.0.0.** See [CHANGELOG.md](CHANGELOG.md) for what's in each version and how to load an older one.
 

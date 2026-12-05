@@ -5,7 +5,7 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
-- **Renamed to Data Orbit — AI Data Analyzer.** New orbit logo: teal→blue tile in light mode,
+- **Renamed to Data Orbit — AI Powered Data Analyzer.** New orbit logo: teal→blue tile in light mode,
   midnight-navy tile in dark mode (favicon follows the system theme). The folder is still
   `data_copilot`, so local paths and the `.bat` keep working.
 - **Light / dark theme:** toggle button at the top right. Remembers your choice per browser

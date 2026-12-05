@@ -1,4 +1,4 @@
-"""Data Orbit (AI Data Analyzer) — FastAPI app. Run: uvicorn app.main:app --reload"""
+"""Data Orbit (AI Powered Data Analyzer) — FastAPI app. Run: uvicorn app.main:app --reload"""
 from __future__ import annotations
 
 from pathlib import Path
