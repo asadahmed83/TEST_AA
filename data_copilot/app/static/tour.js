@@ -22,7 +22,7 @@
     { target: () => (hasData() ? visible("#ask-form") : null), title: "6. AI Assistant mode",
       body: "Ask questions in plain English, like “monthly revenue by region”. You get a written answer plus a table or chart, and you can switch chart types, download CSV, or save the result as a new table." },
     { target: () => (hasData() ? visible(".tabs") : null), title: "7. SQL Editor mode",
-      body: "Prefer writing queries yourself? Switch to the SQL Editor and run any DuckDB SQL on your data. Ctrl+Enter runs it. Any AI answer can be opened in SQL to tweak." },
+      body: "Prefer writing queries yourself? Switch to the SQL Editor and run your own SQL queries on your data. Ctrl+Enter runs it. Any AI answer can be opened in SQL to tweak." },
     { target: "#theme-toggle", pad: 4, title: "8. Light or dark",
       body: "Switch the theme here. Your choice is remembered." },
     { target: "#tour-btn", pad: 4, title: "Replay anytime",
