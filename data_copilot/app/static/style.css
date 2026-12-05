@@ -55,8 +55,8 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .logo { width: 60px; height: 60px; flex: none; display: block; }
 .logo-dark, [data-theme="dark"] .logo-light { display: none; }
 [data-theme="dark"] .logo-dark { display: block; }
-.brand-name { font-size: 29px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
-.brand-sub { font-size: 15.5px; color: var(--ink-2); margin-top: 3px; }
+.brand-name { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.brand-sub { font-size: 14px; color: var(--ink-2); margin-top: 3px; }
 .brain-pill { font: inherit; font-size: 12px; cursor: pointer; color: var(--ink); padding: 6px 10px; border-radius: 999px; background: var(--page); border: 1px solid var(--line); margin-bottom: 14px; display: inline-flex; gap: 6px; align-items: center; }
 .brain-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--axis); }
 .brain-pill.ok::before { background: var(--good-dot); }
