@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data Copilot</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">◆</div>
+      <div>
+        <div class="brand-name">Data Copilot</div>
+        <div class="brand-sub">DuckDB · AI analytics</div>
+      </div>
+    </div>
+
+    <div id="brain-status" class="brain-pill" title="">Brain: …</div>
+
+    <label id="dropzone" class="dropzone">
+      <input id="file-input" type="file" hidden />
+      <div class="dz-icon">⬆</div>
+      <div class="dz-title">Upload a data file</div>
+      <div class="dz-sub" id="dz-sub">CSV, TXT, TSV, XLSX, JSON, Parquet</div>
+    </label>
+
+    <div class="section-label">Datasets</div>
+    <ul id="dataset-list" class="dataset-list"></ul>
+
+    <div class="section-label">Schema</div>
+    <div id="schema" class="schema"><div class="muted small">Select a dataset</div></div>
+  </aside>
+
+  <main class="main">
+    <div id="empty-state" class="empty-state">
+      <h1>Upload a file to get started</h1>
+      <p>Data Copilot loads it into DuckDB, figures out what it means, and suggests analyses.
+         Then ask questions in plain English, or write your own SQL.</p>
+    </div>
+
+    <section id="workspace" class="workspace hidden">
+      <header class="ws-header">
+        <div>
+          <h1 id="ds-title"></h1>
+          <div id="ds-meta" class="muted small"></div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="ai" role="tab">✨ AI Assistant</button>
+          <button class="tab" data-tab="sql" role="tab">⌨ SQL Editor</button>
+        </div>
+      </header>
+
+      <!-- AI MODE -->
+      <div id="tab-ai" class="tab-panel">
+        <div id="insights" class="card insights"></div>
+
+        <div id="feed" class="feed"></div>
+
+        <form id="ask-form" class="ask-bar">
+          <input id="ask-input" type="text" autocomplete="off"
+                 placeholder="Ask a question about your data… e.g. “What are monthly sales by region?”" />
+          <button type="submit" class="btn primary" id="ask-btn">Ask</button>
+        </form>
+      </div>
+
+      <!-- SQL MODE -->
+      <div id="tab-sql" class="tab-panel hidden">
+        <div class="card">
+          <div class="editor-toolbar">
+            <span class="muted small">DuckDB SQL · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> to run · SELECT, CREATE TABLE/VIEW, INSERT, UPDATE, DELETE, DROP</span>
+            <button id="run-sql" class="btn primary">Run ▶</button>
+          </div>
+          <textarea id="sql-editor" spellcheck="false"></textarea>
+        </div>
+        <div id="sql-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

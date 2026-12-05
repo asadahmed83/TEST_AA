@@ -1,0 +1,1201 @@
+Order ID,Order Date,Region,Channel,Product,Category,Units,Unit Price,Discount %,Customer Rating
+10001,2024-11-27,South,Online,Pen Set,Office Supplies,4,8.88,0,5
+10002,2024-02-29,South,Online,Laptop,Electronics,1,1150.89,5,1
+10003,2025-03-10,North,Partner,Headphones,Electronics,9,156.72,15,5
+10004,2025-08-13,West,Online,Laptop,Electronics,13,1174.75,0,5
+10005,2024-05-27,North,Online,Standing Desk,Furniture,3,564.57,15,2
+10006,2025-10-16,South,Partner,Notebook Pack,Office Supplies,1,11.47,15,1
+10007,2024-07-29,West,Retail,Pen Set,Office Supplies,5,8.88,5,5
+10008,2024-09-11,South,Retail,Desk Chair,Furniture,1,249.0,0,5
+10009,2025-04-04,East,Retail,Headphones,Electronics,1,144.78,5,2
+10010,2025-05-15,West,Partner,Laptop,Electronics,11,1234.69,0,5
+10011,2024-11-17,East,Online,Notebook Pack,Office Supplies,5,12.41,10,4
+10012,2024-10-03,West,Partner,Headphones,Electronics,1,151.17,15,3
+10013,2025-11-28,West,Online,Standing Desk,Furniture,6,584.68,15,4
+10014,2024-12-29,South,Online,Headphones,Electronics,3,153.58,0,3
+10015,2025-02-11,West,Partner,Coffee Maker,Appliances,1,83.11,5,4
+10016,2024-05-20,West,Retail,Standing Desk,Furniture,5,585.63,0,5
+10017,2024-06-03,North,Online,Monitor,Electronics,1,319.52,15,3
+10018,2025-08-26,South,Partner,Standing Desk,Furniture,1,552.68,0,4
+10019,2025-08-02,East,Partner,Monitor,Electronics,5,325.64,10,5
+10020,2024-02-25,West,Retail,Pen Set,Office Supplies,2,9.12,5,1
+10021,2024-03-04,South,Online,Headphones,Electronics,11,147.6,5,2
+10022,2024-02-23,North,Retail,Laptop,Electronics,3,1213.65,10,1
+10023,2024-03-13,South,Partner,Pen Set,Office Supplies,1,8.88,0,4
+10024,2024-05-05,North,Retail,Coffee Maker,Appliances,15,83.4,5,4
+10025,2024-05-27,North,Partner,Notebook Pack,Office Supplies,5,11.43,5,2
+10026,2025-06-24,East,Retail,Monitor,Electronics,5,335.31,0,5
+10027,2024-04-03,East,Partner,Notebook Pack,Office Supplies,9,12.05,0,3
+10028,2025-05-29,East,Retail,Desk Chair,Furniture,4,245.76,0,3
+10029,2024-08-20,South,Retail,Coffee Maker,Appliances,2,84.76,0,
+10030,2024-07-17,East,Retail,Coffee Maker,Appliances,6,81.43,15,4
+10031,2024-04-14,South,Partner,Coffee Maker,Appliances,1,89.12,0,4
+10032,2025-09-16,North,Online,Coffee Maker,Appliances,8,87.84,0,5
+10033,2024-05-02,West,Partner,Desk Chair,Furniture,3,235.98,0,4
+10034,2025-02-09,West,Online,Pen Set,Office Supplies,5,9.44,0,2
+10035,2024-01-29,South,Partner,Coffee Maker,Appliances,4,89.08,0,5
+10036,2025-11-04,East,Online,Monitor,Electronics,5,329.58,0,
+10037,2025-10-27,North,Online,Monitor,Electronics,2,312.06,0,3
+10038,2024-10-26,South,Online,Notebook Pack,Office Supplies,1,12.49,5,2
+10039,2024-12-28,West,Partner,Pen Set,Office Supplies,9,8.69,10,2
+10040,2025-06-06,North,Online,Coffee Maker,Appliances,5,82.21,10,
+10041,2025-04-29,North,Partner,Laptop,Electronics,2,1197.9,10,5
+10042,2024-04-18,North,Partner,Desk Chair,Furniture,1,238.85,0,1
+10043,2024-01-29,North,Partner,Coffee Maker,Appliances,2,82.44,10,5
+10044,2024-10-10,West,Retail,Coffee Maker,Appliances,3,88.59,0,5
+10045,2024-07-26,West,Retail,Monitor,Electronics,2,306.32,5,4
+10046,2024-09-03,West,Online,Headphones,Electronics,1,156.59,0,1
+10047,2025-10-20,East,Online,Monitor,Electronics,2,327.89,0,4
+10048,2024-04-06,West,Online,Coffee Maker,Appliances,1,86.75,15,3
+10049,2025-06-11,West,Online,Notebook Pack,Office Supplies,2,12.27,0,4
+10050,2024-01-20,East,Retail,Coffee Maker,Appliances,3,85.15,0,4
+10051,2024-10-29,North,Online,Headphones,Electronics,13,146.48,0,1
+10052,2024-02-10,South,Retail,Standing Desk,Furniture,4,554.73,5,5
+10053,2025-07-03,West,Retail,Notebook Pack,Office Supplies,1,12.47,0,2
+10054,2024-10-02,North,Online,Headphones,Electronics,5,143.5,0,5
+10055,2024-05-04,West,Retail,Laptop,Electronics,2,1214.6,10,4
+10056,2024-02-14,South,Online,Headphones,Electronics,9,145.53,0,
+10057,2024-11-15,East,Online,Desk Chair,Furniture,2,234.49,10,5
+10058,2024-01-19,East,Partner,Laptop,Electronics,1,1257.37,15,5
+10059,2025-06-10,West,Partner,Desk Chair,Furniture,10,238.37,0,5
+10060,2025-05-21,West,Online,Standing Desk,Furniture,4,578.61,0,4
+10061,2025-12-24,South,Online,Pen Set,Office Supplies,16,8.61,0,2
+10062,2024-09-18,West,Partner,Monitor,Electronics,1,325.46,15,4
+10063,2024-10-15,South,Retail,Standing Desk,Furniture,1,556.97,0,2
+10064,2024-09-26,East,Online,Notebook Pack,Office Supplies,13,11.44,10,4
+10065,2024-11-12,South,Online,Notebook Pack,Office Supplies,1,11.97,0,4
+10066,2025-05-29,South,Retail,Desk Chair,Furniture,2,247.61,0,1
+10067,2024-05-27,West,Partner,Laptop,Electronics,2,1167.94,0,3
+10068,2025-08-22,South,Online,Pen Set,Office Supplies,4,8.81,15,4
+10069,2025-09-25,South,Partner,Laptop,Electronics,5,1191.51,15,5
+10070,2025-12-18,South,Partner,Laptop,Electronics,6,1217.15,10,5
+10071,2024-03-28,North,Retail,Laptop,Electronics,1,1240.3,0,1
+10072,2025-07-25,North,Retail,Laptop,Electronics,3,1171.66,15,3
+10073,2025-04-12,North,Retail,Headphones,Electronics,4,154.64,0,4
+10074,2024-09-28,South,Retail,Desk Chair,Furniture,1,248.29,15,4
+10075,2024-03-19,West,Partner,Standing Desk,Furniture,5,543.1,10,5
+10076,2025-09-06,South,Partner,Notebook Pack,Office Supplies,1,12.08,15,3
+10077,2024-01-13,West,Partner,Laptop,Electronics,3,1166.12,15,1
+10078,2025-05-16,East,Partner,Standing Desk,Furniture,3,543.16,5,1
+10079,2024-03-28,West,Retail,Laptop,Electronics,2,1259.28,0,5
+10080,2025-01-31,South,Partner,Desk Chair,Furniture,1,240.58,0,2
+10081,2025-01-03,South,Online,Standing Desk,Furniture,6,559.88,15,4
+10082,2025-05-12,West,Retail,Laptop,Electronics,1,1188.65,5,5
+10083,2024-05-24,West,Online,Notebook Pack,Office Supplies,2,11.79,0,4
+10084,2024-12-12,West,Partner,Headphones,Electronics,13,146.85,0,
+10085,2025-01-16,North,Retail,Pen Set,Office Supplies,2,9.38,10,1
+10086,2024-10-08,North,Partner,Standing Desk,Furniture,1,584.39,15,3
+10087,2024-09-12,East,Retail,Pen Set,Office Supplies,3,9.35,0,4
+10088,2025-10-08,West,Retail,Desk Chair,Furniture,5,242.76,0,4
+10089,2024-05-21,East,Online,Coffee Maker,Appliances,1,84.76,10,2
+10090,2024-12-17,East,Retail,Standing Desk,Furniture,2,554.75,15,5
+10091,2024-09-01,East,Online,Coffee Maker,Appliances,3,86.22,5,1
+10092,2024-03-17,South,Retail,Coffee Maker,Appliances,2,84.38,5,4
+10093,2025-07-14,South,Online,Desk Chair,Furniture,1,235.66,0,5
+10094,2025-01-12,East,Retail,Desk Chair,Furniture,8,237.93,15,4
+10095,2025-06-20,South,Retail,Pen Set,Office Supplies,1,9.07,0,4
+10096,2025-01-03,South,Retail,Desk Chair,Furniture,1,243.5,0,4
+10097,2025-03-18,East,Partner,Laptop,Electronics,1,1198.78,5,4
+10098,2024-03-15,West,Online,Coffee Maker,Appliances,12,82.06,0,1
+10099,2025-06-18,North,Online,Coffee Maker,Appliances,1,82.73,0,
+10100,2024-02-08,East,Retail,Monitor,Electronics,4,326.35,10,5
+10101,2024-04-24,North,Retail,Headphones,Electronics,2,146.41,10,3
+10102,2025-09-07,North,Retail,Laptop,Electronics,3,1217.35,5,3
+10103,2024-09-05,West,Partner,Desk Chair,Furniture,3,243.59,0,4
+10104,2024-02-26,North,Retail,Desk Chair,Furniture,3,229.95,15,5
+10105,2024-08-21,West,Partner,Notebook Pack,Office Supplies,1,11.9,0,4
+10106,2025-11-29,West,Online,Desk Chair,Furniture,1,232.93,0,5
+10107,2024-07-24,East,Retail,Desk Chair,Furniture,1,230.62,0,3
+10108,2025-09-30,West,Partner,Monitor,Electronics,8,305.81,5,4
+10109,2025-09-01,South,Online,Pen Set,Office Supplies,1,8.92,0,5
+10110,2025-12-27,North,Partner,Monitor,Electronics,3,307.62,15,4
+10111,2024-03-22,South,Partner,Notebook Pack,Office Supplies,1,11.96,15,5
+10112,2024-11-15,West,Online,Notebook Pack,Office Supplies,20,11.4,5,2
+10113,2024-10-13,North,Online,Notebook Pack,Office Supplies,2,11.86,0,5
+10114,2024-11-12,West,Retail,Headphones,Electronics,1,150.62,5,3
+10115,2025-04-02,South,Partner,Notebook Pack,Office Supplies,2,11.89,5,
+10116,2025-10-02,West,Online,Laptop,Electronics,2,1170.84,5,1
+10117,2024-03-05,East,Retail,Notebook Pack,Office Supplies,2,12.3,10,
+10118,2025-12-07,East,Partner,Standing Desk,Furniture,2,585.0,15,5
+10119,2024-03-07,North,Retail,Desk Chair,Furniture,1,246.96,15,4
+10120,2025-03-16,West,Partner,Monitor,Electronics,9,313.71,0,
+10121,2025-12-09,South,Retail,Desk Chair,Furniture,2,246.81,0,4
+10122,2025-09-02,North,Retail,Desk Chair,Furniture,2,229.55,0,3
+10123,2024-02-04,West,Online,Notebook Pack,Office Supplies,1,11.72,5,1
+10124,2024-03-27,South,Online,Headphones,Electronics,2,146.01,15,4
+10125,2025-03-02,West,Retail,Desk Chair,Furniture,5,235.05,15,1
+10126,2025-08-03,East,Retail,Notebook Pack,Office Supplies,2,11.7,0,3
+10127,2024-09-08,South,Retail,Monitor,Electronics,1,306.07,10,3
+10128,2024-09-14,South,Retail,Desk Chair,Furniture,3,251.78,0,5
+10129,2024-04-14,North,Retail,Coffee Maker,Appliances,7,81.09,0,4
+10130,2024-10-27,South,Online,Headphones,Electronics,1,156.45,10,5
+10131,2025-01-16,South,Online,Coffee Maker,Appliances,3,86.17,15,
+10132,2025-12-27,East,Online,Desk Chair,Furniture,1,232.9,0,2
+10133,2024-09-18,North,Partner,Desk Chair,Furniture,6,236.92,0,4
+10134,2025-09-27,East,Retail,Headphones,Electronics,1,143.45,5,5
+10135,2024-04-13,West,Online,Monitor,Electronics,4,316.73,0,5
+10136,2024-10-04,West,Retail,Standing Desk,Furniture,4,573.74,5,
+10137,2024-12-31,West,Online,Pen Set,Office Supplies,1,8.9,0,5
+10138,2025-02-18,South,Online,Laptop,Electronics,2,1238.44,0,4
+10139,2025-02-19,East,Online,Coffee Maker,Appliances,6,85.44,0,
+10140,2025-10-18,West,Online,Headphones,Electronics,3,144.69,0,5
+10141,2024-10-17,South,Retail,Monitor,Electronics,7,328.11,0,4
+10142,2024-07-21,East,Retail,Monitor,Electronics,7,305.71,0,4
+10143,2025-10-13,West,Partner,Headphones,Electronics,8,154.29,10,2
+10144,2024-08-15,West,Online,Desk Chair,Furniture,6,229.0,0,5
+10145,2025-06-14,South,Partner,Pen Set,Office Supplies,2,9.28,0,3
+10146,2024-07-16,North,Retail,Laptop,Electronics,4,1211.94,0,1
+10147,2025-07-17,East,Retail,Pen Set,Office Supplies,2,9.14,0,4
+10148,2025-04-02,West,Retail,Monitor,Electronics,1,311.53,10,4
+10149,2025-09-25,West,Online,Monitor,Electronics,6,308.11,5,1
+10150,2025-03-16,East,Partner,Headphones,Electronics,6,143.11,10,5
+10151,2025-10-13,South,Online,Headphones,Electronics,7,143.31,0,5
+10152,2025-05-31,West,Partner,Monitor,Electronics,1,326.16,0,5
+10153,2024-04-22,South,Online,Monitor,Electronics,10,325.96,5,3
+10154,2024-08-14,North,Retail,Notebook Pack,Office Supplies,3,12.48,0,2
+10155,2024-10-08,West,Partner,Monitor,Electronics,1,312.41,5,3
+10156,2025-06-02,South,Retail,Notebook Pack,Office Supplies,2,11.59,0,2
+10157,2024-10-11,East,Partner,Pen Set,Office Supplies,1,8.59,0,1
+10158,2025-01-03,West,Retail,Headphones,Electronics,1,153.57,10,5
+10159,2025-01-15,East,Retail,Pen Set,Office Supplies,17,8.85,10,2
+10160,2024-03-24,West,Retail,Desk Chair,Furniture,1,247.68,15,
+10161,2024-09-16,East,Online,Notebook Pack,Office Supplies,5,11.58,15,
+10162,2025-09-22,West,Retail,Pen Set,Office Supplies,3,8.75,0,2
+10163,2025-10-30,North,Retail,Laptop,Electronics,1,1152.76,10,4
+10164,2024-12-31,South,Online,Pen Set,Office Supplies,3,8.88,10,2
+10165,2025-05-01,South,Retail,Monitor,Electronics,1,307.07,0,2
+10166,2025-10-15,South,Online,Standing Desk,Furniture,2,568.12,0,
+10167,2025-07-29,East,Online,Coffee Maker,Appliances,4,82.15,10,4
+10168,2024-01-01,North,Online,Laptop,Electronics,3,1159.11,5,2
+10169,2024-04-17,North,Partner,Desk Chair,Furniture,1,243.42,0,5
+10170,2025-10-25,West,Partner,Monitor,Electronics,3,305.55,0,3
+10171,2025-05-04,North,Online,Pen Set,Office Supplies,6,9.22,15,4
+10172,2025-04-08,South,Partner,Desk Chair,Furniture,14,228.93,0,3
+10173,2024-12-09,East,Retail,Laptop,Electronics,2,1222.29,10,5
+10174,2025-06-19,East,Partner,Standing Desk,Furniture,4,532.85,0,1
+10175,2024-09-23,South,Online,Desk Chair,Furniture,7,249.12,15,4
+10176,2024-12-02,South,Partner,Pen Set,Office Supplies,9,8.97,15,5
+10177,2025-06-27,North,Partner,Laptop,Electronics,2,1246.17,15,3
+10178,2024-08-05,West,Online,Headphones,Electronics,3,142.9,0,2
+10179,2024-04-19,South,Online,Notebook Pack,Office Supplies,10,11.45,15,
+10180,2025-12-10,North,Retail,Headphones,Electronics,6,145.49,0,5
+10181,2025-06-30,North,Online,Pen Set,Office Supplies,1,8.58,0,3
+10182,2025-10-11,North,Partner,Standing Desk,Furniture,2,543.48,0,1
+10183,2024-11-22,East,Retail,Pen Set,Office Supplies,2,8.59,0,3
+10184,2025-01-11,East,Retail,Coffee Maker,Appliances,7,81.02,10,
+10185,2025-06-15,North,Partner,Notebook Pack,Office Supplies,2,11.66,0,5
+10186,2024-04-03,East,Retail,Monitor,Electronics,3,328.39,10,3
+10187,2024-02-25,North,Retail,Notebook Pack,Office Supplies,3,12.11,5,2
+10188,2025-06-11,East,Retail,Monitor,Electronics,2,309.31,0,3
+10189,2025-10-13,North,Online,Coffee Maker,Appliances,5,86.09,15,5
+10190,2024-12-30,North,Retail,Pen Set,Office Supplies,12,9.35,15,1
+10191,2024-01-26,East,Partner,Desk Chair,Furniture,2,232.11,5,5
+10192,2025-10-07,South,Partner,Coffee Maker,Appliances,1,81.04,10,5
+10193,2025-08-18,East,Partner,Monitor,Electronics,8,327.74,5,5
+10194,2024-06-22,West,Online,Coffee Maker,Appliances,4,81.82,0,5
+10195,2025-04-18,South,Online,Desk Chair,Furniture,1,245.36,15,5
+10196,2024-09-10,East,Retail,Notebook Pack,Office Supplies,1,12.57,0,3
+10197,2024-04-14,South,Retail,Headphones,Electronics,1,153.5,0,2
+10198,2025-03-21,East,Online,Desk Chair,Furniture,1,249.25,0,3
+10199,2025-04-20,North,Partner,Laptop,Electronics,2,1257.71,5,3
+10200,2024-10-30,West,Online,Laptop,Electronics,1,1228.91,10,4
+10201,2025-03-16,West,Partner,Desk Chair,Furniture,4,242.01,15,5
+10202,2024-08-22,South,Partner,Headphones,Electronics,2,153.01,0,3
+10203,2025-03-05,South,Retail,Pen Set,Office Supplies,3,9.31,15,2
+10204,2025-05-09,West,Partner,Laptop,Electronics,4,1219.33,5,5
+10205,2024-07-06,East,Online,Laptop,Electronics,2,1170.15,5,1
+10206,2024-08-11,South,Retail,Desk Chair,Furniture,2,240.98,0,5
+10207,2025-05-02,North,Online,Notebook Pack,Office Supplies,3,12.59,5,4
+10208,2024-07-07,West,Partner,Headphones,Electronics,5,143.35,10,4
+10209,2024-10-07,West,Retail,Pen Set,Office Supplies,1,9.12,0,4
+10210,2025-11-22,East,Partner,Standing Desk,Furniture,1,586.4,0,4
+10211,2025-02-05,West,Online,Desk Chair,Furniture,1,239.26,0,5
+10212,2025-07-29,South,Retail,Monitor,Electronics,2,335.88,15,4
+10213,2025-07-15,South,Partner,Coffee Maker,Appliances,2,83.95,0,3
+10214,2024-09-16,West,Retail,Monitor,Electronics,3,311.84,15,3
+10215,2024-11-05,East,Online,Coffee Maker,Appliances,4,86.35,10,5
+10216,2025-01-06,South,Partner,Standing Desk,Furniture,5,582.73,0,1
+10217,2024-05-23,East,Partner,Laptop,Electronics,4,1175.16,0,1
+10218,2025-09-14,North,Retail,Monitor,Electronics,6,329.12,0,4
+10219,2024-08-01,West,Online,Monitor,Electronics,4,325.39,15,5
+10220,2025-07-15,East,Online,Desk Chair,Furniture,3,245.81,0,5
+10221,2025-03-25,North,Retail,Headphones,Electronics,1,149.9,0,2
+10222,2024-02-29,West,Online,Coffee Maker,Appliances,8,84.98,15,4
+10223,2025-07-06,North,Retail,Monitor,Electronics,6,325.29,5,5
+10224,2025-04-21,East,Online,Pen Set,Office Supplies,2,9.12,15,1
+10225,2025-10-13,North,Online,Laptop,Electronics,3,1201.28,15,4
+10226,2025-05-11,South,Online,Laptop,Electronics,1,1180.63,5,5
+10227,2025-11-05,East,Online,Notebook Pack,Office Supplies,4,11.74,10,5
+10228,2024-12-16,West,Retail,Standing Desk,Furniture,4,578.35,0,3
+10229,2025-02-17,East,Partner,Standing Desk,Furniture,8,559.56,0,3
+10230,2024-04-30,East,Partner,Desk Chair,Furniture,2,251.35,0,2
+10231,2024-03-30,North,Partner,Pen Set,Office Supplies,4,8.59,5,5
+10232,2024-11-03,North,Partner,Laptop,Electronics,1,1147.22,5,5
+10233,2025-05-27,West,Partner,Monitor,Electronics,4,306.66,15,5
+10234,2024-02-10,West,Retail,Monitor,Electronics,1,328.79,0,
+10235,2025-11-02,North,Partner,Notebook Pack,Office Supplies,9,12.25,0,3
+10236,2024-11-05,South,Partner,Pen Set,Office Supplies,1,9.13,0,4
+10237,2024-02-25,West,Partner,Laptop,Electronics,6,1250.24,5,5
+10238,2025-04-02,North,Partner,Laptop,Electronics,4,1257.69,10,5
+10239,2025-05-01,West,Online,Headphones,Electronics,1,151.9,5,3
+10240,2025-03-13,North,Online,Laptop,Electronics,4,1244.35,0,1
+10241,2024-05-12,West,Retail,Laptop,Electronics,2,1228.03,10,3
+10242,2024-07-10,North,Partner,Notebook Pack,Office Supplies,5,12.31,15,2
+10243,2024-10-27,West,Partner,Coffee Maker,Appliances,4,81.02,0,
+10244,2024-03-03,North,Online,Headphones,Electronics,2,156.87,0,5
+10245,2025-05-13,North,Retail,Notebook Pack,Office Supplies,2,12.21,10,4
+10246,2024-05-28,North,Retail,Notebook Pack,Office Supplies,10,11.97,0,5
+10247,2025-04-08,East,Partner,Notebook Pack,Office Supplies,2,12.24,0,5
+10248,2025-09-06,East,Partner,Laptop,Electronics,7,1191.43,10,3
+10249,2024-09-09,West,Retail,Pen Set,Office Supplies,4,8.8,10,3
+10250,2024-01-02,East,Online,Standing Desk,Furniture,2,548.16,0,5
+10251,2024-05-24,South,Retail,Standing Desk,Furniture,9,551.42,10,5
+10252,2024-03-28,West,Retail,Pen Set,Office Supplies,1,9.1,15,3
+10253,2025-11-24,West,Online,Coffee Maker,Appliances,6,87.48,0,5
+10254,2025-04-15,North,Partner,Notebook Pack,Office Supplies,5,12.03,0,4
+10255,2024-09-22,East,Online,Coffee Maker,Appliances,3,82.38,0,3
+10256,2024-07-04,East,Partner,Notebook Pack,Office Supplies,4,12.43,0,4
+10257,2024-09-09,North,Partner,Coffee Maker,Appliances,2,84.69,0,4
+10258,2024-03-24,South,Partner,Notebook Pack,Office Supplies,3,12.13,0,3
+10259,2024-04-06,North,Partner,Desk Chair,Furniture,14,241.61,10,4
+10260,2024-09-24,East,Partner,Pen Set,Office Supplies,1,9.42,5,5
+10261,2024-09-17,North,Online,Notebook Pack,Office Supplies,1,11.43,0,4
+10262,2024-02-05,East,Partner,Coffee Maker,Appliances,3,84.13,0,5
+10263,2024-05-02,North,Online,Standing Desk,Furniture,2,585.56,0,5
+10264,2025-11-16,West,Online,Monitor,Electronics,3,335.73,0,4
+10265,2024-08-15,South,Partner,Laptop,Electronics,7,1248.55,0,
+10266,2024-02-18,East,Online,Coffee Maker,Appliances,1,88.73,0,4
+10267,2025-11-24,East,Retail,Coffee Maker,Appliances,8,83.91,0,4
+10268,2025-02-03,North,Online,Notebook Pack,Office Supplies,2,12.37,0,4
+10269,2025-11-24,North,Online,Coffee Maker,Appliances,6,88.64,0,
+10270,2024-08-13,North,Online,Notebook Pack,Office Supplies,7,12.51,0,4
+10271,2025-01-29,North,Online,Headphones,Electronics,2,149.66,0,4
+10272,2025-10-05,East,Online,Monitor,Electronics,2,326.84,15,
+10273,2025-07-20,South,Retail,Coffee Maker,Appliances,5,82.85,0,4
+10274,2024-01-27,East,Retail,Standing Desk,Furniture,2,538.12,0,3
+10275,2025-04-12,West,Partner,Headphones,Electronics,1,155.93,10,
+10276,2025-11-15,South,Online,Coffee Maker,Appliances,7,89.0,0,3
+10277,2025-03-18,East,Retail,Desk Chair,Furniture,10,237.98,0,4
+10278,2024-06-15,North,Retail,Standing Desk,Furniture,1,577.19,15,
+10279,2024-12-15,South,Online,Coffee Maker,Appliances,1,83.81,10,3
+10280,2024-02-11,West,Online,Desk Chair,Furniture,2,240.52,0,2
+10281,2024-08-23,South,Partner,Desk Chair,Furniture,3,239.89,0,5
+10282,2024-10-07,South,Online,Desk Chair,Furniture,1,241.99,15,5
+10283,2024-07-26,North,Partner,Headphones,Electronics,4,156.24,10,4
+10284,2025-06-14,East,Online,Notebook Pack,Office Supplies,2,11.42,15,4
+10285,2025-05-03,South,Online,Standing Desk,Furniture,1,541.16,10,4
+10286,2025-01-15,North,Online,Notebook Pack,Office Supplies,3,11.54,5,5
+10287,2024-09-07,East,Online,Pen Set,Office Supplies,4,9.41,0,3
+10288,2025-05-21,West,Online,Laptop,Electronics,3,1169.22,10,2
+10289,2024-03-31,South,Partner,Monitor,Electronics,1,330.15,0,3
+10290,2024-01-31,North,Retail,Headphones,Electronics,8,142.77,15,3
+10291,2025-09-05,West,Online,Desk Chair,Furniture,5,245.21,0,4
+10292,2024-02-16,East,Retail,Headphones,Electronics,3,144.15,10,5
+10293,2024-05-04,West,Online,Monitor,Electronics,3,325.4,0,3
+10294,2025-04-18,West,Retail,Monitor,Electronics,10,326.2,0,5
+10295,2025-09-03,North,Retail,Pen Set,Office Supplies,11,8.91,0,4
+10296,2024-12-09,West,Retail,Notebook Pack,Office Supplies,8,12.02,10,
+10297,2025-11-27,East,Online,Desk Chair,Furniture,11,236.75,15,5
+10298,2025-06-27,South,Partner,Headphones,Electronics,1,142.81,0,5
+10299,2024-05-22,West,Online,Pen Set,Office Supplies,5,9.28,5,5
+10300,2024-02-11,North,Partner,Standing Desk,Furniture,8,562.37,10,3
+10301,2024-02-06,North,Online,Standing Desk,Furniture,1,585.25,0,4
+10302,2024-10-21,North,Online,Standing Desk,Furniture,2,565.28,0,1
+10303,2025-06-10,East,Retail,Headphones,Electronics,3,144.36,10,2
+10304,2024-05-14,East,Partner,Pen Set,Office Supplies,4,8.63,0,3
+10305,2025-07-13,East,Partner,Coffee Maker,Appliances,4,84.04,10,3
+10306,2025-07-15,East,Retail,Coffee Maker,Appliances,9,84.74,0,5
+10307,2024-11-13,North,Partner,Desk Chair,Furniture,2,237.2,0,5
+10308,2025-08-22,West,Retail,Laptop,Electronics,9,1206.8,0,3
+10309,2025-05-18,East,Online,Standing Desk,Furniture,8,575.24,0,3
+10310,2024-06-11,North,Retail,Notebook Pack,Office Supplies,2,12.4,0,5
+10311,2024-12-28,North,Retail,Desk Chair,Furniture,20,236.09,15,2
+10312,2024-12-26,South,Online,Desk Chair,Furniture,4,245.73,0,5
+10313,2025-05-01,East,Retail,Monitor,Electronics,2,328.5,0,
+10314,2025-08-22,North,Retail,Coffee Maker,Appliances,2,87.97,10,2
+10315,2024-10-13,North,Retail,Pen Set,Office Supplies,6,9.2,15,4
+10316,2024-10-26,East,Partner,Pen Set,Office Supplies,3,8.84,10,4
+10317,2025-05-26,West,Online,Coffee Maker,Appliances,2,84.45,10,3
+10318,2025-01-21,South,Partner,Headphones,Electronics,5,155.07,0,4
+10319,2024-11-29,South,Online,Pen Set,Office Supplies,8,8.78,0,
+10320,2025-05-24,East,Partner,Standing Desk,Furniture,3,572.72,5,5
+10321,2025-03-16,West,Retail,Coffee Maker,Appliances,2,84.6,10,5
+10322,2024-01-11,North,Retail,Desk Chair,Furniture,1,243.56,0,5
+10323,2025-08-10,South,Retail,Desk Chair,Furniture,9,246.42,5,4
+10324,2025-08-24,East,Online,Headphones,Electronics,1,154.89,0,4
+10325,2025-06-08,South,Partner,Headphones,Electronics,3,155.82,0,4
+10326,2025-03-06,South,Online,Standing Desk,Furniture,5,555.09,0,5
+10327,2024-03-02,North,Partner,Notebook Pack,Office Supplies,3,11.45,15,5
+10328,2025-02-25,North,Online,Laptop,Electronics,2,1250.04,15,5
+10329,2025-02-11,North,Retail,Laptop,Electronics,4,1232.28,0,2
+10330,2025-08-03,East,Online,Monitor,Electronics,4,308.65,5,5
+10331,2025-06-14,North,Retail,Laptop,Electronics,1,1238.78,0,5
+10332,2025-09-19,West,Retail,Laptop,Electronics,4,1157.27,15,5
+10333,2024-08-31,East,Online,Standing Desk,Furniture,1,580.12,0,5
+10334,2025-08-19,North,Online,Notebook Pack,Office Supplies,1,11.47,10,4
+10335,2025-02-09,North,Online,Coffee Maker,Appliances,1,81.12,0,3
+10336,2025-08-24,South,Retail,Notebook Pack,Office Supplies,1,12.12,5,3
+10337,2025-05-22,North,Online,Desk Chair,Furniture,4,237.92,15,5
+10338,2025-02-12,West,Online,Laptop,Electronics,6,1160.39,0,1
+10339,2025-01-23,South,Partner,Laptop,Electronics,9,1183.55,0,4
+10340,2024-12-09,West,Retail,Notebook Pack,Office Supplies,3,12.39,0,1
+10341,2024-12-25,South,Online,Pen Set,Office Supplies,1,8.94,0,4
+10342,2024-10-12,North,Online,Notebook Pack,Office Supplies,5,11.64,0,2
+10343,2025-07-11,South,Retail,Coffee Maker,Appliances,2,83.75,0,2
+10344,2025-02-18,West,Online,Desk Chair,Furniture,2,233.45,5,5
+10345,2025-04-08,South,Retail,Standing Desk,Furniture,3,561.94,5,5
+10346,2025-02-17,South,Partner,Monitor,Electronics,5,306.93,0,5
+10347,2024-10-03,West,Retail,Laptop,Electronics,4,1141.8,10,2
+10348,2025-12-28,North,Online,Monitor,Electronics,7,325.21,0,4
+10349,2024-04-21,North,Online,Notebook Pack,Office Supplies,5,12.26,0,3
+10350,2024-03-31,South,Retail,Standing Desk,Furniture,1,551.93,15,4
+10351,2025-04-20,South,Partner,Standing Desk,Furniture,1,570.69,0,5
+10352,2025-02-26,North,Partner,Coffee Maker,Appliances,1,81.58,5,4
+10353,2024-10-25,North,Partner,Standing Desk,Furniture,8,569.94,15,3
+10354,2025-02-18,North,Retail,Monitor,Electronics,2,327.63,0,2
+10355,2025-07-19,East,Retail,Monitor,Electronics,3,326.93,0,5
+10356,2024-09-17,West,Retail,Notebook Pack,Office Supplies,10,12.48,0,5
+10357,2025-08-22,North,Online,Desk Chair,Furniture,4,246.65,0,4
+10358,2024-12-19,North,Online,Pen Set,Office Supplies,5,8.8,5,5
+10359,2024-04-02,East,Partner,Pen Set,Office Supplies,3,9.17,0,5
+10360,2025-10-05,West,Partner,Laptop,Electronics,4,1201.43,0,4
+10361,2024-05-10,West,Retail,Desk Chair,Furniture,1,232.19,15,5
+10362,2024-06-16,South,Retail,Standing Desk,Furniture,1,551.44,0,2
+10363,2024-04-04,South,Partner,Standing Desk,Furniture,1,559.04,15,4
+10364,2025-12-23,South,Partner,Laptop,Electronics,3,1182.18,5,2
+10365,2024-11-02,South,Partner,Monitor,Electronics,3,330.09,0,4
+10366,2025-07-15,West,Retail,Monitor,Electronics,4,330.86,0,5
+10367,2025-02-19,South,Retail,Headphones,Electronics,3,145.6,0,4
+10368,2024-03-02,East,Retail,Standing Desk,Furniture,1,585.92,15,3
+10369,2024-06-14,East,Online,Coffee Maker,Appliances,3,85.49,0,3
+10370,2024-02-16,North,Partner,Coffee Maker,Appliances,15,86.85,5,1
+10371,2025-07-31,East,Online,Headphones,Electronics,4,154.26,5,4
+10372,2024-11-25,North,Partner,Notebook Pack,Office Supplies,11,12.14,15,3
+10373,2025-10-30,East,Online,Desk Chair,Furniture,1,246.59,15,
+10374,2024-05-28,East,Partner,Notebook Pack,Office Supplies,1,11.6,15,5
+10375,2024-11-13,East,Online,Pen Set,Office Supplies,2,8.88,0,4
+10376,2025-07-18,East,Partner,Standing Desk,Furniture,1,576.96,0,1
+10377,2025-12-23,West,Retail,Laptop,Electronics,14,1227.69,5,4
+10378,2024-11-02,North,Retail,Monitor,Electronics,5,324.38,0,2
+10379,2025-02-15,North,Online,Laptop,Electronics,6,1226.75,5,3
+10380,2024-01-03,North,Online,Pen Set,Office Supplies,1,9.01,0,5
+10381,2025-03-07,East,Partner,Headphones,Electronics,3,144.97,15,2
+10382,2024-10-29,North,Partner,Coffee Maker,Appliances,5,82.41,15,4
+10383,2024-03-28,East,Online,Coffee Maker,Appliances,3,89.03,10,5
+10384,2025-09-15,North,Partner,Laptop,Electronics,4,1175.64,0,5
+10385,2025-08-07,West,Retail,Notebook Pack,Office Supplies,3,12.44,15,2
+10386,2025-06-27,North,Partner,Desk Chair,Furniture,1,230.04,15,4
+10387,2025-11-07,East,Retail,Pen Set,Office Supplies,3,8.91,0,5
+10388,2024-04-26,South,Partner,Monitor,Electronics,9,307.59,0,5
+10389,2024-09-16,North,Online,Desk Chair,Furniture,3,241.3,0,4
+10390,2024-08-19,North,Retail,Headphones,Electronics,6,144.51,15,1
+10391,2025-05-30,North,Partner,Headphones,Electronics,2,145.07,15,4
+10392,2024-07-15,West,Retail,Headphones,Electronics,1,146.05,10,
+10393,2025-01-16,North,Retail,Laptop,Electronics,4,1154.46,0,4
+10394,2024-05-18,West,Online,Headphones,Electronics,4,156.26,0,5
+10395,2024-12-29,South,Online,Notebook Pack,Office Supplies,5,12.39,0,5
+10396,2024-05-05,South,Partner,Notebook Pack,Office Supplies,2,11.99,10,4
+10397,2025-09-10,East,Online,Headphones,Electronics,2,143.01,0,5
+10398,2025-11-22,South,Online,Standing Desk,Furniture,2,578.94,15,4
+10399,2025-08-18,West,Online,Headphones,Electronics,6,154.51,5,1
+10400,2024-07-08,South,Online,Standing Desk,Furniture,5,564.95,15,4
+10401,2024-09-13,East,Retail,Coffee Maker,Appliances,1,85.02,0,2
+10402,2024-02-02,North,Partner,Headphones,Electronics,1,148.39,15,5
+10403,2025-05-02,South,Online,Coffee Maker,Appliances,2,83.82,10,5
+10404,2025-06-24,South,Online,Standing Desk,Furniture,6,543.84,10,5
+10405,2025-01-04,West,Retail,Notebook Pack,Office Supplies,3,11.41,5,4
+10406,2025-08-16,West,Partner,Notebook Pack,Office Supplies,1,11.45,0,4
+10407,2024-05-29,South,Retail,Standing Desk,Furniture,2,551.98,0,5
+10408,2025-08-10,South,Retail,Laptop,Electronics,6,1215.97,0,3
+10409,2025-10-11,North,Partner,Notebook Pack,Office Supplies,5,11.49,0,2
+10410,2024-12-15,East,Retail,Desk Chair,Furniture,3,229.45,10,4
+10411,2024-12-11,East,Retail,Coffee Maker,Appliances,4,82.03,0,3
+10412,2024-07-29,North,Retail,Coffee Maker,Appliances,2,88.65,5,5
+10413,2025-08-23,North,Partner,Monitor,Electronics,2,322.3,0,3
+10414,2025-11-05,East,Partner,Headphones,Electronics,13,145.18,10,1
+10415,2025-08-17,East,Partner,Coffee Maker,Appliances,2,88.13,15,4
+10416,2024-03-10,West,Partner,Notebook Pack,Office Supplies,8,11.43,0,3
+10417,2024-06-17,East,Retail,Desk Chair,Furniture,5,238.75,0,
+10418,2025-09-09,East,Online,Headphones,Electronics,1,151.52,15,
+10419,2024-03-22,North,Retail,Notebook Pack,Office Supplies,4,12.04,0,3
+10420,2024-01-16,East,Partner,Laptop,Electronics,1,1198.36,0,
+10421,2025-09-16,East,Online,Monitor,Electronics,1,324.04,5,
+10422,2024-12-08,West,Online,Pen Set,Office Supplies,2,9.38,5,
+10423,2025-07-31,East,Online,Laptop,Electronics,2,1151.21,15,4
+10424,2024-06-08,South,Retail,Monitor,Electronics,2,317.54,0,4
+10425,2025-07-05,South,Partner,Notebook Pack,Office Supplies,1,11.97,10,3
+10426,2024-02-02,East,Partner,Coffee Maker,Appliances,3,88.75,0,5
+10427,2024-05-15,East,Retail,Laptop,Electronics,3,1158.07,0,5
+10428,2025-10-05,South,Partner,Pen Set,Office Supplies,4,8.67,0,
+10429,2024-03-02,South,Partner,Monitor,Electronics,1,308.78,10,4
+10430,2024-06-30,South,Retail,Laptop,Electronics,2,1257.88,15,3
+10431,2025-05-25,South,Online,Notebook Pack,Office Supplies,6,11.79,5,4
+10432,2024-01-28,North,Partner,Laptop,Electronics,1,1243.69,15,4
+10433,2024-03-02,South,Partner,Pen Set,Office Supplies,2,9.32,5,5
+10434,2024-02-01,East,Online,Laptop,Electronics,2,1182.52,5,3
+10435,2024-11-29,West,Partner,Standing Desk,Furniture,2,576.29,5,3
+10436,2025-05-03,East,Retail,Monitor,Electronics,7,304.13,0,1
+10437,2024-09-12,South,Online,Notebook Pack,Office Supplies,3,12.1,10,4
+10438,2024-08-02,East,Retail,Laptop,Electronics,6,1243.68,5,2
+10439,2024-10-31,North,Retail,Headphones,Electronics,1,144.76,0,2
+10440,2024-12-26,North,Retail,Monitor,Electronics,3,314.87,5,1
+10441,2025-11-12,West,Online,Notebook Pack,Office Supplies,18,11.64,0,5
+10442,2025-10-04,North,Partner,Laptop,Electronics,1,1191.66,10,3
+10443,2024-04-17,North,Online,Laptop,Electronics,15,1154.46,0,1
+10444,2025-05-14,South,Partner,Pen Set,Office Supplies,1,8.68,0,5
+10445,2025-07-12,North,Online,Notebook Pack,Office Supplies,6,12.42,0,4
+10446,2024-08-17,North,Retail,Standing Desk,Furniture,4,535.86,0,3
+10447,2024-02-14,South,Retail,Laptop,Electronics,2,1141.27,10,4
+10448,2025-12-05,North,Partner,Coffee Maker,Appliances,4,84.24,10,4
+10449,2024-10-02,West,Online,Pen Set,Office Supplies,2,8.9,5,4
+10450,2025-01-29,West,Online,Monitor,Electronics,8,323.45,15,
+10451,2024-09-17,West,Online,Desk Chair,Furniture,6,248.23,15,1
+10452,2024-02-04,North,Partner,Pen Set,Office Supplies,4,8.95,0,5
+10453,2025-11-15,East,Partner,Coffee Maker,Appliances,18,86.25,0,4
+10454,2025-04-26,East,Retail,Pen Set,Office Supplies,1,9.19,15,4
+10455,2025-02-06,East,Online,Notebook Pack,Office Supplies,1,12.51,10,5
+10456,2024-09-28,East,Partner,Coffee Maker,Appliances,8,84.8,0,5
+10457,2024-08-14,South,Partner,Headphones,Electronics,7,145.57,10,4
+10458,2024-06-22,East,Retail,Desk Chair,Furniture,5,232.27,0,5
+10459,2025-10-29,North,Retail,Notebook Pack,Office Supplies,2,11.58,5,1
+10460,2024-09-14,West,Partner,Headphones,Electronics,2,147.04,15,5
+10461,2025-11-09,North,Retail,Standing Desk,Furniture,3,567.54,5,1
+10462,2024-06-27,South,Partner,Laptop,Electronics,3,1219.23,0,4
+10463,2025-09-29,East,Partner,Notebook Pack,Office Supplies,6,11.64,0,
+10464,2025-08-07,East,Retail,Laptop,Electronics,4,1250.03,0,5
+10465,2024-09-18,South,Partner,Standing Desk,Furniture,5,559.63,0,5
+10466,2024-03-31,South,Retail,Monitor,Electronics,2,333.46,0,5
+10467,2025-03-29,West,Retail,Notebook Pack,Office Supplies,1,12.18,0,4
+10468,2024-09-19,East,Partner,Desk Chair,Furniture,2,232.6,10,2
+10469,2025-12-29,East,Online,Headphones,Electronics,6,153.84,0,1
+10470,2025-01-23,West,Online,Pen Set,Office Supplies,3,9.08,15,
+10471,2025-04-18,West,Online,Pen Set,Office Supplies,2,8.95,5,2
+10472,2025-05-18,South,Retail,Laptop,Electronics,3,1205.0,15,3
+10473,2025-11-27,East,Online,Notebook Pack,Office Supplies,8,11.66,5,1
+10474,2024-03-19,North,Retail,Headphones,Electronics,3,143.33,0,5
+10475,2025-11-28,South,Partner,Notebook Pack,Office Supplies,3,12.3,0,5
+10476,2025-08-20,South,Retail,Pen Set,Office Supplies,5,8.85,15,2
+10477,2025-06-14,North,Retail,Monitor,Electronics,14,306.77,0,5
+10478,2025-01-27,East,Partner,Standing Desk,Furniture,3,534.86,10,4
+10479,2024-11-07,South,Retail,Pen Set,Office Supplies,6,8.73,10,3
+10480,2024-02-23,South,Partner,Notebook Pack,Office Supplies,7,12.1,15,4
+10481,2025-01-09,East,Partner,Desk Chair,Furniture,3,229.23,15,5
+10482,2024-11-17,North,Online,Headphones,Electronics,3,146.6,10,4
+10483,2025-03-25,East,Retail,Desk Chair,Furniture,5,237.74,10,5
+10484,2025-03-31,South,Online,Desk Chair,Furniture,1,229.18,5,5
+10485,2024-03-14,West,Partner,Monitor,Electronics,1,329.62,15,5
+10486,2025-05-25,South,Online,Standing Desk,Furniture,4,575.54,10,2
+10487,2024-07-30,North,Retail,Coffee Maker,Appliances,1,82.65,0,
+10488,2024-09-20,West,Online,Pen Set,Office Supplies,1,8.69,0,2
+10489,2025-04-02,East,Partner,Desk Chair,Furniture,8,231.7,0,5
+10490,2024-09-21,East,Retail,Desk Chair,Furniture,1,251.38,15,3
+10491,2024-12-01,West,Partner,Monitor,Electronics,5,326.21,0,5
+10492,2024-07-21,West,Partner,Monitor,Electronics,5,316.84,5,4
+10493,2024-02-09,East,Partner,Headphones,Electronics,4,150.4,0,5
+10494,2024-10-24,West,Online,Notebook Pack,Office Supplies,1,11.98,5,1
+10495,2024-11-06,North,Partner,Desk Chair,Furniture,1,250.19,0,3
+10496,2024-02-03,North,Retail,Laptop,Electronics,2,1146.01,0,5
+10497,2024-12-07,East,Online,Coffee Maker,Appliances,4,81.68,0,4
+10498,2024-11-01,North,Online,Coffee Maker,Appliances,1,85.81,10,1
+10499,2025-04-17,North,Retail,Laptop,Electronics,1,1217.62,10,1
+10500,2024-05-15,West,Partner,Notebook Pack,Office Supplies,1,11.6,15,5
+10501,2024-06-22,North,Retail,Notebook Pack,Office Supplies,1,11.58,15,4
+10502,2024-04-06,North,Partner,Desk Chair,Furniture,1,240.99,5,3
+10503,2024-11-28,West,Partner,Desk Chair,Furniture,1,234.15,10,
+10504,2024-07-21,East,Partner,Pen Set,Office Supplies,3,9.33,0,3
+10505,2025-05-28,South,Partner,Headphones,Electronics,1,151.06,0,4
+10506,2025-12-06,South,Online,Headphones,Electronics,5,148.86,0,3
+10507,2025-10-01,North,Partner,Standing Desk,Furniture,3,564.4,0,1
+10508,2024-08-27,South,Retail,Laptop,Electronics,5,1257.95,0,5
+10509,2024-02-12,South,Retail,Monitor,Electronics,5,322.94,0,1
+10510,2024-07-06,North,Online,Notebook Pack,Office Supplies,9,11.51,5,4
+10511,2024-09-07,South,Online,Monitor,Electronics,1,310.34,0,2
+10512,2024-08-12,East,Retail,Headphones,Electronics,22,150.38,5,
+10513,2024-12-03,North,Retail,Headphones,Electronics,1,154.3,15,
+10514,2024-04-04,East,Partner,Monitor,Electronics,6,319.88,5,5
+10515,2024-09-22,East,Online,Laptop,Electronics,5,1192.24,15,5
+10516,2025-10-17,East,Online,Headphones,Electronics,1,145.47,0,3
+10517,2025-04-13,South,Retail,Coffee Maker,Appliances,3,86.39,15,
+10518,2025-02-08,East,Partner,Pen Set,Office Supplies,2,9.15,0,3
+10519,2024-12-13,West,Online,Standing Desk,Furniture,1,585.26,5,5
+10520,2025-05-01,West,Retail,Pen Set,Office Supplies,4,9.04,5,2
+10521,2024-03-26,East,Retail,Pen Set,Office Supplies,7,8.85,10,
+10522,2024-10-04,South,Online,Coffee Maker,Appliances,2,82.59,10,3
+10523,2025-10-04,North,Retail,Pen Set,Office Supplies,6,8.85,0,4
+10524,2024-06-03,East,Retail,Monitor,Electronics,1,319.99,10,4
+10525,2025-06-02,South,Online,Monitor,Electronics,2,307.32,0,
+10526,2024-09-08,West,Partner,Standing Desk,Furniture,5,573.14,15,1
+10527,2025-06-10,West,Retail,Monitor,Electronics,9,306.43,0,5
+10528,2025-09-30,East,Retail,Coffee Maker,Appliances,2,86.37,0,4
+10529,2025-10-09,West,Retail,Laptop,Electronics,8,1222.99,5,4
+10530,2024-01-19,North,Partner,Headphones,Electronics,3,155.87,5,3
+10531,2025-09-13,West,Online,Laptop,Electronics,10,1254.36,5,2
+10532,2024-10-04,South,Online,Desk Chair,Furniture,3,251.94,10,5
+10533,2024-06-26,East,Retail,Desk Chair,Furniture,2,241.16,10,
+10534,2025-02-21,North,Partner,Pen Set,Office Supplies,3,9.36,15,4
+10535,2024-11-27,South,Online,Coffee Maker,Appliances,6,82.46,10,4
+10536,2024-03-04,South,Retail,Standing Desk,Furniture,4,582.82,0,5
+10537,2025-08-24,East,Retail,Pen Set,Office Supplies,6,8.83,0,2
+10538,2025-05-01,South,Partner,Notebook Pack,Office Supplies,7,11.71,5,1
+10539,2025-02-07,East,Online,Pen Set,Office Supplies,6,8.73,5,3
+10540,2025-09-29,West,Online,Pen Set,Office Supplies,4,8.8,0,
+10541,2025-07-02,West,Retail,Pen Set,Office Supplies,5,9.2,0,4
+10542,2025-02-09,East,Partner,Headphones,Electronics,2,154.9,0,
+10543,2025-08-03,East,Online,Notebook Pack,Office Supplies,4,12.46,0,3
+10544,2025-07-15,North,Retail,Pen Set,Office Supplies,6,8.7,15,1
+10545,2024-06-29,North,Retail,Pen Set,Office Supplies,2,8.9,15,4
+10546,2024-12-10,East,Partner,Monitor,Electronics,7,320.68,0,5
+10547,2025-11-16,East,Retail,Monitor,Electronics,2,306.14,15,1
+10548,2024-01-04,South,Partner,Pen Set,Office Supplies,2,9.26,10,3
+10549,2024-05-15,South,Online,Desk Chair,Furniture,3,249.56,0,5
+10550,2024-02-04,West,Partner,Standing Desk,Furniture,1,582.19,15,4
+10551,2025-12-30,North,Online,Standing Desk,Furniture,4,552.15,0,3
+10552,2025-08-05,North,Online,Notebook Pack,Office Supplies,1,12.41,10,1
+10553,2024-11-28,South,Retail,Laptop,Electronics,3,1200.4,0,4
+10554,2025-04-01,North,Retail,Laptop,Electronics,3,1166.94,5,1
+10555,2025-10-06,East,Partner,Notebook Pack,Office Supplies,3,12.35,0,3
+10556,2024-08-01,East,Partner,Laptop,Electronics,1,1172.17,0,
+10557,2025-01-18,North,Retail,Standing Desk,Furniture,4,553.86,10,1
+10558,2025-08-25,West,Partner,Desk Chair,Furniture,4,235.91,0,4
+10559,2024-09-14,North,Partner,Coffee Maker,Appliances,3,88.23,5,4
+10560,2025-09-24,West,Retail,Desk Chair,Furniture,2,231.97,0,1
+10561,2024-07-17,North,Retail,Laptop,Electronics,2,1164.14,0,3
+10562,2025-12-19,East,Partner,Laptop,Electronics,13,1141.89,15,5
+10563,2024-12-28,South,Partner,Pen Set,Office Supplies,1,8.79,15,5
+10564,2024-12-29,South,Online,Notebook Pack,Office Supplies,17,12.29,0,1
+10565,2025-12-08,East,Online,Pen Set,Office Supplies,12,8.86,15,4
+10566,2024-06-06,East,Retail,Coffee Maker,Appliances,3,84.8,0,4
+10567,2024-05-11,North,Retail,Standing Desk,Furniture,3,568.75,0,4
+10568,2024-07-16,East,Online,Pen Set,Office Supplies,6,9.28,15,4
+10569,2025-03-23,South,Partner,Monitor,Electronics,1,316.13,0,5
+10570,2024-01-10,North,Partner,Coffee Maker,Appliances,5,88.52,0,5
+10571,2024-11-27,East,Online,Coffee Maker,Appliances,4,82.82,15,3
+10572,2024-12-29,West,Retail,Headphones,Electronics,1,149.35,0,3
+10573,2025-08-22,West,Retail,Headphones,Electronics,3,145.03,15,
+10574,2025-10-29,South,Online,Coffee Maker,Appliances,3,81.76,5,5
+10575,2025-05-24,West,Retail,Headphones,Electronics,4,150.99,0,
+10576,2024-08-17,North,Online,Desk Chair,Furniture,1,239.2,0,
+10577,2025-02-15,South,Partner,Desk Chair,Furniture,4,241.87,0,5
+10578,2025-02-27,East,Online,Laptop,Electronics,1,1231.14,0,4
+10579,2025-12-28,North,Partner,Monitor,Electronics,1,320.39,10,2
+10580,2024-04-18,West,Partner,Laptop,Electronics,1,1238.56,0,5
+10581,2025-05-29,North,Retail,Laptop,Electronics,4,1187.64,10,3
+10582,2024-01-08,South,Online,Laptop,Electronics,1,1154.66,10,4
+10583,2025-10-27,South,Partner,Pen Set,Office Supplies,10,9.02,10,1
+10584,2025-11-24,North,Retail,Headphones,Electronics,6,146.61,0,1
+10585,2024-11-12,East,Online,Monitor,Electronics,4,304.22,10,4
+10586,2024-03-17,North,Partner,Headphones,Electronics,4,148.28,10,3
+10587,2025-02-21,South,Partner,Headphones,Electronics,6,152.71,0,
+10588,2025-03-17,North,Retail,Monitor,Electronics,3,326.61,0,4
+10589,2024-09-15,East,Online,Notebook Pack,Office Supplies,1,11.93,5,1
+10590,2025-10-31,West,Retail,Notebook Pack,Office Supplies,2,12.05,0,
+10591,2024-12-14,South,Online,Notebook Pack,Office Supplies,9,12.47,0,
+10592,2024-03-22,South,Partner,Headphones,Electronics,1,147.55,0,4
+10593,2024-03-06,North,Partner,Coffee Maker,Appliances,1,86.39,10,
+10594,2024-09-07,West,Online,Headphones,Electronics,4,153.21,0,3
+10595,2025-03-17,North,Online,Monitor,Electronics,3,326.1,10,5
+10596,2024-10-18,West,Partner,Desk Chair,Furniture,2,248.79,0,1
+10597,2025-10-18,East,Partner,Monitor,Electronics,4,316.52,10,1
+10598,2024-03-20,North,Online,Headphones,Electronics,3,144.63,0,4
+10599,2024-04-25,West,Online,Standing Desk,Furniture,9,546.28,5,2
+10600,2025-02-08,West,Retail,Monitor,Electronics,2,314.96,15,1
+10601,2024-07-29,North,Online,Pen Set,Office Supplies,6,9.27,0,1
+10602,2025-11-17,East,Online,Standing Desk,Furniture,5,540.85,0,1
+10603,2025-11-06,East,Online,Standing Desk,Furniture,2,578.86,0,4
+10604,2024-02-28,West,Online,Standing Desk,Furniture,4,535.48,10,5
+10605,2024-10-29,North,Retail,Standing Desk,Furniture,6,562.36,0,4
+10606,2024-06-29,South,Retail,Notebook Pack,Office Supplies,4,11.6,0,4
+10607,2025-11-10,North,Retail,Desk Chair,Furniture,11,250.37,0,3
+10608,2024-01-31,South,Online,Desk Chair,Furniture,6,243.39,5,4
+10609,2025-04-28,East,Retail,Laptop,Electronics,1,1168.18,15,4
+10610,2024-01-31,West,Partner,Coffee Maker,Appliances,3,86.8,0,4
+10611,2024-04-05,West,Retail,Headphones,Electronics,3,149.1,0,3
+10612,2024-05-01,South,Online,Headphones,Electronics,1,156.55,5,4
+10613,2025-07-22,North,Partner,Headphones,Electronics,3,151.67,5,3
+10614,2025-01-20,North,Online,Laptop,Electronics,9,1202.59,10,
+10615,2025-06-06,East,Retail,Desk Chair,Furniture,1,250.18,5,3
+10616,2025-04-16,South,Online,Headphones,Electronics,4,145.58,15,4
+10617,2025-11-09,East,Retail,Headphones,Electronics,1,145.2,5,4
+10618,2024-01-12,North,Partner,Coffee Maker,Appliances,4,82.74,0,5
+10619,2025-05-25,South,Retail,Notebook Pack,Office Supplies,1,12.19,0,
+10620,2025-10-28,South,Retail,Desk Chair,Furniture,1,233.21,5,1
+10621,2024-02-06,East,Partner,Coffee Maker,Appliances,14,83.42,0,3
+10622,2024-07-23,North,Retail,Pen Set,Office Supplies,1,9.4,0,
+10623,2024-08-26,North,Partner,Coffee Maker,Appliances,2,89.18,15,4
+10624,2025-09-28,South,Retail,Desk Chair,Furniture,5,234.5,0,3
+10625,2024-11-25,North,Partner,Pen Set,Office Supplies,1,8.57,5,5
+10626,2025-01-17,South,Partner,Desk Chair,Furniture,5,247.48,0,2
+10627,2025-09-13,West,Online,Coffee Maker,Appliances,3,82.97,15,4
+10628,2025-07-29,North,Partner,Standing Desk,Furniture,10,539.57,0,2
+10629,2024-11-24,North,Partner,Monitor,Electronics,2,330.22,0,1
+10630,2025-02-22,East,Partner,Desk Chair,Furniture,8,237.79,15,3
+10631,2024-02-22,West,Retail,Headphones,Electronics,12,153.8,0,1
+10632,2024-06-28,South,Partner,Pen Set,Office Supplies,1,9.14,5,3
+10633,2025-06-09,North,Partner,Coffee Maker,Appliances,1,86.53,15,5
+10634,2025-01-13,South,Retail,Pen Set,Office Supplies,1,8.71,0,5
+10635,2025-12-09,East,Partner,Desk Chair,Furniture,3,247.73,10,3
+10636,2025-12-18,North,Retail,Coffee Maker,Appliances,2,84.79,0,
+10637,2025-11-25,South,Online,Coffee Maker,Appliances,11,88.89,0,4
+10638,2024-07-31,West,Retail,Pen Set,Office Supplies,11,9.21,15,3
+10639,2025-01-03,West,Partner,Coffee Maker,Appliances,5,82.58,0,3
+10640,2024-09-29,North,Retail,Laptop,Electronics,3,1217.56,5,5
+10641,2025-04-25,West,Partner,Notebook Pack,Office Supplies,3,12.31,0,4
+10642,2024-11-18,South,Online,Coffee Maker,Appliances,4,84.1,15,5
+10643,2024-04-29,East,Online,Desk Chair,Furniture,4,236.86,15,5
+10644,2024-11-04,East,Partner,Monitor,Electronics,9,332.0,10,4
+10645,2025-08-25,North,Retail,Desk Chair,Furniture,7,245.41,10,5
+10646,2024-10-05,North,Partner,Headphones,Electronics,5,146.23,0,1
+10647,2024-06-26,South,Online,Monitor,Electronics,1,304.77,15,3
+10648,2024-03-25,North,Partner,Desk Chair,Furniture,1,236.37,0,1
+10649,2024-10-25,West,Online,Coffee Maker,Appliances,7,82.99,0,
+10650,2024-09-28,North,Online,Headphones,Electronics,3,154.38,15,3
+10651,2024-12-02,East,Online,Coffee Maker,Appliances,1,87.14,10,5
+10652,2025-12-10,West,Retail,Pen Set,Office Supplies,2,9.27,0,3
+10653,2025-04-28,North,Retail,Headphones,Electronics,3,154.37,0,4
+10654,2024-08-24,North,Online,Coffee Maker,Appliances,3,88.69,0,
+10655,2024-08-08,North,Retail,Coffee Maker,Appliances,1,85.19,0,5
+10656,2024-12-05,North,Partner,Laptop,Electronics,2,1174.9,0,3
+10657,2025-10-17,West,Partner,Desk Chair,Furniture,8,249.57,0,3
+10658,2024-05-14,South,Partner,Laptop,Electronics,1,1235.32,0,5
+10659,2024-11-13,West,Partner,Notebook Pack,Office Supplies,4,11.78,0,
+10660,2024-10-27,North,Partner,Notebook Pack,Office Supplies,3,12.45,0,2
+10661,2025-04-17,North,Retail,Desk Chair,Furniture,2,244.46,10,5
+10662,2025-05-02,East,Retail,Headphones,Electronics,1,149.06,0,5
+10663,2024-03-09,East,Partner,Desk Chair,Furniture,3,236.92,5,4
+10664,2025-04-02,East,Partner,Laptop,Electronics,1,1250.7,5,1
+10665,2024-05-16,North,Online,Monitor,Electronics,1,313.6,15,5
+10666,2024-03-11,East,Partner,Pen Set,Office Supplies,3,8.63,0,4
+10667,2024-02-22,North,Partner,Standing Desk,Furniture,8,537.97,15,2
+10668,2024-03-13,East,Online,Monitor,Electronics,7,311.67,10,4
+10669,2025-01-31,West,Partner,Notebook Pack,Office Supplies,2,11.54,0,4
+10670,2024-09-22,West,Retail,Coffee Maker,Appliances,1,87.2,0,5
+10671,2025-02-06,South,Partner,Monitor,Electronics,4,314.84,5,1
+10672,2024-09-10,North,Partner,Standing Desk,Furniture,3,549.99,15,2
+10673,2024-06-25,East,Online,Desk Chair,Furniture,4,241.8,0,
+10674,2024-01-11,East,Retail,Laptop,Electronics,9,1238.27,0,3
+10675,2024-09-29,East,Retail,Standing Desk,Furniture,2,547.9,0,4
+10676,2024-08-20,North,Partner,Pen Set,Office Supplies,5,9.27,10,3
+10677,2024-06-24,South,Retail,Standing Desk,Furniture,1,556.47,15,4
+10678,2024-11-10,South,Online,Desk Chair,Furniture,3,236.29,0,5
+10679,2024-06-25,East,Partner,Monitor,Electronics,8,324.88,15,5
+10680,2024-02-19,West,Partner,Notebook Pack,Office Supplies,3,11.81,5,3
+10681,2024-09-12,North,Online,Headphones,Electronics,1,148.05,0,
+10682,2025-09-21,North,Partner,Coffee Maker,Appliances,5,84.17,0,4
+10683,2025-05-03,West,Retail,Standing Desk,Furniture,4,582.38,10,4
+10684,2024-11-15,East,Retail,Headphones,Electronics,5,149.19,10,1
+10685,2024-01-13,South,Partner,Desk Chair,Furniture,1,244.7,10,4
+10686,2024-05-07,North,Partner,Coffee Maker,Appliances,3,81.86,5,
+10687,2024-04-04,South,Online,Standing Desk,Furniture,5,544.45,15,4
+10688,2025-09-10,North,Online,Desk Chair,Furniture,2,237.13,15,4
+10689,2025-12-27,North,Partner,Pen Set,Office Supplies,1,9.21,0,4
+10690,2024-07-10,West,Retail,Laptop,Electronics,4,1260.0,0,5
+10691,2025-07-28,South,Online,Monitor,Electronics,1,331.79,15,5
+10692,2025-01-05,North,Partner,Laptop,Electronics,1,1248.05,0,5
+10693,2024-08-08,West,Partner,Monitor,Electronics,3,318.02,0,2
+10694,2024-02-01,West,Retail,Monitor,Electronics,4,311.48,0,5
+10695,2024-08-09,West,Partner,Laptop,Electronics,1,1159.85,0,4
+10696,2024-08-30,East,Partner,Desk Chair,Furniture,3,232.2,0,3
+10697,2024-07-25,North,Retail,Coffee Maker,Appliances,4,87.86,15,3
+10698,2025-03-10,North,Online,Coffee Maker,Appliances,9,88.38,5,1
+10699,2025-07-26,West,Online,Monitor,Electronics,2,335.92,0,5
+10700,2024-12-10,West,Retail,Desk Chair,Furniture,27,236.56,0,2
+10701,2025-03-22,East,Online,Standing Desk,Furniture,1,539.98,0,4
+10702,2025-08-26,East,Retail,Headphones,Electronics,3,155.1,0,4
+10703,2025-08-29,West,Online,Coffee Maker,Appliances,10,84.76,5,5
+10704,2025-06-05,South,Online,Monitor,Electronics,1,316.91,0,4
+10705,2024-12-28,West,Partner,Notebook Pack,Office Supplies,3,11.58,15,4
+10706,2025-08-09,North,Retail,Laptop,Electronics,6,1201.07,15,4
+10707,2025-12-30,West,Partner,Pen Set,Office Supplies,5,9.15,0,5
+10708,2024-01-05,South,Partner,Notebook Pack,Office Supplies,3,12.09,5,4
+10709,2024-08-12,East,Online,Monitor,Electronics,3,313.14,5,5
+10710,2024-05-19,North,Retail,Notebook Pack,Office Supplies,5,11.84,5,4
+10711,2024-01-21,East,Retail,Notebook Pack,Office Supplies,4,11.71,5,1
+10712,2025-09-16,East,Retail,Laptop,Electronics,2,1237.25,5,1
+10713,2025-10-05,North,Online,Standing Desk,Furniture,7,584.6,0,4
+10714,2025-01-21,North,Online,Headphones,Electronics,1,147.17,0,2
+10715,2024-08-12,North,Online,Pen Set,Office Supplies,1,9.05,15,1
+10716,2024-04-01,South,Partner,Pen Set,Office Supplies,5,8.9,0,4
+10717,2024-04-05,South,Online,Monitor,Electronics,10,309.13,0,1
+10718,2024-02-09,North,Online,Notebook Pack,Office Supplies,4,11.96,15,2
+10719,2024-04-19,South,Retail,Desk Chair,Furniture,3,230.9,15,3
+10720,2025-03-20,East,Retail,Pen Set,Office Supplies,2,9.43,5,3
+10721,2025-11-20,South,Partner,Monitor,Electronics,1,327.59,0,4
+10722,2024-03-01,West,Online,Laptop,Electronics,6,1194.19,10,5
+10723,2024-01-24,East,Partner,Pen Set,Office Supplies,3,9.01,0,
+10724,2025-05-23,South,Partner,Pen Set,Office Supplies,1,9.27,15,
+10725,2025-12-19,North,Partner,Notebook Pack,Office Supplies,3,11.86,15,3
+10726,2025-11-09,West,Online,Notebook Pack,Office Supplies,15,11.78,10,5
+10727,2025-01-20,South,Partner,Standing Desk,Furniture,13,577.99,0,5
+10728,2025-08-16,East,Partner,Notebook Pack,Office Supplies,4,11.8,10,3
+10729,2025-08-10,West,Online,Standing Desk,Furniture,7,540.35,0,4
+10730,2024-03-25,West,Online,Standing Desk,Furniture,3,564.98,5,
+10731,2024-05-16,North,Retail,Pen Set,Office Supplies,1,8.95,0,5
+10732,2024-09-19,North,Retail,Coffee Maker,Appliances,4,87.84,0,
+10733,2024-11-02,South,Online,Headphones,Electronics,4,156.3,0,4
+10734,2025-05-27,West,Partner,Standing Desk,Furniture,3,585.2,0,4
+10735,2025-04-29,North,Retail,Laptop,Electronics,5,1146.42,0,5
+10736,2025-07-07,South,Retail,Notebook Pack,Office Supplies,3,12.38,5,3
+10737,2024-02-04,West,Online,Coffee Maker,Appliances,1,84.7,0,
+10738,2025-04-25,North,Online,Standing Desk,Furniture,2,568.13,10,2
+10739,2024-05-02,South,Retail,Standing Desk,Furniture,1,580.02,0,3
+10740,2024-08-17,East,Partner,Standing Desk,Furniture,9,548.91,0,2
+10741,2024-03-05,West,Retail,Coffee Maker,Appliances,1,86.55,5,4
+10742,2025-01-27,South,Retail,Coffee Maker,Appliances,2,82.11,10,3
+10743,2025-12-01,North,Retail,Notebook Pack,Office Supplies,3,11.96,0,2
+10744,2024-10-01,East,Online,Headphones,Electronics,3,147.64,10,4
+10745,2024-04-07,East,Partner,Pen Set,Office Supplies,12,8.8,0,4
+10746,2024-12-04,West,Online,Monitor,Electronics,2,318.67,0,4
+10747,2024-10-18,West,Retail,Notebook Pack,Office Supplies,3,12.54,15,4
+10748,2025-10-11,South,Retail,Monitor,Electronics,2,313.38,10,3
+10749,2025-12-27,South,Online,Headphones,Electronics,2,145.59,0,5
+10750,2025-06-03,North,Online,Desk Chair,Furniture,4,251.81,15,3
+10751,2025-11-25,North,Retail,Standing Desk,Furniture,1,549.53,5,1
+10752,2025-08-05,North,Partner,Pen Set,Office Supplies,2,9.29,15,5
+10753,2024-01-14,South,Online,Monitor,Electronics,6,333.83,0,1
+10754,2024-09-30,East,Online,Pen Set,Office Supplies,2,9.09,15,
+10755,2025-12-15,West,Online,Headphones,Electronics,9,148.92,0,5
+10756,2025-11-08,North,Partner,Laptop,Electronics,22,1218.41,5,5
+10757,2024-06-13,East,Retail,Notebook Pack,Office Supplies,3,12.05,0,4
+10758,2024-06-15,South,Online,Monitor,Electronics,1,313.9,10,1
+10759,2025-08-03,North,Partner,Coffee Maker,Appliances,2,81.24,10,
+10760,2025-03-08,South,Retail,Desk Chair,Furniture,7,233.8,0,3
+10761,2024-04-04,West,Online,Pen Set,Office Supplies,2,9.43,5,
+10762,2024-02-20,West,Online,Desk Chair,Furniture,9,229.67,10,2
+10763,2024-03-25,East,Retail,Headphones,Electronics,2,143.61,0,4
+10764,2025-04-02,South,Online,Monitor,Electronics,1,326.6,5,4
+10765,2025-03-15,South,Partner,Laptop,Electronics,2,1158.79,15,5
+10766,2025-10-02,North,Online,Standing Desk,Furniture,3,561.17,0,
+10767,2024-07-14,West,Retail,Monitor,Electronics,1,325.16,0,4
+10768,2024-04-03,South,Retail,Coffee Maker,Appliances,1,81.61,0,5
+10769,2025-02-21,North,Retail,Standing Desk,Furniture,16,569.04,0,3
+10770,2024-12-04,South,Online,Laptop,Electronics,2,1158.69,15,4
+10771,2024-03-13,North,Retail,Desk Chair,Furniture,15,240.06,15,1
+10772,2025-05-15,East,Retail,Desk Chair,Furniture,1,235.01,5,5
+10773,2025-08-26,West,Online,Monitor,Electronics,1,325.12,5,4
+10774,2024-01-26,South,Retail,Laptop,Electronics,4,1168.8,0,1
+10775,2024-08-14,East,Partner,Notebook Pack,Office Supplies,1,12.39,0,4
+10776,2024-06-14,West,Partner,Coffee Maker,Appliances,1,86.92,0,1
+10777,2024-08-28,South,Online,Standing Desk,Furniture,4,569.6,0,4
+10778,2024-01-04,South,Partner,Laptop,Electronics,5,1178.2,0,3
+10779,2025-07-26,West,Partner,Desk Chair,Furniture,2,236.1,0,4
+10780,2025-01-17,East,Online,Desk Chair,Furniture,4,240.09,15,5
+10781,2025-03-04,West,Online,Monitor,Electronics,1,328.64,0,3
+10782,2025-12-21,West,Partner,Notebook Pack,Office Supplies,4,11.85,0,5
+10783,2024-10-24,East,Retail,Pen Set,Office Supplies,7,8.84,0,3
+10784,2025-11-29,South,Retail,Coffee Maker,Appliances,7,83.81,15,3
+10785,2025-01-04,South,Partner,Desk Chair,Furniture,10,244.23,5,5
+10786,2025-10-12,East,Retail,Laptop,Electronics,2,1189.16,0,4
+10787,2025-03-23,East,Partner,Desk Chair,Furniture,2,247.1,5,1
+10788,2024-07-09,West,Online,Headphones,Electronics,2,153.18,0,4
+10789,2024-12-13,West,Online,Coffee Maker,Appliances,2,89.03,0,4
+10790,2024-07-06,South,Retail,Notebook Pack,Office Supplies,1,11.44,15,3
+10791,2024-06-26,North,Partner,Pen Set,Office Supplies,2,8.66,0,4
+10792,2024-10-05,West,Retail,Pen Set,Office Supplies,18,8.9,0,
+10793,2025-01-23,North,Online,Notebook Pack,Office Supplies,1,12.22,0,4
+10794,2025-10-01,South,Partner,Desk Chair,Furniture,1,233.56,15,5
+10795,2024-04-10,South,Retail,Desk Chair,Furniture,1,230.91,10,5
+10796,2025-08-08,East,Online,Headphones,Electronics,3,149.11,0,3
+10797,2025-03-02,East,Retail,Laptop,Electronics,9,1168.85,0,4
+10798,2025-03-08,South,Online,Notebook Pack,Office Supplies,3,12.02,5,5
+10799,2025-07-17,East,Retail,Standing Desk,Furniture,3,587.27,15,4
+10800,2024-02-25,West,Partner,Coffee Maker,Appliances,1,87.91,10,2
+10801,2025-07-15,West,Partner,Monitor,Electronics,6,318.09,0,3
+10802,2024-04-03,East,Online,Coffee Maker,Appliances,8,81.54,15,
+10803,2024-04-03,South,Retail,Notebook Pack,Office Supplies,1,11.75,5,5
+10804,2025-12-19,East,Partner,Notebook Pack,Office Supplies,21,12.03,0,1
+10805,2024-04-26,East,Retail,Standing Desk,Furniture,8,552.04,0,3
+10806,2024-12-09,East,Online,Standing Desk,Furniture,8,552.5,10,4
+10807,2025-06-28,East,Online,Monitor,Electronics,2,317.36,0,4
+10808,2025-01-04,South,Partner,Pen Set,Office Supplies,1,9.03,15,3
+10809,2025-01-04,West,Online,Standing Desk,Furniture,1,578.59,15,4
+10810,2025-01-18,North,Retail,Laptop,Electronics,2,1221.08,0,5
+10811,2025-05-23,West,Online,Desk Chair,Furniture,3,244.65,0,5
+10812,2024-09-21,South,Partner,Monitor,Electronics,3,321.09,0,3
+10813,2025-05-09,North,Online,Monitor,Electronics,1,321.48,0,5
+10814,2025-09-23,South,Online,Coffee Maker,Appliances,4,87.15,0,5
+10815,2025-01-07,West,Partner,Coffee Maker,Appliances,3,88.7,0,
+10816,2024-03-23,North,Partner,Monitor,Electronics,1,304.75,0,2
+10817,2025-09-25,South,Partner,Coffee Maker,Appliances,1,82.78,15,4
+10818,2024-07-05,South,Online,Notebook Pack,Office Supplies,6,11.56,0,5
+10819,2025-01-16,North,Online,Headphones,Electronics,1,144.9,15,1
+10820,2024-10-26,East,Retail,Standing Desk,Furniture,10,565.76,0,3
+10821,2024-10-14,North,Online,Laptop,Electronics,4,1253.88,0,3
+10822,2025-11-08,West,Retail,Monitor,Electronics,3,329.15,10,4
+10823,2025-04-11,South,Online,Desk Chair,Furniture,1,231.2,15,5
+10824,2024-11-08,West,Retail,Laptop,Electronics,2,1195.38,0,4
+10825,2024-12-22,West,Retail,Laptop,Electronics,5,1165.17,15,4
+10826,2024-12-21,West,Online,Pen Set,Office Supplies,1,8.97,0,4
+10827,2025-06-02,South,Partner,Desk Chair,Furniture,3,247.5,0,4
+10828,2024-04-06,East,Retail,Standing Desk,Furniture,2,553.11,0,4
+10829,2025-08-15,South,Retail,Notebook Pack,Office Supplies,2,12.35,0,3
+10830,2024-05-21,South,Retail,Monitor,Electronics,1,330.09,0,5
+10831,2025-03-23,West,Online,Desk Chair,Furniture,7,240.23,0,4
+10832,2024-06-01,East,Retail,Desk Chair,Furniture,4,231.57,5,4
+10833,2024-07-06,South,Retail,Monitor,Electronics,2,324.67,10,3
+10834,2025-05-12,North,Online,Laptop,Electronics,12,1246.74,0,4
+10835,2025-10-23,North,Partner,Pen Set,Office Supplies,1,9.09,0,5
+10836,2025-08-09,South,Partner,Notebook Pack,Office Supplies,2,11.59,5,1
+10837,2024-11-10,South,Online,Standing Desk,Furniture,3,578.98,15,1
+10838,2024-02-21,South,Online,Desk Chair,Furniture,1,234.31,0,3
+10839,2024-07-05,East,Retail,Laptop,Electronics,2,1169.12,5,3
+10840,2025-02-27,North,Partner,Desk Chair,Furniture,6,230.6,0,4
+10841,2025-12-14,West,Online,Laptop,Electronics,26,1177.61,0,4
+10842,2025-02-01,West,Partner,Pen Set,Office Supplies,1,9.4,5,1
+10843,2025-06-08,West,Retail,Pen Set,Office Supplies,3,8.71,10,4
+10844,2025-02-20,West,Retail,Desk Chair,Furniture,4,250.87,10,3
+10845,2024-09-07,North,Online,Headphones,Electronics,4,146.38,5,
+10846,2025-05-14,South,Retail,Desk Chair,Furniture,2,245.1,0,3
+10847,2024-07-28,South,Online,Pen Set,Office Supplies,3,8.89,15,3
+10848,2024-11-28,South,Online,Notebook Pack,Office Supplies,1,11.74,0,5
+10849,2024-10-29,East,Online,Monitor,Electronics,1,335.86,15,5
+10850,2024-11-02,North,Partner,Notebook Pack,Office Supplies,6,12.0,10,4
+10851,2025-02-28,North,Retail,Headphones,Electronics,3,148.25,0,4
+10852,2025-03-21,South,Partner,Pen Set,Office Supplies,9,9.19,0,4
+10853,2025-01-22,West,Partner,Standing Desk,Furniture,6,557.14,10,
+10854,2024-07-26,South,Retail,Coffee Maker,Appliances,2,82.05,10,3
+10855,2025-06-15,South,Online,Pen Set,Office Supplies,1,9.05,0,3
+10856,2025-03-02,North,Partner,Laptop,Electronics,3,1192.78,15,3
+10857,2024-03-05,North,Retail,Headphones,Electronics,2,147.96,10,
+10858,2025-04-29,North,Partner,Laptop,Electronics,1,1149.78,10,3
+10859,2024-04-02,South,Retail,Headphones,Electronics,1,151.29,5,4
+10860,2024-11-16,North,Retail,Headphones,Electronics,4,151.46,15,4
+10861,2024-04-24,North,Partner,Pen Set,Office Supplies,1,9.3,15,3
+10862,2024-10-11,West,Retail,Standing Desk,Furniture,1,557.56,5,
+10863,2024-11-29,East,Online,Standing Desk,Furniture,6,576.87,10,1
+10864,2025-05-22,East,Partner,Desk Chair,Furniture,2,234.99,0,5
+10865,2024-11-11,East,Partner,Desk Chair,Furniture,3,251.55,10,3
+10866,2024-09-03,West,Online,Coffee Maker,Appliances,1,89.23,10,3
+10867,2025-10-25,South,Retail,Laptop,Electronics,1,1171.09,15,2
+10868,2025-09-22,South,Online,Pen Set,Office Supplies,2,8.82,15,5
+10869,2024-04-16,South,Retail,Coffee Maker,Appliances,3,81.12,10,5
+10870,2024-07-14,West,Partner,Pen Set,Office Supplies,4,9.18,0,4
+10871,2025-10-27,East,Retail,Pen Set,Office Supplies,4,8.72,5,5
+10872,2024-05-24,East,Partner,Coffee Maker,Appliances,1,87.06,0,3
+10873,2025-07-25,South,Retail,Notebook Pack,Office Supplies,6,11.8,0,4
+10874,2025-09-07,East,Online,Monitor,Electronics,7,306.83,15,2
+10875,2025-08-04,South,Online,Coffee Maker,Appliances,1,81.97,0,5
+10876,2025-07-18,South,Online,Notebook Pack,Office Supplies,9,11.72,0,3
+10877,2025-02-08,North,Retail,Pen Set,Office Supplies,1,9.33,5,
+10878,2025-01-19,North,Retail,Headphones,Electronics,10,146.11,0,4
+10879,2025-08-30,North,Partner,Coffee Maker,Appliances,4,81.52,10,5
+10880,2025-04-04,East,Online,Desk Chair,Furniture,13,249.28,0,5
+10881,2024-05-07,North,Partner,Coffee Maker,Appliances,3,84.68,5,2
+10882,2024-12-20,West,Partner,Monitor,Electronics,1,324.1,15,5
+10883,2025-09-05,West,Retail,Desk Chair,Furniture,6,229.14,10,5
+10884,2025-05-27,East,Retail,Headphones,Electronics,1,152.44,0,5
+10885,2025-03-16,West,Online,Coffee Maker,Appliances,3,86.6,10,4
+10886,2024-06-28,North,Online,Desk Chair,Furniture,5,231.26,15,2
+10887,2025-05-19,East,Retail,Desk Chair,Furniture,11,247.03,15,4
+10888,2025-10-08,South,Retail,Laptop,Electronics,1,1143.71,0,1
+10889,2025-05-07,West,Partner,Headphones,Electronics,2,148.66,0,
+10890,2024-12-13,East,Partner,Coffee Maker,Appliances,3,80.83,0,5
+10891,2024-02-08,West,Online,Desk Chair,Furniture,1,248.21,0,
+10892,2025-03-09,West,Retail,Coffee Maker,Appliances,12,85.68,0,5
+10893,2024-01-13,West,Partner,Standing Desk,Furniture,2,561.51,0,4
+10894,2024-04-16,West,Partner,Headphones,Electronics,2,148.98,0,4
+10895,2025-05-31,North,Online,Headphones,Electronics,4,151.58,5,3
+10896,2025-03-07,East,Partner,Laptop,Electronics,7,1196.22,0,4
+10897,2024-04-15,East,Partner,Laptop,Electronics,2,1187.94,10,3
+10898,2025-08-02,North,Partner,Pen Set,Office Supplies,2,9.07,10,5
+10899,2024-05-29,West,Partner,Standing Desk,Furniture,4,548.21,10,
+10900,2025-11-13,North,Online,Monitor,Electronics,2,304.99,15,
+10901,2025-10-25,South,Partner,Standing Desk,Furniture,1,571.47,5,3
+10902,2025-06-25,East,Retail,Monitor,Electronics,12,320.51,0,3
+10903,2025-01-29,East,Retail,Monitor,Electronics,6,333.94,0,5
+10904,2024-01-20,East,Online,Coffee Maker,Appliances,1,84.13,0,2
+10905,2025-07-14,North,Online,Notebook Pack,Office Supplies,2,12.52,0,4
+10906,2025-07-08,North,Online,Headphones,Electronics,6,149.81,5,5
+10907,2024-05-03,South,Online,Monitor,Electronics,4,331.75,0,
+10908,2024-09-21,North,Retail,Monitor,Electronics,5,335.29,15,5
+10909,2024-05-12,South,Online,Notebook Pack,Office Supplies,3,12.42,5,5
+10910,2025-08-03,West,Online,Standing Desk,Furniture,6,539.58,10,5
+10911,2025-01-15,South,Online,Desk Chair,Furniture,3,232.84,0,5
+10912,2024-11-09,North,Partner,Standing Desk,Furniture,2,558.14,15,3
+10913,2025-07-07,South,Online,Coffee Maker,Appliances,1,82.13,0,4
+10914,2024-03-16,North,Online,Headphones,Electronics,8,146.2,5,1
+10915,2025-11-10,North,Retail,Pen Set,Office Supplies,5,8.86,0,
+10916,2024-09-04,West,Partner,Notebook Pack,Office Supplies,6,12.42,10,4
+10917,2025-01-29,North,Online,Standing Desk,Furniture,2,556.46,0,1
+10918,2025-03-31,East,Retail,Desk Chair,Furniture,8,237.12,15,4
+10919,2024-04-01,North,Retail,Coffee Maker,Appliances,1,84.95,5,4
+10920,2025-02-08,North,Partner,Desk Chair,Furniture,3,238.38,15,2
+10921,2024-01-07,West,Partner,Pen Set,Office Supplies,6,8.66,0,4
+10922,2025-10-13,North,Partner,Pen Set,Office Supplies,4,8.67,0,4
+10923,2024-11-28,West,Partner,Coffee Maker,Appliances,2,88.95,10,4
+10924,2024-05-22,South,Partner,Standing Desk,Furniture,3,587.49,0,4
+10925,2024-01-26,East,Online,Coffee Maker,Appliances,2,84.73,0,4
+10926,2025-02-24,South,Retail,Headphones,Electronics,1,145.54,0,3
+10927,2025-01-15,West,Online,Pen Set,Office Supplies,2,8.83,0,3
+10928,2024-04-27,West,Partner,Pen Set,Office Supplies,4,8.7,10,4
+10929,2025-10-03,West,Partner,Notebook Pack,Office Supplies,1,11.94,0,4
+10930,2025-05-26,South,Retail,Laptop,Electronics,5,1233.9,0,4
+10931,2024-08-08,South,Retail,Coffee Maker,Appliances,4,85.28,5,5
+10932,2024-02-13,North,Retail,Monitor,Electronics,4,308.89,15,1
+10933,2025-06-24,East,Partner,Notebook Pack,Office Supplies,1,11.91,10,4
+10934,2024-05-07,North,Partner,Headphones,Electronics,3,153.4,0,4
+10935,2025-01-15,West,Online,Desk Chair,Furniture,2,247.58,5,2
+10936,2025-04-09,East,Partner,Monitor,Electronics,4,306.08,15,4
+10937,2024-11-06,East,Partner,Standing Desk,Furniture,4,550.73,15,1
+10938,2024-08-24,East,Partner,Laptop,Electronics,1,1226.26,15,4
+10939,2024-11-04,West,Online,Desk Chair,Furniture,4,245.35,0,3
+10940,2024-12-24,West,Online,Notebook Pack,Office Supplies,8,12.09,5,1
+10941,2024-01-31,West,Partner,Notebook Pack,Office Supplies,3,12.12,5,5
+10942,2024-08-02,West,Retail,Laptop,Electronics,3,1233.3,0,4
+10943,2025-12-12,East,Retail,Standing Desk,Furniture,6,576.89,0,5
+10944,2025-10-01,South,Partner,Standing Desk,Furniture,2,582.84,10,2
+10945,2024-11-14,West,Partner,Notebook Pack,Office Supplies,1,11.63,0,4
+10946,2024-05-30,South,Partner,Pen Set,Office Supplies,4,8.68,0,4
+10947,2024-04-08,East,Partner,Standing Desk,Furniture,6,581.51,5,3
+10948,2024-10-17,East,Online,Standing Desk,Furniture,4,550.49,15,
+10949,2024-11-24,South,Partner,Pen Set,Office Supplies,2,9.3,0,
+10950,2024-11-12,East,Online,Laptop,Electronics,4,1183.84,0,2
+10951,2025-10-15,East,Retail,Notebook Pack,Office Supplies,1,11.5,0,4
+10952,2025-04-01,West,Retail,Standing Desk,Furniture,2,555.56,10,
+10953,2025-09-29,East,Online,Monitor,Electronics,3,332.34,0,2
+10954,2025-09-14,North,Online,Desk Chair,Furniture,8,244.81,0,
+10955,2024-08-31,South,Partner,Coffee Maker,Appliances,2,81.24,5,4
+10956,2025-11-12,South,Online,Pen Set,Office Supplies,3,9.19,5,3
+10957,2024-02-12,North,Partner,Standing Desk,Furniture,2,561.58,5,2
+10958,2024-06-27,North,Online,Monitor,Electronics,6,322.65,0,3
+10959,2024-12-08,West,Online,Headphones,Electronics,13,156.86,0,4
+10960,2024-12-18,North,Partner,Coffee Maker,Appliances,10,85.02,0,3
+10961,2024-04-30,West,Online,Desk Chair,Furniture,4,230.46,0,4
+10962,2025-07-26,East,Partner,Notebook Pack,Office Supplies,5,11.45,5,1
+10963,2025-10-02,West,Partner,Coffee Maker,Appliances,3,87.81,0,3
+10964,2024-07-11,West,Partner,Monitor,Electronics,1,317.6,0,5
+10965,2024-03-06,North,Retail,Laptop,Electronics,3,1192.62,0,5
+10966,2025-09-01,East,Retail,Standing Desk,Furniture,9,561.58,5,5
+10967,2024-10-04,South,Online,Coffee Maker,Appliances,13,82.0,15,3
+10968,2025-10-13,East,Retail,Monitor,Electronics,3,317.41,0,
+10969,2024-02-28,North,Retail,Coffee Maker,Appliances,10,86.66,15,
+10970,2025-05-19,West,Online,Monitor,Electronics,1,320.11,10,4
+10971,2025-03-06,East,Partner,Standing Desk,Furniture,1,552.38,0,4
+10972,2024-04-10,South,Online,Desk Chair,Furniture,1,235.52,0,4
+10973,2024-05-06,North,Retail,Pen Set,Office Supplies,1,9.33,0,4
+10974,2025-11-03,South,Online,Pen Set,Office Supplies,2,8.68,15,5
+10975,2025-11-28,West,Online,Coffee Maker,Appliances,1,87.59,0,5
+10976,2024-05-01,South,Partner,Coffee Maker,Appliances,1,85.17,15,4
+10977,2025-06-12,South,Retail,Laptop,Electronics,3,1209.31,10,
+10978,2025-03-07,North,Online,Monitor,Electronics,2,317.83,15,4
+10979,2025-07-28,East,Retail,Pen Set,Office Supplies,1,9.42,0,4
+10980,2024-04-02,West,Retail,Laptop,Electronics,2,1193.87,0,4
+10981,2025-08-29,North,Online,Notebook Pack,Office Supplies,1,12.45,10,
+10982,2025-12-27,East,Partner,Coffee Maker,Appliances,6,82.8,0,3
+10983,2024-09-17,West,Retail,Coffee Maker,Appliances,2,81.72,0,2
+10984,2025-08-30,West,Online,Monitor,Electronics,12,327.19,5,3
+10985,2025-03-31,West,Retail,Monitor,Electronics,1,317.09,10,
+10986,2025-05-30,North,Retail,Desk Chair,Furniture,2,230.17,0,5
+10987,2025-09-18,South,Retail,Notebook Pack,Office Supplies,9,12.45,15,1
+10988,2024-01-20,North,Partner,Standing Desk,Furniture,2,560.01,10,2
+10989,2024-02-04,West,Retail,Headphones,Electronics,2,150.54,0,2
+10990,2024-06-01,East,Retail,Standing Desk,Furniture,9,575.81,15,3
+10991,2024-06-08,East,Online,Standing Desk,Furniture,5,564.9,0,5
+10992,2025-03-30,South,Retail,Desk Chair,Furniture,4,237.69,0,4
+10993,2025-05-01,West,Partner,Monitor,Electronics,5,312.02,0,4
+10994,2025-06-21,East,Online,Desk Chair,Furniture,2,249.25,0,2
+10995,2025-01-03,West,Partner,Desk Chair,Furniture,1,246.48,15,4
+10996,2024-09-28,North,Online,Pen Set,Office Supplies,1,8.65,0,1
+10997,2024-10-30,West,Retail,Notebook Pack,Office Supplies,4,12.21,0,3
+10998,2025-12-14,North,Partner,Headphones,Electronics,4,146.37,0,2
+10999,2025-06-24,North,Retail,Pen Set,Office Supplies,1,8.96,5,5
+11000,2024-11-08,East,Retail,Headphones,Electronics,3,153.14,0,5
+11001,2024-07-22,East,Online,Standing Desk,Furniture,2,587.15,10,1
+11002,2024-02-14,North,Retail,Pen Set,Office Supplies,2,8.86,0,5
+11003,2024-10-02,South,Partner,Monitor,Electronics,5,313.45,15,5
+11004,2025-08-14,North,Partner,Monitor,Electronics,1,319.24,0,5
+11005,2025-07-20,West,Online,Coffee Maker,Appliances,1,86.28,0,1
+11006,2024-05-26,North,Retail,Laptop,Electronics,5,1238.35,0,3
+11007,2025-12-06,North,Online,Monitor,Electronics,7,321.36,5,5
+11008,2024-10-29,East,Retail,Monitor,Electronics,1,309.77,0,4
+11009,2024-11-06,West,Retail,Monitor,Electronics,4,315.83,10,3
+11010,2024-03-30,East,Partner,Coffee Maker,Appliances,8,87.44,0,5
+11011,2025-08-09,North,Retail,Standing Desk,Furniture,3,580.39,0,4
+11012,2024-01-20,North,Retail,Headphones,Electronics,1,143.33,5,3
+11013,2024-10-07,North,Retail,Notebook Pack,Office Supplies,2,11.95,15,2
+11014,2024-02-14,East,Partner,Standing Desk,Furniture,2,549.62,10,1
+11015,2024-02-26,East,Partner,Pen Set,Office Supplies,5,9.08,0,5
+11016,2025-04-05,East,Online,Monitor,Electronics,8,326.2,0,5
+11017,2025-11-03,West,Partner,Laptop,Electronics,1,1250.04,10,3
+11018,2024-07-03,West,Partner,Headphones,Electronics,1,144.58,0,1
+11019,2025-11-19,West,Online,Laptop,Electronics,13,1226.8,0,3
+11020,2024-06-05,West,Retail,Monitor,Electronics,1,334.99,10,5
+11021,2024-10-11,North,Partner,Desk Chair,Furniture,4,246.81,0,5
+11022,2024-02-05,East,Retail,Pen Set,Office Supplies,8,8.67,15,5
+11023,2025-09-05,East,Partner,Laptop,Electronics,5,1241.98,15,4
+11024,2024-06-01,North,Partner,Notebook Pack,Office Supplies,2,12.59,5,4
+11025,2025-10-26,West,Online,Laptop,Electronics,9,1208.39,5,1
+11026,2024-11-25,South,Retail,Standing Desk,Furniture,4,582.9,15,1
+11027,2025-07-26,West,Retail,Standing Desk,Furniture,3,586.63,10,4
+11028,2024-08-10,West,Partner,Headphones,Electronics,2,144.39,10,4
+11029,2025-03-08,South,Online,Desk Chair,Furniture,1,237.63,0,4
+11030,2024-10-20,North,Partner,Laptop,Electronics,3,1186.75,0,5
+11031,2024-11-03,South,Online,Coffee Maker,Appliances,3,81.58,0,4
+11032,2025-09-23,East,Partner,Monitor,Electronics,4,330.12,10,
+11033,2025-05-15,South,Partner,Desk Chair,Furniture,1,230.67,15,5
+11034,2024-01-07,East,Retail,Notebook Pack,Office Supplies,2,12.49,0,4
+11035,2024-12-03,East,Online,Monitor,Electronics,1,318.78,0,5
+11036,2024-11-17,South,Partner,Headphones,Electronics,1,146.37,0,4
+11037,2024-12-05,East,Partner,Laptop,Electronics,1,1207.28,10,3
+11038,2025-01-04,North,Retail,Pen Set,Office Supplies,7,8.92,0,
+11039,2024-10-29,East,Online,Laptop,Electronics,2,1206.21,10,
+11040,2025-06-25,West,Partner,Headphones,Electronics,3,152.95,0,1
+11041,2024-12-22,North,Retail,Monitor,Electronics,14,329.43,15,4
+11042,2024-07-01,East,Partner,Notebook Pack,Office Supplies,15,12.34,15,4
+11043,2024-09-13,West,Partner,Desk Chair,Furniture,1,248.57,0,5
+11044,2024-02-28,South,Partner,Coffee Maker,Appliances,2,83.27,5,4
+11045,2024-07-16,North,Online,Headphones,Electronics,6,146.33,10,2
+11046,2025-08-29,South,Retail,Laptop,Electronics,11,1178.4,0,5
+11047,2024-03-02,West,Retail,Standing Desk,Furniture,1,543.72,10,1
+11048,2024-03-17,South,Partner,Headphones,Electronics,1,157.29,0,4
+11049,2024-11-28,West,Retail,Notebook Pack,Office Supplies,25,12.24,0,4
+11050,2024-11-27,West,Partner,Coffee Maker,Appliances,1,81.57,0,5
+11051,2025-07-28,West,Retail,Headphones,Electronics,1,155.29,0,5
+11052,2024-03-26,West,Online,Coffee Maker,Appliances,13,85.93,5,5
+11053,2025-03-09,West,Online,Monitor,Electronics,9,332.69,0,5
+11054,2025-07-24,South,Partner,Notebook Pack,Office Supplies,2,11.68,10,5
+11055,2025-04-01,West,Online,Coffee Maker,Appliances,2,82.69,15,2
+11056,2024-12-05,North,Partner,Headphones,Electronics,2,149.43,5,2
+11057,2025-11-16,West,Partner,Laptop,Electronics,3,1191.8,10,
+11058,2024-01-28,South,Retail,Desk Chair,Furniture,4,251.04,0,4
+11059,2025-01-01,South,Retail,Standing Desk,Furniture,1,573.68,0,3
+11060,2025-05-27,North,Partner,Laptop,Electronics,4,1237.06,0,5
+11061,2024-04-21,North,Retail,Pen Set,Office Supplies,11,9.44,5,4
+11062,2024-01-17,West,Partner,Monitor,Electronics,3,324.18,0,5
+11063,2024-11-16,East,Online,Coffee Maker,Appliances,1,81.32,0,4
+11064,2024-03-15,West,Online,Laptop,Electronics,3,1235.01,0,4
+11065,2024-05-03,East,Partner,Laptop,Electronics,2,1254.72,10,5
+11066,2025-02-09,South,Partner,Headphones,Electronics,3,157.24,10,
+11067,2025-02-28,South,Online,Laptop,Electronics,1,1178.95,0,3
+11068,2024-12-15,West,Partner,Laptop,Electronics,2,1259.69,15,2
+11069,2025-05-23,South,Retail,Standing Desk,Furniture,2,543.54,0,4
+11070,2025-04-06,South,Partner,Standing Desk,Furniture,1,544.86,0,4
+11071,2025-08-03,West,Partner,Headphones,Electronics,1,144.35,0,3
+11072,2024-02-19,North,Partner,Laptop,Electronics,1,1203.51,15,2
+11073,2025-09-27,West,Partner,Pen Set,Office Supplies,1,9.33,0,2
+11074,2025-10-09,West,Online,Monitor,Electronics,2,331.4,10,4
+11075,2024-08-11,South,Partner,Coffee Maker,Appliances,1,85.68,10,5
+11076,2025-07-19,East,Online,Laptop,Electronics,5,1153.43,10,2
+11077,2024-08-15,South,Partner,Laptop,Electronics,1,1171.07,0,
+11078,2025-01-26,South,Online,Coffee Maker,Appliances,1,88.03,0,5
+11079,2024-05-18,West,Online,Standing Desk,Furniture,2,560.29,0,2
+11080,2024-11-12,West,Retail,Laptop,Electronics,5,1218.83,0,4
+11081,2025-05-10,South,Online,Headphones,Electronics,7,142.58,5,5
+11082,2024-07-07,South,Online,Pen Set,Office Supplies,2,9.3,15,
+11083,2024-10-31,North,Online,Headphones,Electronics,1,150.95,0,1
+11084,2025-01-25,East,Partner,Desk Chair,Furniture,2,237.99,10,1
+11085,2024-09-16,West,Online,Pen Set,Office Supplies,1,8.67,10,2
+11086,2024-10-11,South,Retail,Monitor,Electronics,2,321.11,15,3
+11087,2024-06-22,South,Retail,Desk Chair,Furniture,1,236.41,5,1
+11088,2024-11-22,North,Online,Desk Chair,Furniture,1,244.18,10,
+11089,2025-08-11,North,Retail,Headphones,Electronics,5,150.44,0,5
+11090,2024-12-14,East,Partner,Pen Set,Office Supplies,5,9.44,10,5
+11091,2025-11-28,North,Partner,Standing Desk,Furniture,6,554.3,0,2
+11092,2024-08-24,West,Retail,Coffee Maker,Appliances,1,87.43,15,1
+11093,2025-02-26,East,Partner,Standing Desk,Furniture,17,569.47,5,3
+11094,2025-05-22,North,Partner,Coffee Maker,Appliances,3,84.75,10,
+11095,2025-06-29,East,Online,Standing Desk,Furniture,1,581.38,5,1
+11096,2025-03-25,West,Retail,Notebook Pack,Office Supplies,3,11.87,0,5
+11097,2024-05-16,West,Retail,Laptop,Electronics,4,1158.03,0,4
+11098,2024-11-23,East,Online,Pen Set,Office Supplies,4,9.42,0,2
+11099,2025-01-12,South,Retail,Pen Set,Office Supplies,1,9.08,0,5
+11100,2025-06-15,North,Partner,Desk Chair,Furniture,2,252.0,0,2
+11101,2025-08-01,North,Retail,Standing Desk,Furniture,2,553.05,15,4
+11102,2025-05-31,East,Retail,Desk Chair,Furniture,2,234.5,0,3
+11103,2025-05-13,North,Partner,Desk Chair,Furniture,2,246.79,0,4
+11104,2025-12-30,East,Retail,Headphones,Electronics,1,154.71,0,4
+11105,2025-04-27,North,Online,Coffee Maker,Appliances,2,81.17,0,4
+11106,2024-06-16,South,Retail,Coffee Maker,Appliances,5,83.01,0,3
+11107,2024-01-07,North,Partner,Pen Set,Office Supplies,1,9.31,15,3
+11108,2024-10-18,North,Partner,Standing Desk,Furniture,3,541.22,0,3
+11109,2024-09-02,South,Online,Coffee Maker,Appliances,1,86.85,0,2
+11110,2025-07-04,East,Retail,Standing Desk,Furniture,2,535.86,0,4
+11111,2025-02-01,East,Online,Coffee Maker,Appliances,1,82.85,15,1
+11112,2024-08-09,West,Partner,Monitor,Electronics,1,316.12,5,4
+11113,2024-07-04,South,Partner,Monitor,Electronics,1,319.46,5,
+11114,2024-03-07,North,Partner,Pen Set,Office Supplies,17,9.34,0,3
+11115,2024-08-21,South,Retail,Laptop,Electronics,1,1255.78,15,1
+11116,2025-06-17,East,Online,Headphones,Electronics,5,150.59,0,5
+11117,2024-04-10,West,Partner,Coffee Maker,Appliances,6,81.48,0,4
+11118,2025-02-13,North,Partner,Notebook Pack,Office Supplies,1,12.07,0,5
+11119,2024-02-18,East,Partner,Notebook Pack,Office Supplies,1,11.99,5,3
+11120,2024-08-07,South,Partner,Monitor,Electronics,1,304.33,0,5
+11121,2024-01-11,North,Online,Monitor,Electronics,1,307.0,0,3
+11122,2024-12-10,South,Retail,Laptop,Electronics,1,1232.52,0,5
+11123,2025-06-13,North,Online,Headphones,Electronics,1,143.69,0,5
+11124,2024-04-19,East,Retail,Standing Desk,Furniture,5,551.99,5,5
+11125,2024-02-03,South,Partner,Headphones,Electronics,3,149.02,0,4
+11126,2025-08-14,West,Partner,Pen Set,Office Supplies,1,8.98,10,4
+11127,2024-06-02,North,Retail,Standing Desk,Furniture,2,583.07,10,4
+11128,2024-04-04,East,Partner,Headphones,Electronics,2,155.5,10,
+11129,2025-01-29,West,Retail,Desk Chair,Furniture,2,249.65,0,2
+11130,2025-01-15,South,Online,Standing Desk,Furniture,1,533.46,15,5
+11131,2025-11-26,East,Retail,Notebook Pack,Office Supplies,5,11.59,0,5
+11132,2025-01-08,South,Online,Headphones,Electronics,3,145.76,10,1
+11133,2024-09-19,North,Retail,Standing Desk,Furniture,4,563.05,10,4
+11134,2025-03-07,West,Retail,Laptop,Electronics,3,1146.43,0,
+11135,2025-05-14,West,Partner,Laptop,Electronics,2,1142.34,0,1
+11136,2025-07-14,West,Retail,Notebook Pack,Office Supplies,9,11.44,0,1
+11137,2025-12-18,West,Online,Headphones,Electronics,5,148.24,10,
+11138,2025-06-16,North,Online,Monitor,Electronics,1,321.44,0,5
+11139,2024-06-17,South,Partner,Headphones,Electronics,1,144.66,5,4
+11140,2025-08-17,East,Retail,Laptop,Electronics,1,1245.14,10,5
+11141,2024-04-17,East,Partner,Monitor,Electronics,6,305.48,0,4
+11142,2025-11-03,South,Partner,Monitor,Electronics,5,316.12,0,5
+11143,2025-01-03,West,Partner,Headphones,Electronics,2,156.03,0,5
+11144,2025-05-19,East,Retail,Standing Desk,Furniture,4,563.57,15,3
+11145,2025-03-06,East,Retail,Desk Chair,Furniture,1,243.79,0,4
+11146,2024-03-09,East,Retail,Coffee Maker,Appliances,13,81.65,0,5
+11147,2024-04-07,West,Partner,Monitor,Electronics,7,334.41,0,
+11148,2025-03-14,West,Partner,Desk Chair,Furniture,3,239.3,0,1
+11149,2025-11-09,East,Partner,Standing Desk,Furniture,10,558.05,10,5
+11150,2024-05-11,West,Retail,Laptop,Electronics,4,1259.49,5,
+11151,2024-03-14,East,Retail,Monitor,Electronics,3,329.75,0,3
+11152,2025-10-28,South,Retail,Standing Desk,Furniture,1,532.64,10,3
+11153,2025-01-13,East,Retail,Headphones,Electronics,6,149.85,10,5
+11154,2025-07-12,West,Online,Headphones,Electronics,1,150.52,0,5
+11155,2025-05-24,East,Online,Desk Chair,Furniture,6,250.5,0,4
+11156,2025-12-16,East,Online,Standing Desk,Furniture,5,552.12,0,1
+11157,2024-03-17,North,Online,Coffee Maker,Appliances,5,86.87,0,3
+11158,2025-09-07,South,Online,Headphones,Electronics,3,148.33,15,5
+11159,2025-03-11,East,Retail,Notebook Pack,Office Supplies,3,11.65,0,5
+11160,2025-07-24,North,Partner,Coffee Maker,Appliances,1,84.77,15,4
+11161,2024-01-15,South,Partner,Desk Chair,Furniture,1,240.44,10,5
+11162,2024-05-13,East,Partner,Monitor,Electronics,11,318.94,15,3
+11163,2025-10-06,South,Retail,Notebook Pack,Office Supplies,1,11.98,5,3
+11164,2025-07-05,North,Partner,Laptop,Electronics,1,1254.0,0,1
+11165,2025-01-02,West,Partner,Notebook Pack,Office Supplies,7,12.47,10,3
+11166,2025-07-14,West,Online,Standing Desk,Furniture,4,543.53,15,4
+11167,2025-06-26,North,Online,Pen Set,Office Supplies,2,9.32,0,4
+11168,2025-12-22,North,Online,Monitor,Electronics,9,328.17,10,4
+11169,2025-03-21,West,Online,Notebook Pack,Office Supplies,2,12.54,10,3
+11170,2024-07-13,South,Retail,Notebook Pack,Office Supplies,1,12.21,0,
+11171,2025-01-08,South,Partner,Standing Desk,Furniture,7,561.87,0,4
+11172,2024-10-14,West,Online,Pen Set,Office Supplies,4,8.96,0,3
+11173,2025-07-24,East,Retail,Pen Set,Office Supplies,2,8.68,0,1
+11174,2024-07-07,South,Online,Notebook Pack,Office Supplies,1,11.96,0,3
+11175,2025-12-18,East,Retail,Headphones,Electronics,9,155.5,15,4
+11176,2025-11-03,West,Online,Headphones,Electronics,9,152.08,5,4
+11177,2024-03-31,West,Retail,Headphones,Electronics,7,157.39,0,3
+11178,2024-09-15,North,Partner,Desk Chair,Furniture,6,233.71,0,5
+11179,2025-01-18,West,Online,Monitor,Electronics,7,335.23,0,2
+11180,2024-10-20,East,Online,Notebook Pack,Office Supplies,3,12.2,5,5
+11181,2025-05-20,East,Partner,Desk Chair,Furniture,1,249.03,5,5
+11182,2024-10-28,East,Online,Laptop,Electronics,7,1206.59,0,5
+11183,2024-11-29,North,Online,Headphones,Electronics,1,148.15,10,5
+11184,2025-06-08,East,Partner,Desk Chair,Furniture,6,231.32,0,3
+11185,2025-06-07,North,Retail,Coffee Maker,Appliances,2,88.74,10,4
+11186,2025-02-04,North,Retail,Pen Set,Office Supplies,4,9.34,10,
+11187,2025-08-16,East,Retail,Laptop,Electronics,2,1251.61,0,5
+11188,2024-02-25,South,Partner,Laptop,Electronics,1,1142.06,0,5
+11189,2024-01-23,South,Partner,Desk Chair,Furniture,3,243.84,10,1
+11190,2025-06-18,South,Online,Laptop,Electronics,2,1240.22,5,
+11191,2025-05-02,North,Partner,Desk Chair,Furniture,1,239.13,0,5
+11192,2024-02-13,West,Online,Monitor,Electronics,2,326.78,5,5
+11193,2025-08-11,East,Partner,Coffee Maker,Appliances,5,87.76,5,4
+11194,2025-07-22,South,Online,Standing Desk,Furniture,2,550.94,0,1
+11195,2024-01-16,West,Partner,Coffee Maker,Appliances,9,87.88,0,4
+11196,2025-09-28,South,Partner,Laptop,Electronics,10,1151.68,0,4
+11197,2024-05-10,North,Online,Laptop,Electronics,7,1184.89,0,1
+11198,2025-11-24,West,Online,Laptop,Electronics,4,1204.76,15,5
+11199,2025-04-18,South,Partner,Pen Set,Office Supplies,1,8.95,15,1
+11200,2025-10-04,North,Online,Coffee Maker,Appliances,2,85.23,0,5
