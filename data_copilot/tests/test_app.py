@@ -140,3 +140,16 @@ def test_delete(client):
     assert client.delete(f"/api/datasets/{ds}").status_code == 200
     assert client.get(f"/api/datasets/{ds}").status_code == 404
     assert client.get("/api/datasets/..%2F..").status_code == 404
+
+
+def test_workspaces_are_isolated_per_browser(client):
+    from app.main import app
+    ds = _upload(client)["id"]
+    assert len(client.get("/api/datasets").json()) == 1
+
+    stranger = TestClient(app)  # different browser = no cookie = new workspace
+    assert stranger.get("/api/datasets").json() == []
+    assert stranger.get(f"/api/datasets/{ds}").status_code == 404
+    assert stranger.post(f"/api/datasets/{ds}/sql", json={"sql": "SELECT 1"}).status_code == 404
+    assert stranger.delete(f"/api/datasets/{ds}").status_code == 404
+    assert client.get(f"/api/datasets/{ds}").status_code == 200  # owner still has it

@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+import secrets
+
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,6 +20,29 @@ from .sources.base import IngestError
 STATIC = Path(__file__).parent / "static"
 
 app = FastAPI(title="Data Copilot", version="0.1.0")
+
+WS_COOKIE = "dc_workspace"
+
+
+@app.middleware("http")
+async def workspace_cookie(request: Request, call_next):
+    """Give every browser its own private workspace (anonymous, cookie-based).
+
+    Datasets are only visible to the workspace that uploaded them. This is
+    isolation, not authentication: real user accounts replace it later.
+    """
+    ws = request.cookies.get(WS_COOKIE, "")
+    is_new = not (len(ws) == 32 and ws.isalnum())
+    if is_new:
+        ws = secrets.token_hex(16)
+    request.state.workspace = ws
+    response = await call_next(request)
+    if is_new:
+        response.set_cookie(
+            WS_COOKIE, ws, max_age=60 * 60 * 24 * 365, httponly=True, samesite="lax",
+            secure=request.url.scheme == "https",
+        )
+    return response
 
 
 # ── request models ────────────────────────────────────────────
@@ -36,11 +61,14 @@ class SaveTableIn(BaseModel):
 
 
 # ── error mapping ─────────────────────────────────────────────
-def _meta_or_404(ds_id: str) -> dict:
+def _meta_or_404(ds_id: str, request: Request) -> dict:
     try:
-        return engine.load_meta(ds_id)
+        meta = engine.load_meta(ds_id)
     except engine.NotFound:
         raise HTTPException(404, "Dataset not found.")
+    if meta.get("workspace") != request.state.workspace:
+        raise HTTPException(404, "Dataset not found.")
+    return meta
 
 
 @app.exception_handler(engine.NotFound)
@@ -65,36 +93,38 @@ def health():
 
 
 @app.get("/api/datasets")
-def list_datasets():
-    return engine.list_datasets()
+def list_datasets(request: Request):
+    return engine.list_datasets(request.state.workspace)
 
 
 @app.post("/api/datasets")
-async def upload(file: UploadFile = File(...)):
+async def upload(request: Request, file: UploadFile = File(...)):
     if not file.filename:
         raise HTTPException(400, "No file name.")
     try:
-        meta = await run_in_threadpool(engine.create_dataset_from_upload, file.file, file.filename)
+        meta = await run_in_threadpool(
+            engine.create_dataset_from_upload, file.file, file.filename, request.state.workspace
+        )
     except IngestError as e:
         raise HTTPException(400, str(e))
     return meta
 
 
 @app.get("/api/datasets/{ds_id}")
-def get_dataset(ds_id: str):
-    return _meta_or_404(ds_id)
+def get_dataset(request: Request, ds_id: str):
+    return _meta_or_404(ds_id, request)
 
 
 @app.delete("/api/datasets/{ds_id}")
-def delete_dataset(ds_id: str):
-    _meta_or_404(ds_id)
+def delete_dataset(request: Request, ds_id: str):
+    _meta_or_404(ds_id, request)
     engine.delete_dataset(ds_id)
     return {"deleted": ds_id}
 
 
 @app.post("/api/datasets/{ds_id}/insights")
-async def insights(ds_id: str, refresh: bool = False):
-    _meta_or_404(ds_id)
+async def insights(request: Request, ds_id: str, refresh: bool = False):
+    _meta_or_404(ds_id, request)
     try:
         return await run_in_threadpool(analyst.get_insights, ds_id, refresh)
     except BrainError as e:
@@ -102,8 +132,8 @@ async def insights(ds_id: str, refresh: bool = False):
 
 
 @app.post("/api/datasets/{ds_id}/ask")
-async def ask(ds_id: str, body: AskIn):
-    _meta_or_404(ds_id)
+async def ask(request: Request, ds_id: str, body: AskIn):
+    _meta_or_404(ds_id, request)
     try:
         return await run_in_threadpool(analyst.ask, ds_id, body.question, body.history)
     except BrainError as e:
@@ -111,8 +141,8 @@ async def ask(ds_id: str, body: AskIn):
 
 
 @app.post("/api/datasets/{ds_id}/sql")
-async def run_sql(ds_id: str, body: SqlIn):
-    _meta_or_404(ds_id)
+async def run_sql(request: Request, ds_id: str, body: SqlIn):
+    _meta_or_404(ds_id, request)
     try:
         res = await run_in_threadpool(engine.run_query, ds_id, body.sql, "user")
     except engine.QueryError as e:
@@ -123,8 +153,8 @@ async def run_sql(ds_id: str, body: SqlIn):
 
 
 @app.post("/api/datasets/{ds_id}/tables")
-async def save_table(ds_id: str, body: SaveTableIn):
-    _meta_or_404(ds_id)
+async def save_table(request: Request, ds_id: str, body: SaveTableIn):
+    _meta_or_404(ds_id, request)
     try:
         name = await run_in_threadpool(engine.save_as_table, ds_id, body.name, body.sql)
     except engine.QueryError as e:

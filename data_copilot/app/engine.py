@@ -75,12 +75,14 @@ def save_meta(ds_id: str, meta: dict) -> None:
     tmp.replace(p)
 
 
-def list_datasets() -> list[dict]:
+def list_datasets(workspace: str) -> list[dict]:
     out = []
     for d in sorted(datasets_root().iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
         mp = d / "meta.json"
         if mp.exists():
             m = json.loads(mp.read_text())
+            if m.get("workspace") != workspace:
+                continue
             out.append({k: m[k] for k in ("id", "name", "source", "created_at", "tables")})
     return out
 
@@ -108,7 +110,7 @@ def connect(ds_id: str, read_only: bool = True) -> Iterator[duckdb.DuckDBPyConne
 
 
 # ── ingestion ─────────────────────────────────────────────────
-def create_dataset_from_upload(fileobj, filename: str) -> dict:
+def create_dataset_from_upload(fileobj, filename: str, workspace: str) -> dict:
     settings = get_settings()
     ds_id = uuid.uuid4().hex
     ddir = datasets_root() / ds_id
@@ -138,6 +140,7 @@ def create_dataset_from_upload(fileobj, filename: str) -> dict:
 
         meta = {
             "id": ds_id,
+            "workspace": workspace,
             "name": Path(filename).name,
             "source": {"kind": source.kind, "filename": Path(filename).name, "bytes": size},
             "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),

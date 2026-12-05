@@ -15,18 +15,35 @@ ask questions in plain English **or** write your own SQL. Answers come back as t
 | Frontend | Plain HTML/JS + Plotly.js (no build step) |
 | Serverless | Stateless request handling; `lambda_handler.py` (Mangum) for AWS Lambda |
 
-## Quick start
+## Using it
+
+**End users:** open the hosted URL in a browser → upload a file → go. Nothing to install.
+Each browser gets its own private workspace (datasets aren't visible to anyone else).
+
+**Run it yourself (one command)** — needs [Docker Desktop](https://www.docker.com/products/docker-desktop/):
 
 ```bash
-cd data_copilot
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env        # then pick your brain (below)
-python -m app                # serves on http://localhost:8002 (HOST/PORT in .env)
-# or: uvicorn app.main:app --reload --port 8002
+docker compose up --build
 ```
 
-Open http://localhost:8002 and upload `sample_data/sales.csv` to try it.
+Open http://localhost:8002. Add a `.env` (copy `.env.example`) to turn on the AI brain; without it
+SQL mode still works. Datasets persist in a Docker volume between restarts.
+
+**Deploy it** — the same Docker image runs on any container host. They inject `PORT`; set the brain
+vars (`BRAIN_PROVIDER`, `ANTHROPIC_API_KEY`/`GEMINI_API_KEY`) as secrets in the host's dashboard:
+- **Google Cloud Run:** `gcloud run deploy data-copilot --source . --region us-central1` (mount a volume for `DATA_DIR`)
+- **Render / Railway / Fly.io:** point at this folder; it detects the `Dockerfile`.
+- Hosted users won't have Ollama — use `anthropic` or `gemini` there (or run Ollama on a GPU box and set `OLLAMA_BASE_URL`).
+
+<details><summary>Developer setup without Docker (for hacking on the code)</summary>
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+python -m app        # http://localhost:8002, auto-reloads on code changes
+```
+</details>
 
 ## Choosing the brain (`.env`)
 
@@ -74,8 +91,9 @@ the AI nor a user can read server files (`read_csv('/etc/passwd')`), `COPY` out,
 extensions, or flip settings back. AI mode is additionally restricted to a single `SELECT`. Queries are
 cancelled after 60 s; results are capped at `MAX_RESULT_ROWS`.
 
-> ⚠️ v1 has **no authentication** — every visitor sees every dataset. Run it locally or behind auth
-> until user accounts land.
+**Workspaces:** each browser gets an anonymous private workspace (a random `HttpOnly` cookie).
+Datasets are invisible to other workspaces (404). This is isolation, not login: clearing cookies or
+switching browsers starts a fresh workspace. User accounts are on the roadmap.
 
 ## API
 
@@ -128,5 +146,5 @@ SQL mode, save-as-table, and the sandbox (file reads/COPY/ATTACH/INSTALL/SET are
 ## Roadmap
 - **Pro: database connectors** — new `DataSource` classes that `ATTACH` Postgres/MySQL/SQLite via
   DuckDB extensions (or Snowflake/BigQuery via their drivers); AI + SQL modes work unchanged.
-- S3/GCS dataset storage for multi-instance serverless; user accounts & auth; saved dashboards;
+- User accounts (sign-in, so workspaces follow you across devices); S3/GCS dataset storage for multi-instance serverless; upload rate limits & workspace quotas; saved dashboards;
   streaming answers; joins across multiple uploaded files in one workspace.

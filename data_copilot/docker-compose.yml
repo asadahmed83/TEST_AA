@@ -1,0 +1,24 @@
+# One command to run locally:  docker compose up --build
+# Then open http://localhost:8002
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-8002}:8002"
+    env_file:
+      - path: .env
+        required: false   # works even before you create .env (SQL mode only)
+    environment:
+      PORT: "8002"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      # Reach Ollama running on your computer from inside the container
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - datasets:/data
+    restart: unless-stopped
+
+volumes:
+  datasets:
