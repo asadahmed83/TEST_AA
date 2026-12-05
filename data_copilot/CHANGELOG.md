@@ -9,6 +9,11 @@ load at any time. See **Working with versions** below.
   (same list as `ollama list`, with parameter count and size) instead of a text field. ↻ re-scans
   after you pull a new model. Clear messages when Ollama isn't running or has no models.
 - Picking a model or typing a key now ticks that option automatically.
+- **Hardware estimates for local models:** each model in the dropdown gets a tier dot
+  (🟢 light, 🟡 medium, 🟠 heavy, 🔴 very heavy, 🟣 server-class). A card under the dropdown shows
+  the memory needed, the GPU VRAM for fast runs, and the computer RAM for CPU-only runs, plus
+  quantization and family. The ⓘ explains it's a rule-of-thumb estimate
+  (file size × 1.2 + ~1 GB), not a check of the user's machine.
 
 ## v1.0.0 (2026-12-05): first version
 

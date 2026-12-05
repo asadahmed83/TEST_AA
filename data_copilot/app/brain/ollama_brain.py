@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import httpx
 
+from .hardware import estimate_requirements
+
 from ..config import Settings
 from .base import Brain, BrainError, parse_json
 
@@ -54,5 +56,8 @@ def list_models(base_url: str) -> list[dict]:
             "name": m["name"],
             "size_gb": round(m.get("size", 0) / 1e9, 1) if m.get("size") else None,
             "parameters": details.get("parameter_size") or "",
+            "quantization": details.get("quantization_level") or "",
+            "family": details.get("family") or "",
+            "requirements": estimate_requirements(m.get("size")),
         })
     return sorted(out, key=lambda m: m["name"].lower())

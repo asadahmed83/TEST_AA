@@ -194,3 +194,16 @@ def test_build_brain_from_browser_choice(monkeypatch, tmp_path):
         build_brain("openai", None, "k")
     config.get_settings.cache_clear()
     brain.get_brain.cache_clear()
+
+
+def test_hardware_estimates_are_consistent():
+    from app.brain.hardware import estimate_requirements as est
+    assert est(None) is None and est(0) is None
+    small, mid, big, huge = (est(int(gb * 1e9)) for gb in (2.0, 4.3, 40, 140))
+    assert small["tier"] == "light" and small["system_ram_gb"] == 8
+    assert mid["memory_gb"] == 7 and mid["system_ram_gb"] == 16 and mid["tier"] == "medium"
+    assert big["system_ram_gb"] == 64 and big["tier"] == "very_heavy"
+    assert huge["tier"] == "server"
+    # Bigger models never need less.
+    sizes = [est(int(gb * 1e9)) for gb in (0.5, 1, 2, 4, 8, 16, 32, 64, 128)]
+    assert all(a["memory_gb"] <= b["memory_gb"] for a, b in zip(sizes, sizes[1:]))

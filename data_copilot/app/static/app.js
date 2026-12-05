@@ -146,6 +146,8 @@ async function loadOllamaModels(wanted) {
   const hint = $("#ollama-hint");
   const keep = wanted ?? sel.value;
   sel.disabled = true;
+  state.ollamaModels = [];
+  $("#ollama-req").classList.add("hidden");
   sel.replaceChildren(h("option", { value: "" }, "Looking for models…"));
   hint.className = "small muted hint";
   hint.textContent = "";
@@ -167,8 +169,9 @@ async function loadOllamaModels(wanted) {
     hint.className = "small hint bad";
     return;
   }
-  const label = (m) => [m.name, m.parameters, m.size_gb ? `${m.size_gb} GB` : ""].filter(Boolean).join(" · ");
-  sel.replaceChildren(...r.models.map((m) => h("option", { value: m.name }, label(m))));
+  state.ollamaModels = r.models;
+  const label = (m) => [TIER_DOT[m.requirements?.tier] || "⚪", m.name, m.parameters, m.size_gb ? `${m.size_gb} GB` : ""].filter(Boolean).join(" · ").replace(" · ", " ");
+  sel.replaceChildren(...r.models.map((m) => h("option", { value: m.name, title: reqTooltip(m) }, label(m))));
   sel.disabled = false;
   if (keep && r.models.some((m) => m.name === keep)) {
     sel.value = keep;
@@ -176,7 +179,38 @@ async function loadOllamaModels(wanted) {
     hint.textContent = `Your saved model "${keep}" isn't installed anymore. Pick another.`;
     hint.className = "small hint bad";
   }
-  if (!hint.textContent) hint.textContent = `${r.models.length} model${r.models.length > 1 ? "s" : ""} installed`;
+  if (!hint.textContent) hint.textContent = `${r.models.length} model${r.models.length > 1 ? "s" : ""} installed · 🟢 light → 🔴 heavy`;
+  renderModelReq();
+}
+
+// ── local model hardware estimates ───────────────────────────
+const TIER_DOT = { light: "🟢", medium: "🟡", heavy: "🟠", very_heavy: "🔴", server: "🟣" };
+const REQ_NOTE = "Estimate only: model file size × 1.2 + ~1 GB for context. Long chats or bigger context " +
+  "windows need more. On Apple Silicon Macs, unified memory counts as both RAM and GPU memory.";
+
+function reqTooltip(m) {
+  const q = m.requirements;
+  if (!q) return "Hardware estimate unavailable";
+  return `${q.tier_label}: needs about ${q.memory_gb} GB of memory\n` +
+    `Fast (GPU): ≥ ${q.gpu_vram_gb} GB VRAM\n` +
+    `CPU only (slower): ${q.system_ram_gb ? q.system_ram_gb + " GB RAM computer" : "more than 512 GB RAM"}`;
+}
+
+function renderModelReq() {
+  const card = $("#ollama-req");
+  const m = (state.ollamaModels || []).find((x) => x.name === $("#ollama-model").value);
+  if (!m) { card.classList.add("hidden"); return; }
+  const q = m.requirements;
+  const meta = [m.parameters && `${m.parameters} parameters`, m.quantization, m.family && `${m.family} family`].filter(Boolean).join(" · ");
+  card.replaceChildren(
+    h("div", { class: "req-head" },
+      h("span", {}, q ? `${TIER_DOT[q.tier]} ${q.tier_label} · needs ~${q.memory_gb} GB memory` : "Hardware estimate unavailable"),
+      h("span", { class: "info", title: REQ_NOTE }, "ⓘ")),
+    q && h("div", { class: "row" }, "Fast (GPU): ", h("b", {}, `graphics card with ≥ ${q.gpu_vram_gb} GB VRAM`)),
+    q && h("div", { class: "row" }, "CPU only (slower): ",
+      h("b", {}, q.system_ram_gb ? `computer with ${q.system_ram_gb} GB RAM` : "more than 512 GB RAM")),
+    meta && h("div", { class: "row small" }, meta));
+  card.classList.remove("hidden");
 }
 
 function closeBrainModal() {
@@ -228,6 +262,7 @@ function wireBrainModal() {
     i.type = i.type === "password" ? "text" : "password";
     b.textContent = i.type === "password" ? "Show" : "Hide";
   }));
+  $("#ollama-model").addEventListener("change", renderModelReq);
   $("#ollama-refresh").addEventListener("click", () => { selectProvider("ollama"); loadOllamaModels(); });
   $("#brain-test").addEventListener("click", testBrain);
   $("#brain-save").addEventListener("click", saveBrain);
