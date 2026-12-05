@@ -60,9 +60,6 @@ async function loadHealth() {
     state.health = hl;
     $("#dz-sub").textContent = `${hl.supported_extensions.join(" ")} · max ${hl.limits.max_upload_mb} MB`;
     $("#file-input").setAttribute("accept", hl.supported_extensions.join(","));
-    document.querySelectorAll("[data-default]").forEach((el) => {
-      el.textContent = `uses ${hl.default_models[el.dataset.default]}`;
-    });
   } catch (e) {
     toast("Server unreachable", true);
   }
@@ -80,7 +77,10 @@ function brainHeaders(cfg) {
   if (!cfg.provider) return {};
   const h = { "X-Brain-Provider": cfg.provider };
   if (cfg.provider === "ollama") h["X-Brain-Model"] = cfg.ollama_model || "";
-  else h["X-Brain-Key"] = cfg[`${cfg.provider}_key`] || "";
+  else {
+    h["X-Brain-Key"] = cfg[`${cfg.provider}_key`] || "";
+    if (cfg[`${cfg.provider}_model`]) h["X-Brain-Model"] = cfg[`${cfg.provider}_model`];
+  }
   return h;
 }
 
@@ -92,7 +92,7 @@ function renderBrainPill() {
     pill.className = "brain-pill bad";
     return;
   }
-  const detail = cfg.provider === "ollama" ? cfg.ollama_model : state.health?.default_models?.[cfg.provider] || "";
+  const detail = cfg.provider === "ollama" ? cfg.ollama_model : cfg[`${cfg.provider}_model`] || state.health?.default_models?.[cfg.provider] || "";
   pill.textContent = `Brain: ${PROVIDER_LABEL[cfg.provider]}${detail ? " · " + detail : ""}`;
   pill.className = "brain-pill ok";
 }
@@ -104,6 +104,8 @@ function draftCfg() {
     ollama_model: $("#ollama-model").value.trim(),
     gemini_key: $("#gemini-key").value.trim(),
     anthropic_key: $("#anthropic-key").value.trim(),
+    gemini_model: $("#gemini-model").value,
+    anthropic_model: $("#anthropic-model").value,
   };
 }
 
@@ -138,6 +140,51 @@ async function openBrainModal() {
   selectProvider(cfg.provider || "");
   $("#brain-modal").classList.remove("hidden");
   loadOllamaModels(cfg.ollama_model || "");
+  ["gemini", "anthropic"].forEach((p) => loadCloudModels(p, cfg[`${p}_model`] || ""));
+}
+
+// Fill a cloud provider's model dropdown with the models its API key can use.
+const cloudLoadSeq = { gemini: 0, anthropic: 0 };
+async function loadCloudModels(p, wanted) {
+  const sel = $(`#${p}-model`), hint = $(`#${p}-hint`);
+  const key = $(`#${p}-key`).value.trim();
+  const keep = wanted ?? sel.value;
+  const seq = ++cloudLoadSeq[p];  // ignore answers to older requests (user kept typing)
+  hint.className = "small muted hint";
+  hint.textContent = "";
+  sel.disabled = true;
+  if (!key) {
+    sel.replaceChildren(h("option", { value: "" }, "Enter your API key to see models"));
+    return;
+  }
+  sel.replaceChildren(h("option", { value: "" }, "Loading models…"));
+  try {
+    const r = await api("/api/brain/models", { method: "POST", brain: { provider: p, [`${p}_key`]: key } });
+    if (seq !== cloudLoadSeq[p]) return;
+    if (!r.models.length) {
+      sel.replaceChildren(h("option", { value: "" }, "No models available for this key"));
+      hint.textContent = "This key can't use any text models.";
+      hint.className = "small hint bad";
+      return;
+    }
+    sel.replaceChildren(...r.models.map((m) =>
+      h("option", { value: m.id, title: m.context ? `${m.id} · ${Math.round(m.context / 1000).toLocaleString()}K context` : m.id },
+        m.label === m.id ? m.id : `${m.label} (${m.id})`)));
+    sel.disabled = false;
+    const ids = r.models.map((m) => m.id);
+    sel.value = keep && ids.includes(keep) ? keep : r.default;
+    if (keep && !ids.includes(keep)) {
+      hint.textContent = `Your saved model "${keep}" isn't available for this key. Pick another.`;
+      hint.className = "small hint bad";
+    } else {
+      hint.textContent = `${r.models.length} model${r.models.length > 1 ? "s" : ""} available`;
+    }
+  } catch (e) {
+    if (seq !== cloudLoadSeq[p]) return;
+    sel.replaceChildren(h("option", { value: "" }, "Couldn't load models"));
+    hint.textContent = e.message;
+    hint.className = "small hint bad";
+  }
 }
 
 // Fill the model dropdown with what's installed in Ollama (same list as `ollama list`).
@@ -263,6 +310,14 @@ function wireBrainModal() {
     b.textContent = i.type === "password" ? "Show" : "Hide";
   }));
   $("#ollama-model").addEventListener("change", renderModelReq);
+  ["gemini", "anthropic"].forEach((p) => {
+    let t;
+    $(`#${p}-key`).addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => loadCloudModels(p), 700); });
+  });
+  document.querySelectorAll(".cloud-refresh").forEach((b) => b.addEventListener("click", () => {
+    selectProvider(b.dataset.provider);
+    loadCloudModels(b.dataset.provider);
+  }));
   $("#ollama-refresh").addEventListener("click", () => { selectProvider("ollama"); loadOllamaModels(); });
   $("#brain-test").addEventListener("click", testBrain);
   $("#brain-save").addEventListener("click", saveBrain);

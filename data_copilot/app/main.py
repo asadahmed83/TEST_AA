@@ -17,6 +17,7 @@ import time
 import httpx
 
 from .brain import Brain, BrainError, build_brain, get_brain
+from .brain import anthropic_brain, gemini_brain
 from .brain.ollama_brain import list_models
 from .config import get_settings
 from .sources import SUPPORTED_EXTENSIONS
@@ -112,6 +113,28 @@ def ollama_models():
         return {"reachable": True, "url": url, "models": list_models(url)}
     except (httpx.HTTPError, ValueError, KeyError) as e:
         return {"reachable": False, "url": url, "models": [], "error": str(e)}
+
+
+CLOUD_LISTERS = {"anthropic": anthropic_brain.list_models, "gemini": gemini_brain.list_models}
+
+
+@app.post("/api/brain/models")
+async def cloud_models(request: Request):
+    """Models a Gemini/Anthropic key can use. Key comes in X-Brain-Key and is not stored."""
+    provider = request.headers.get("x-brain-provider", "").lower()
+    key = request.headers.get("x-brain-key", "").strip()
+    if provider not in CLOUD_LISTERS:
+        raise HTTPException(400, "Provider must be anthropic or gemini.")
+    if not key:
+        raise HTTPException(400, "Enter an API key first.")
+    try:
+        models = await run_in_threadpool(CLOUD_LISTERS[provider], key)
+    except BrainError as e:
+        raise HTTPException(502, str(e))
+    s = get_settings()
+    default = s.anthropic_model if provider == "anthropic" else s.gemini_model
+    ids = [m["id"] for m in models]
+    return {"models": models, "default": default if default in ids else (ids[0] if ids else "")}
 
 
 @app.post("/api/brain/test")

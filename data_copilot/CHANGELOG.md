@@ -14,6 +14,11 @@ load at any time. See **Working with versions** below.
   the memory needed, the GPU VRAM for fast runs, and the computer RAM for CPU-only runs, plus
   quantization and family. The ⓘ explains it's a rule-of-thumb estimate
   (file size × 1.2 + ~1 GB), not a check of the user's machine.
+- **Pick the Gemini / Anthropic model:** after entering an API key, a Model dropdown lists the
+  models that key can use (Gemini: text-generation models only). Defaults to `gemini-2.5-flash` /
+  `claude-opus-5-5`; ↻ reloads. For Claude, the app reads each model's capabilities and only sends
+  what it supports (effort, structured outputs, refusal fallback), so older models work too.
+  Gemini models that reject a JSON schema fall back to putting the schema in the prompt.
 - **Fix:** asking a question now scrolls the page to the new answer once it arrives. Before, only
   the "Thinking…" placeholder scrolled into view, and from the 2nd question on the result landed
   below the screen.

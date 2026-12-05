@@ -98,17 +98,31 @@
       </div>
 
       <div class="brain-opt" data-p="gemini">
-        <label class="opt-head"><input type="checkbox" value="gemini" /> <b>Gemini</b> <span class="muted small" data-default="gemini"></span></label>
+        <label class="opt-head"><input type="checkbox" value="gemini" /> <b>Gemini</b> <span class="muted small">Google · bring your own key</span></label>
         <label class="field"><span>API Key</span>
           <span class="key-wrap"><input id="gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" /><button type="button" class="btn sm reveal" data-for="gemini-key">Show</button></span>
         </label>
+        <label class="field"><span>Model</span>
+          <span class="key-wrap">
+            <select id="gemini-model" disabled><option value="">Enter your API key to see models</option></select>
+            <button type="button" class="btn sm cloud-refresh" data-provider="gemini" title="Reload models for this key" aria-label="Reload models">↻</button>
+          </span>
+        </label>
+        <div id="gemini-hint" class="small muted hint"></div>
       </div>
 
       <div class="brain-opt" data-p="anthropic">
-        <label class="opt-head"><input type="checkbox" value="anthropic" /> <b>Anthropic</b> <span class="muted small" data-default="anthropic"></span></label>
+        <label class="opt-head"><input type="checkbox" value="anthropic" /> <b>Anthropic</b> <span class="muted small">Claude · bring your own key</span></label>
         <label class="field"><span>API Key</span>
           <span class="key-wrap"><input id="anthropic-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" /><button type="button" class="btn sm reveal" data-for="anthropic-key">Show</button></span>
         </label>
+        <label class="field"><span>Model</span>
+          <span class="key-wrap">
+            <select id="anthropic-model" disabled><option value="">Enter your API key to see models</option></select>
+            <button type="button" class="btn sm cloud-refresh" data-provider="anthropic" title="Reload models for this key" aria-label="Reload models">↻</button>
+          </span>
+        </label>
+        <div id="anthropic-hint" class="small muted hint"></div>
       </div>
 
       <div id="brain-test-msg" class="small test-msg"></div>

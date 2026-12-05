@@ -52,8 +52,8 @@ Click the **Brain** button in the sidebar (it opens automatically on first visit
 | Option | What to enter |
 |---|---|
 | **Local Resources** (Ollama) | Pick a model from the dropdown. It lists every model Ollama has installed (same as `ollama list`), with size. Click ↻ after pulling a new one. Free, and data stays on your machine. |
-| **Gemini** | Your Gemini API key (uses `gemini-2.5-flash`) |
-| **Anthropic** | Your Anthropic API key (uses `claude-opus-5-5`) |
+| **Gemini** | Your Gemini API key, then pick a model. The dropdown lists the text models your key can use (default `gemini-2.5-flash`). |
+| **Anthropic** | Your Anthropic API key, then pick a model. The dropdown lists the models your key can use (default `claude-opus-5-5`). The app checks each model's capabilities and only sends settings it supports, so older models like Haiku 4.5 work too. |
 
 **Test connection** does a tiny round-trip before you save. The choice and keys are stored **only in your
 browser** (localStorage) and sent with each AI request. They are never written to the server's disk.
@@ -108,6 +108,7 @@ switching browsers starts a fresh workspace. User accounts are on the roadmap.
 |---|---|---|
 | GET | `/api/health` | Limits + default model names |
 | GET | `/api/brain/ollama-models` | Models installed in the reachable Ollama |
+| POST | `/api/brain/models` | Models a Gemini/Anthropic key can use (`X-Brain-Provider`, `X-Brain-Key`) |
 | POST | `/api/brain/test` | Round-trip check of the selected brain |
 | GET/POST | `/api/datasets` | List / upload (multipart `file`) |
 | GET/DELETE | `/api/datasets/{id}` | Metadata + profile / delete |
@@ -115,7 +116,7 @@ switching browsers starts a fresh workspace. User accounts are on the roadmap.
 | POST | `/api/datasets/{id}/ask` | `{question, history}` → SQL, result, chart spec, answer |
 
 AI routes read the brain from headers: `X-Brain-Provider` (`ollama`/`gemini`/`anthropic`),
-`X-Brain-Model` (Ollama model), `X-Brain-Key` (cloud API key).
+`X-Brain-Model` (chosen model), `X-Brain-Key` (cloud API key).
 | POST | `/api/datasets/{id}/sql` | `{sql}` → result (user SQL) |
 | POST | `/api/datasets/{id}/tables` | `{name, sql}` → save a SELECT as a table |
 
