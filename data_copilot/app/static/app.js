@@ -420,18 +420,26 @@ async function ask(question) {
   const card = h("div", { class: "card" }, h("div", { class: "q" }, question),
     h("div", { class: "skeleton" }, h("span", { class: "spinner" }), "Thinking, writing SQL, running it…"));
   $("#feed").append(card);
-  card.scrollIntoView({ behavior: "smooth", block: "end" });
+  scrollToCard(card);
   $("#ask-input").value = "";
   $("#ask-btn").disabled = true;
   try {
     const r = await api(`/api/datasets/${id}/ask`, { method: "POST", brain: true, body: { question, history: state.history[id].slice(-4) } });
     if (r.ok) state.history[id].push({ question, sql: r.sql });
     renderAnswer(card, r);
+    scrollToCard(card);
   } catch (e) {
     card.replaceChildren(h("div", { class: "q" }, question), h("p", { class: "error" }, e.message));
+    scrollToCard(card);
   } finally {
     $("#ask-btn").disabled = false;
   }
+}
+
+// Bring a feed card's question to the top of the view; the answer reads downward from there.
+// Runs after layout so the card's final height (table/chart) is known.
+function scrollToCard(card) {
+  requestAnimationFrame(() => card.scrollIntoView({ behavior: "smooth", block: "start" }));
 }
 
 function renderAnswer(card, r) {

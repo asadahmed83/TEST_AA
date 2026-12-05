@@ -147,3 +147,4 @@ table.grid tr:hover td { background: #fafcff; }
 .req-card .info { cursor: help; white-space: nowrap; color: var(--ink-2); font-weight: 400; }
 .req-card .row { color: var(--ink-2); }
 .req-card .row b { color: var(--ink); font-weight: 600; }
+#feed .card { scroll-margin-top: 16px; }

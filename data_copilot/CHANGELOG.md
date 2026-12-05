@@ -14,6 +14,9 @@ load at any time. See **Working with versions** below.
   the memory needed, the GPU VRAM for fast runs, and the computer RAM for CPU-only runs, plus
   quantization and family. The ⓘ explains it's a rule-of-thumb estimate
   (file size × 1.2 + ~1 GB), not a check of the user's machine.
+- **Fix:** asking a question now scrolls the page to the new answer once it arrives. Before, only
+  the "Thinking…" placeholder scrolled into view, and from the 2nd question on the result landed
+  below the screen.
 
 ## v1.0.0 (2026-12-05): first version
 
