@@ -17,7 +17,7 @@
       </div>
     </div>
 
-    <div id="brain-status" class="brain-pill" title="">Brain: …</div>
+    <button id="brain-status" class="brain-pill" type="button" title="Choose the AI brain">Brain: …</button>
 
     <label id="dropzone" class="dropzone">
       <input id="file-input" type="file" hidden />
@@ -78,6 +78,44 @@
       </div>
     </section>
   </main>
+
+  <div id="brain-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="brain-modal-title">
+    <div class="modal-card">
+      <h2 id="brain-modal-title">Choose the AI brain</h2>
+      <p class="muted small">Pick one. Your choice and API keys are saved only in this browser, never on the server.</p>
+
+      <div class="brain-opt" data-p="ollama">
+        <label class="opt-head"><input type="checkbox" value="ollama" /> <b>Local Resources</b> <span class="muted small">Ollama · free, data stays local</span></label>
+        <label class="field"><span>Model name</span>
+          <input id="ollama-model" list="ollama-models" autocomplete="off" spellcheck="false" placeholder="e.g. llama3.1" />
+        </label>
+        <datalist id="ollama-models"></datalist>
+        <div id="ollama-hint" class="small muted hint"></div>
+      </div>
+
+      <div class="brain-opt" data-p="gemini">
+        <label class="opt-head"><input type="checkbox" value="gemini" /> <b>Gemini</b> <span class="muted small" data-default="gemini"></span></label>
+        <label class="field"><span>API Key</span>
+          <span class="key-wrap"><input id="gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" /><button type="button" class="btn sm reveal" data-for="gemini-key">Show</button></span>
+        </label>
+      </div>
+
+      <div class="brain-opt" data-p="anthropic">
+        <label class="opt-head"><input type="checkbox" value="anthropic" /> <b>Anthropic</b> <span class="muted small" data-default="anthropic"></span></label>
+        <label class="field"><span>API Key</span>
+          <span class="key-wrap"><input id="anthropic-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" /><button type="button" class="btn sm reveal" data-for="anthropic-key">Show</button></span>
+        </label>
+      </div>
+
+      <div id="brain-test-msg" class="small test-msg"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="brain-test">Test connection</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="brain-cancel">Cancel</button>
+        <button type="button" class="btn primary" id="brain-save">Save</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast hidden"></div>
   <script src="/static/app.js"></script>

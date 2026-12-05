@@ -21,6 +21,8 @@ class FakeBrain:
 
     def complete_json(self, system, prompt, schema):
         props = schema["properties"]
+        if "ok" in props:
+            return {"ok": True}
         if "suggestions" in props:
             return {
                 "summary": "Sales orders.", "domain": "retail sales",
@@ -43,15 +45,17 @@ class FakeBrain:
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from app import analyst, config
+    from app import brain, config
     config.get_settings.cache_clear()
+    brain.get_brain.cache_clear()
     fake = FakeBrain()
-    monkeypatch.setattr(analyst, "get_brain", lambda: fake)
     from app.main import app
     import app.main as main
     monkeypatch.setattr(main, "get_brain", lambda: fake)
+    monkeypatch.setattr(main, "build_brain", lambda *a, **k: fake)
     yield TestClient(app)
     config.get_settings.cache_clear()
+    brain.get_brain.cache_clear()
 
 
 def _upload(client, name="sales.csv", data=None):
@@ -153,3 +157,40 @@ def test_workspaces_are_isolated_per_browser(client):
     assert stranger.post(f"/api/datasets/{ds}/sql", json={"sql": "SELECT 1"}).status_code == 404
     assert stranger.delete(f"/api/datasets/{ds}").status_code == 404
     assert client.get(f"/api/datasets/{ds}").status_code == 200  # owner still has it
+
+
+def test_brain_test_endpoint(client):
+    r = client.post("/api/brain/test", headers={"X-Brain-Provider": "ollama", "X-Brain-Model": "x"})
+    assert r.status_code == 200 and r.json()["ok"] is True
+
+
+def test_ollama_models_unreachable_is_reported(client, monkeypatch):
+    from app import config
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:9")  # nothing listens here
+    config.get_settings.cache_clear()
+    r = client.get("/api/brain/ollama-models").json()
+    assert r["reachable"] is False and r["models"] == []
+
+
+def test_build_brain_from_browser_choice(monkeypatch, tmp_path):
+    from app import brain, config
+    from app.brain import BrainError, build_brain
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "server-operator-key")
+    config.get_settings.cache_clear()
+    brain.get_brain.cache_clear()
+
+    b = build_brain("ollama", "nemotron-3.5-bolt:e4b")
+    assert (b.provider, b.model) == ("ollama", "nemotron-3.5-bolt:e4b")
+
+    # A browser-picked cloud brain must supply its own key, never the server's.
+    with pytest.raises(BrainError, match="API key"):
+        build_brain("anthropic", None, "")
+    with pytest.raises(BrainError, match="API key"):
+        build_brain("gemini", None, None)
+    assert build_brain("gemini", None, "k").provider == "gemini"
+    assert build_brain("anthropic", None, "k").provider == "anthropic"
+    with pytest.raises(BrainError):
+        build_brain("openai", None, "k")
+    config.get_settings.cache_clear()
+    brain.get_brain.cache_clear()

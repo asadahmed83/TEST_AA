@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from . import engine
-from .brain import BrainError, get_brain
+from .brain import Brain, BrainError
 from .brain.prompts import (
     ANALYST_SYSTEM,
     ANSWER_SCHEMA,
@@ -21,11 +21,10 @@ def _ctx(meta: dict) -> str:
     return schema_context(meta["profile"], meta.get("column_maps"))
 
 
-def get_insights(ds_id: str, refresh: bool = False) -> dict:
+def get_insights(ds_id: str, brain: Brain, refresh: bool = False) -> dict:
     meta = engine.load_meta(ds_id)
     if meta.get("insights") and not refresh:
         return meta["insights"]
-    brain = get_brain()
     out = brain.complete_json(ANALYST_SYSTEM, insights_prompt(_ctx(meta)), INSIGHTS_SCHEMA)
     out["suggestions"] = [s for s in out.get("suggestions", []) if s.get("question")][:8]
     out["generated_by"] = f"{brain.provider}:{brain.model}"
@@ -34,13 +33,12 @@ def get_insights(ds_id: str, refresh: bool = False) -> dict:
     return out
 
 
-def ask(ds_id: str, question: str, history: list[dict] | None = None) -> dict:
+def ask(ds_id: str, question: str, brain: Brain, history: list[dict] | None = None) -> dict:
     question = (question or "").strip()
     if not question:
         raise BrainError("Please type a question.")
     meta = engine.load_meta(ds_id)
     ctx = _ctx(meta)
-    brain = get_brain()
     retries = max(0, get_settings().sql_retry_attempts)
 
     plan = brain.complete_json(ANALYST_SYSTEM, query_prompt(ctx, question, history), QUERY_SCHEMA)

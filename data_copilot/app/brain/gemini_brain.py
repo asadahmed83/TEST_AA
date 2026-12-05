@@ -20,12 +20,12 @@ class GeminiBrain(Brain):
     def status(self) -> dict:
         st = super().status()
         if not self._client:
-            st.update(configured=False, detail="Set GEMINI_API_KEY in .env.")
+            st.update(configured=False, detail="No Gemini API key.")
         return st
 
     def complete_json(self, system: str, prompt: str, schema: dict) -> dict:
         if not self._client:
-            raise BrainError("GEMINI_API_KEY is not set in .env.")
+            raise BrainError("Enter your Gemini API key in Brain settings.")
         try:
             resp = self._client.models.generate_content(
                 model=self.model,

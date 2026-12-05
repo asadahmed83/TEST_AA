@@ -1,26 +1,60 @@
 """The 'brain': a pluggable LLM that returns JSON matching a schema.
 
-Pick the provider in .env with BRAIN_PROVIDER=ollama|anthropic|gemini.
+Users pick the brain in the web app (Settings → Brain). The choice travels with
+each AI request as headers; API keys live only in the user's browser and are
+never stored on the server. Server env vars (.env) are optional fallbacks.
 """
 from __future__ import annotations
 
+import dataclasses
 from functools import lru_cache
 
-from ..config import get_settings
+from ..config import Settings, get_settings
 from .base import Brain, BrainError  # noqa: F401
+
+PROVIDERS = ("ollama", "anthropic", "gemini")
+
+
+def _make(s: Settings) -> Brain:
+    if s.brain_provider == "anthropic":
+        from .anthropic_brain import AnthropicBrain
+        return AnthropicBrain(s)
+    if s.brain_provider == "gemini":
+        from .gemini_brain import GeminiBrain
+        return GeminiBrain(s)
+    if s.brain_provider == "ollama":
+        from .ollama_brain import OllamaBrain
+        return OllamaBrain(s)
+    raise BrainError(f"Unknown brain '{s.brain_provider}'. Use ollama, anthropic or gemini.")
 
 
 @lru_cache
 def get_brain() -> Brain:
-    s = get_settings()
-    provider = s.brain_provider
-    if provider == "anthropic":
-        from .anthropic_brain import AnthropicBrain
-        return AnthropicBrain(s)
-    if provider == "gemini":
-        from .gemini_brain import GeminiBrain
-        return GeminiBrain(s)
+    """Server default brain (from env). Used when the browser hasn't picked one."""
+    return _make(get_settings())
+
+
+def build_brain(provider: str | None = None, model: str | None = None,
+                api_key: str | None = None) -> Brain:
+    """Brain chosen in the web app. Falls back to the server default if no provider."""
+    provider = (provider or "").strip().lower()
+    if not provider:
+        return get_brain()
+    if provider not in PROVIDERS:
+        raise BrainError(f"Unknown brain '{provider}'. Use ollama, anthropic or gemini.")
+    model = (model or "").strip()
+    api_key = (api_key or "").strip()
+    changes: dict = {"brain_provider": provider}
     if provider == "ollama":
-        from .ollama_brain import OllamaBrain
-        return OllamaBrain(s)
-    raise BrainError(f"Unknown BRAIN_PROVIDER '{provider}'. Use ollama, anthropic or gemini.")
+        if model:
+            changes["ollama_model"] = model
+    else:
+        # A browser-selected cloud brain must bring its own key — never fall
+        # back to a key the server operator may have configured.
+        if not api_key:
+            name = "Anthropic" if provider == "anthropic" else "Gemini"
+            raise BrainError(f"Enter your {name} API key in Settings → Brain.")
+        changes[f"{provider}_api_key"] = api_key
+        if model:
+            changes[f"{provider}_model"] = model
+    return _make(dataclasses.replace(get_settings(), **changes))

@@ -12,7 +12,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import analyst, engine
-from .brain import BrainError, get_brain
+import time
+
+import httpx
+
+from .brain import Brain, BrainError, build_brain, get_brain
+from .brain.ollama_brain import list_models
 from .config import get_settings
 from .sources import SUPPORTED_EXTENSIONS
 from .sources.base import IngestError
@@ -76,6 +81,12 @@ async def _nf(_, __):
     return JSONResponse({"detail": "Dataset not found."}, status_code=404)
 
 
+def brain_for(request: Request) -> Brain:
+    """The brain the browser selected (headers), else the server default."""
+    h = request.headers
+    return build_brain(h.get("x-brain-provider"), h.get("x-brain-model"), h.get("x-brain-key"))
+
+
 # ── routes ────────────────────────────────────────────────────
 @app.get("/api/health")
 def health():
@@ -87,9 +98,37 @@ def health():
     return {
         "status": "ok",
         "brain": brain,
+        "default_models": {"ollama": s.ollama_model, "anthropic": s.anthropic_model, "gemini": s.gemini_model},
         "limits": {"max_upload_mb": s.max_upload_mb, "max_result_rows": s.max_result_rows},
         "supported_extensions": sorted(SUPPORTED_EXTENSIONS),
     }
+
+
+@app.get("/api/brain/ollama-models")
+def ollama_models():
+    """Models installed in the Ollama the server can reach (for the model picker)."""
+    url = get_settings().ollama_base_url
+    try:
+        return {"reachable": True, "url": url, "models": list_models(url)}
+    except (httpx.HTTPError, ValueError, KeyError) as e:
+        return {"reachable": False, "url": url, "models": [], "error": str(e)}
+
+
+@app.post("/api/brain/test")
+async def test_brain(request: Request):
+    """Tiny round-trip to confirm the selected brain works."""
+    schema = {"type": "object", "properties": {"ok": {"type": "boolean"}},
+              "required": ["ok"], "additionalProperties": False}
+    t0 = time.perf_counter()
+    try:
+        brain = brain_for(request)
+        out = await run_in_threadpool(
+            brain.complete_json, "You are a health check. Reply only with JSON.",
+            'Return {"ok": true}.', schema)
+    except BrainError as e:
+        raise HTTPException(502, str(e))
+    return {"ok": bool(out.get("ok")), "provider": brain.provider, "model": brain.model,
+            "ms": int((time.perf_counter() - t0) * 1000)}
 
 
 @app.get("/api/datasets")
@@ -126,7 +165,7 @@ def delete_dataset(request: Request, ds_id: str):
 async def insights(request: Request, ds_id: str, refresh: bool = False):
     _meta_or_404(ds_id, request)
     try:
-        return await run_in_threadpool(analyst.get_insights, ds_id, refresh)
+        return await run_in_threadpool(analyst.get_insights, ds_id, brain_for(request), refresh)
     except BrainError as e:
         raise HTTPException(502, str(e))
 
@@ -135,7 +174,7 @@ async def insights(request: Request, ds_id: str, refresh: bool = False):
 async def ask(request: Request, ds_id: str, body: AskIn):
     _meta_or_404(ds_id, request)
     try:
-        return await run_in_threadpool(analyst.ask, ds_id, body.question, body.history)
+        return await run_in_threadpool(analyst.ask, ds_id, body.question, brain_for(request), body.history)
     except BrainError as e:
         raise HTTPException(502, str(e))
 

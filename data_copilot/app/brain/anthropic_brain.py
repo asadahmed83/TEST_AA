@@ -15,13 +15,13 @@ class AnthropicBrain(Brain):
         self.effort = s.anthropic_effort
         self.fallbacks = s.anthropic_fallbacks
         self._has_key = bool(s.anthropic_api_key)
-        # With no key in .env the SDK still picks up ANTHROPIC_API_KEY / `ant auth login`.
+        # With no key the SDK still picks up ANTHROPIC_API_KEY / `ant auth login`.
         self.client = anthropic.Anthropic(api_key=s.anthropic_api_key or None)
 
     def status(self) -> dict:
         st = super().status()
         if not self._has_key:
-            st["detail"] = "ANTHROPIC_API_KEY is empty in .env; using SDK default credentials if any."
+            st["detail"] = "No server API key; using SDK default credentials if any."
         return st
 
     def complete_json(self, system: str, prompt: str, schema: dict) -> dict:
@@ -46,9 +46,9 @@ class AnthropicBrain(Brain):
             else:
                 resp = self.client.messages.create(**kwargs)
         except anthropic.AuthenticationError as e:
-            raise BrainError("Anthropic rejected the API key. Check ANTHROPIC_API_KEY in .env.") from e
+            raise BrainError("Anthropic rejected the API key. Double-check it in Brain settings.") from e
         except anthropic.NotFoundError as e:
-            raise BrainError(f"Anthropic model '{self.model}' not found. Check ANTHROPIC_MODEL.") from e
+            raise BrainError(f"Anthropic model '{self.model}' not found. Check the model name.") from e
         except anthropic.RateLimitError as e:
             raise BrainError("Anthropic rate limit hit — try again in a moment.") from e
         except anthropic.APIStatusError as e:

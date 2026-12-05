@@ -41,3 +41,10 @@ class OllamaBrain(Brain):
         if r.status_code >= 400:
             raise BrainError(f"Ollama error {r.status_code}: {r.text[:300]}")
         return parse_json(r.json().get("message", {}).get("content", ""))
+
+
+def list_models(base_url: str) -> list[str]:
+    """Names of models installed in Ollama (raises httpx.HTTPError if unreachable)."""
+    r = httpx.get(f"{base_url.rstrip('/')}/api/tags", timeout=5)
+    r.raise_for_status()
+    return sorted(m["name"] for m in r.json().get("models", []))

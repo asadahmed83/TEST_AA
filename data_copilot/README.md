@@ -11,7 +11,7 @@ ask questions in plain English **or** write your own SQL. Answers come back as t
 |---|---|
 | API | Python 3.10+ · FastAPI |
 | Compute | DuckDB (in-process, serverless-friendly — one `.duckdb` file per dataset) |
-| Brain | Pluggable: **Ollama** (local) · **Anthropic** (Claude) · **Gemini** — chosen in `.env` |
+| Brain | Pluggable: **Ollama** (local) · **Anthropic** (Claude) · **Gemini**, chosen by each user in the app |
 | Frontend | Plain HTML/JS + Plotly.js (no build step) |
 | Serverless | Stateless request handling; `lambda_handler.py` (Mangum) for AWS Lambda |
 
@@ -26,40 +26,45 @@ Each browser gets its own private workspace (datasets aren't visible to anyone e
 docker compose up --build
 ```
 
-Open http://localhost:8002. Add a `.env` (copy `.env.example`) to turn on the AI brain; without it
-SQL mode still works. Datasets persist in a Docker volume between restarts.
+Open http://localhost:8002 and pick your AI brain in the app. No config files needed. Datasets persist in a Docker volume between restarts.
 
-**Deploy it** — the same Docker image runs on any container host. They inject `PORT`; set the brain
-vars (`BRAIN_PROVIDER`, `ANTHROPIC_API_KEY`/`GEMINI_API_KEY`) as secrets in the host's dashboard:
+**Deploy it** — the same Docker image runs on any container host. They inject `PORT`; users pick
+their brain and paste their own API key in the app:
 - **Google Cloud Run:** `gcloud run deploy data-copilot --source . --region us-central1` (mount a volume for `DATA_DIR`)
 - **Render / Railway / Fly.io:** point at this folder; it detects the `Dockerfile`.
-- Hosted users won't have Ollama — use `anthropic` or `gemini` there (or run Ollama on a GPU box and set `OLLAMA_BASE_URL`).
+- Hosted visitors use Gemini/Anthropic with their own keys, or run Ollama next to the app and set `OLLAMA_BASE_URL`.
 
 <details><summary>Developer setup without Docker (for hacking on the code)</summary>
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env
 python -m app        # http://localhost:8002, auto-reloads on code changes
 ```
 </details>
 
-## Choosing the brain (`.env`)
+## Choosing the brain (in the app)
 
-Set `BRAIN_PROVIDER` to one of:
+Click the **Brain** button in the sidebar (it opens automatically on first visit) and tick one:
 
-| Provider | Setup |
+| Option | What to enter |
 |---|---|
-| `ollama` (default) | Install [Ollama](https://ollama.com), run `ollama pull llama3.1`. No key. Data never leaves your machine. Bigger models (e.g. `qwen2.5-coder`, `llama3.3`) write better SQL. |
-| `anthropic` | Set `ANTHROPIC_API_KEY`. Default model `claude-opus-5-5`; tune `ANTHROPIC_EFFORT` (`low`→`max`). `ANTHROPIC_FALLBACKS=true` retries on a fallback model if Claude declines a request. |
-| `gemini` | Set `GEMINI_API_KEY`. Default model `gemini-2.5-flash`. |
+| **Local Resources** (Ollama) | Model name. The field suggests the models Ollama has installed. Free, and data stays on your machine. |
+| **Gemini** | Your Gemini API key (uses `gemini-2.5-flash`) |
+| **Anthropic** | Your Anthropic API key (uses `claude-opus-5-5`) |
 
-Restart the server after editing `.env`. The sidebar pill shows which brain is active.
+**Test connection** does a tiny round-trip before you save. The choice and keys are stored **only in your
+browser** (localStorage) and sent with each AI request. They are never written to the server's disk.
 
-> 🔐 `.env` is git-ignored — keep real keys out of git. With cloud brains (Anthropic/Gemini), the
-> **schema, column stats and a few sample rows** of your data are sent to the provider. Query results
-> (first ~40 rows) are sent to write the answer summary. Use Ollama if data must stay local.
+> 🔐 With Gemini/Anthropic, the **schema, column stats and a few sample rows** of your data go to the
+> provider, plus the first ~40 result rows when writing an answer. Use Local if data must stay local.
+
+> **Local means "Ollama reachable from the server".** Running locally (Docker or Python), that's the
+> Ollama on your computer. On a hosted deployment it's whatever Ollama the host runs. A visitor's own
+> laptop can't be reached from the server.
+
+`.env` is **optional**. It only sets server-side defaults (default model names, `OLLAMA_BASE_URL`,
+limits, `PORT`).
 
 ## How it works
 
@@ -99,11 +104,16 @@ switching browsers starts a fresh workspace. User accounts are on the roadmap.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/health` | Active brain + limits |
+| GET | `/api/health` | Limits + default model names |
+| GET | `/api/brain/ollama-models` | Models installed in the reachable Ollama |
+| POST | `/api/brain/test` | Round-trip check of the selected brain |
 | GET/POST | `/api/datasets` | List / upload (multipart `file`) |
 | GET/DELETE | `/api/datasets/{id}` | Metadata + profile / delete |
 | POST | `/api/datasets/{id}/insights?refresh=` | AI summary + suggested analyses |
 | POST | `/api/datasets/{id}/ask` | `{question, history}` → SQL, result, chart spec, answer |
+
+AI routes read the brain from headers: `X-Brain-Provider` (`ollama`/`gemini`/`anthropic`),
+`X-Brain-Model` (Ollama model), `X-Brain-Key` (cloud API key).
 | POST | `/api/datasets/{id}/sql` | `{sql}` → result (user SQL) |
 | POST | `/api/datasets/{id}/tables` | `{name, sql}` → save a SELECT as a table |
 
@@ -115,7 +125,7 @@ Interactive docs at http://localhost:8002/docs.
 data_copilot/
 ├── app/
 │   ├── main.py            # FastAPI routes + static frontend
-│   ├── config.py          # .env settings
+│   ├── config.py          # optional server defaults (.env)
 │   ├── engine.py          # DuckDB storage, sandboxed execution, profiling
 │   ├── analyst.py         # insights + question → SQL → answer loop
 │   ├── brain/             # LLM providers behind one interface

@@ -23,8 +23,12 @@ function h(tag, attrs = {}, ...kids) {
 }
 
 async function api(path, opts = {}) {
+  const { brain, ...rest } = opts;
+  opts = rest;
+  const headers = opts.body && !(opts.body instanceof FormData) ? { "Content-Type": "application/json" } : {};
+  if (brain) Object.assign(headers, brainHeaders(brain === true ? loadBrainCfg() : brain));
   const res = await fetch(path, {
-    headers: opts.body && !(opts.body instanceof FormData) ? { "Content-Type": "application/json" } : {},
+    headers,
     ...opts,
     body: opts.body && !(opts.body instanceof FormData) ? JSON.stringify(opts.body) : opts.body,
   });
@@ -49,21 +53,166 @@ const fmt = (v) => {
 };
 const isNumCol = (c) => NUM_RE.test(c.type);
 
-// ── health / brain ───────────────────────────────────────────
+// ── health ───────────────────────────────────────────────
 async function loadHealth() {
   try {
     const hl = await api("/api/health");
     state.health = hl;
-    const b = hl.brain;
-    const pill = $("#brain-status");
-    pill.textContent = `Brain: ${b.provider}${b.model ? " · " + b.model : ""}`;
-    pill.className = "brain-pill " + (b.configured ? "ok" : "bad");
-    pill.title = b.detail || "";
     $("#dz-sub").textContent = `${hl.supported_extensions.join(" ")} · max ${hl.limits.max_upload_mb} MB`;
     $("#file-input").setAttribute("accept", hl.supported_extensions.join(","));
+    document.querySelectorAll("[data-default]").forEach((el) => {
+      el.textContent = `uses ${hl.default_models[el.dataset.default]}`;
+    });
   } catch (e) {
-    $("#brain-status").textContent = "Server unreachable";
+    toast("Server unreachable", true);
   }
+}
+
+// ── brain settings (stored only in this browser) ─────────────
+const BRAIN_STORE = "dc_brain";
+const PROVIDER_LABEL = { ollama: "Local", gemini: "Gemini", anthropic: "Anthropic" };
+
+function loadBrainCfg() {
+  try { return JSON.parse(localStorage.getItem(BRAIN_STORE)) || {}; } catch { return {}; }
+}
+
+function brainHeaders(cfg) {
+  if (!cfg.provider) return {};
+  const h = { "X-Brain-Provider": cfg.provider };
+  if (cfg.provider === "ollama") h["X-Brain-Model"] = cfg.ollama_model || "";
+  else h["X-Brain-Key"] = cfg[`${cfg.provider}_key`] || "";
+  return h;
+}
+
+function renderBrainPill() {
+  const cfg = loadBrainCfg();
+  const pill = $("#brain-status");
+  if (!cfg.provider) {
+    pill.textContent = "Choose AI brain";
+    pill.className = "brain-pill bad";
+    return;
+  }
+  const detail = cfg.provider === "ollama" ? cfg.ollama_model : state.health?.default_models?.[cfg.provider] || "";
+  pill.textContent = `Brain: ${PROVIDER_LABEL[cfg.provider]}${detail ? " · " + detail : ""}`;
+  pill.className = "brain-pill ok";
+}
+
+function draftCfg() {
+  const checked = document.querySelector("#brain-modal .opt-head input:checked");
+  return {
+    provider: checked ? checked.value : "",
+    ollama_model: $("#ollama-model").value.trim(),
+    gemini_key: $("#gemini-key").value.trim(),
+    anthropic_key: $("#anthropic-key").value.trim(),
+  };
+}
+
+function selectProvider(p) {
+  document.querySelectorAll("#brain-modal .brain-opt").forEach((opt) => {
+    const on = opt.dataset.p === p;
+    opt.classList.toggle("on", on);
+    $(".opt-head input", opt).checked = on;
+  });
+  setTestMsg("");
+}
+
+function setTestMsg(text, kind = "") {
+  const m = $("#brain-test-msg");
+  m.textContent = text;
+  m.className = "small test-msg " + kind;
+}
+
+function validateDraft(cfg) {
+  if (!cfg.provider) return "Tick one of the options.";
+  if (cfg.provider === "ollama" && !cfg.ollama_model) return "Enter the Ollama model name.";
+  if (cfg.provider !== "ollama" && !cfg[`${cfg.provider}_key`]) return `Enter your ${PROVIDER_LABEL[cfg.provider]} API key.`;
+  return "";
+}
+
+async function openBrainModal() {
+  const cfg = loadBrainCfg();
+  $("#ollama-model").value = cfg.ollama_model || "";
+  $("#gemini-key").value = cfg.gemini_key || "";
+  $("#anthropic-key").value = cfg.anthropic_key || "";
+  document.querySelectorAll("#brain-modal .key-wrap input").forEach((i) => (i.type = "password"));
+  document.querySelectorAll("#brain-modal .reveal").forEach((b) => (b.textContent = "Show"));
+  selectProvider(cfg.provider || "");
+  $("#brain-modal").classList.remove("hidden");
+  // Suggest the models Ollama actually has installed.
+  const hint = $("#ollama-hint");
+  hint.className = "small muted hint";
+  hint.textContent = "Looking for Ollama…";
+  try {
+    const r = await api("/api/brain/ollama-models");
+    $("#ollama-models").replaceChildren(...r.models.map((m) => h("option", { value: m })));
+    if (!r.reachable) {
+      hint.textContent = "Ollama isn't reachable. Make sure the Ollama app is running.";
+      hint.className = "small hint bad";
+    } else if (!r.models.length) {
+      hint.textContent = "Ollama is running but has no models. Run: ollama pull llama3.1";
+      hint.className = "small hint bad";
+    } else {
+      hint.textContent = `Installed: ${r.models.join(", ")}`;
+      if (!$("#ollama-model").value && r.models.length === 1) $("#ollama-model").value = r.models[0];
+    }
+  } catch {
+    hint.textContent = "";
+  }
+}
+
+function closeBrainModal() {
+  $("#brain-modal").classList.add("hidden");
+}
+
+async function testBrain() {
+  const cfg = draftCfg();
+  const err = validateDraft(cfg);
+  if (err) return setTestMsg(err, "bad");
+  setTestMsg("");
+  $("#brain-test-msg").append(h("span", { class: "spinner" }), "Testing… (a local model can take ~30 s to load the first time)");
+  $("#brain-test").disabled = true;
+  try {
+    const r = await api("/api/brain/test", { method: "POST", brain: cfg });
+    setTestMsg(`✓ Connected to ${PROVIDER_LABEL[r.provider]} · ${r.model} (${(r.ms / 1000).toFixed(1)} s)`, "ok");
+    return true;
+  } catch (e) {
+    setTestMsg(e.message, "bad");
+    return false;
+  } finally {
+    $("#brain-test").disabled = false;
+  }
+}
+
+function saveBrain() {
+  const cfg = draftCfg();
+  const err = validateDraft(cfg);
+  if (err) return setTestMsg(err, "bad");
+  localStorage.setItem(BRAIN_STORE, JSON.stringify(cfg));
+  closeBrainModal();
+  renderBrainPill();
+  toast(`AI brain set to ${PROVIDER_LABEL[cfg.provider]}`);
+  if (state.current && !$("#insights .chip")) loadInsights(false);
+}
+
+function wireBrainModal() {
+  $("#brain-status").addEventListener("click", openBrainModal);
+  document.querySelectorAll("#brain-modal .opt-head input").forEach((cb) =>
+    cb.addEventListener("change", () => selectProvider(cb.checked ? cb.value : "")));
+  // Typing in a field selects its option.
+  document.querySelectorAll("#brain-modal .brain-opt").forEach((opt) =>
+    opt.querySelectorAll(".field input").forEach((i) => i.addEventListener("focus", () => {
+      if (!opt.classList.contains("on")) selectProvider(opt.dataset.p);
+    })));
+  document.querySelectorAll("#brain-modal .reveal").forEach((b) => b.addEventListener("click", () => {
+    const i = document.getElementById(b.dataset.for);
+    i.type = i.type === "password" ? "text" : "password";
+    b.textContent = i.type === "password" ? "Show" : "Hide";
+  }));
+  $("#brain-test").addEventListener("click", testBrain);
+  $("#brain-save").addEventListener("click", saveBrain);
+  $("#brain-cancel").addEventListener("click", closeBrainModal);
+  $("#brain-modal").addEventListener("click", (e) => { if (e.target.id === "brain-modal") closeBrainModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBrainModal(); });
 }
 
 // ── datasets ─────────────────────────────────────────────────
@@ -164,9 +313,16 @@ function insertSql(text) {
 async function loadInsights(refresh) {
   const box = $("#insights");
   const id = state.current;
+  if (!loadBrainCfg().provider) {
+    box.replaceChildren(
+      h("h3", {}, "Pick an AI brain to get insights"),
+      h("p", { class: "muted" }, "Choose Local (Ollama), Gemini or Anthropic. The SQL Editor works without one."),
+      h("button", { class: "btn primary sm", onclick: openBrainModal }, "Choose AI brain"));
+    return;
+  }
   box.replaceChildren(h("div", { class: "skeleton" }, h("span", { class: "spinner" }), "Understanding your data…"));
   try {
-    const ins = await api(`/api/datasets/${id}/insights${refresh ? "?refresh=true" : ""}`, { method: "POST" });
+    const ins = await api(`/api/datasets/${id}/insights${refresh ? "?refresh=true" : ""}`, { method: "POST", brain: true });
     if (state.current !== id) return;
     renderInsights(ins);
   } catch (e) {
@@ -174,8 +330,10 @@ async function loadInsights(refresh) {
     box.replaceChildren(
       h("h3", {}, "AI assistant unavailable"),
       h("p", { class: "error" }, e.message),
-      h("p", { class: "muted small" }, "Check BRAIN_PROVIDER and keys in .env, then restart. SQL Editor still works."),
-      h("button", { class: "btn sm", onclick: () => loadInsights(true) }, "Retry")
+      h("p", { class: "muted small" }, "Check the brain settings. The SQL Editor still works."),
+      h("div", { class: "chips" },
+        h("button", { class: "btn primary sm", onclick: openBrainModal }, "Brain settings"),
+        h("button", { class: "btn sm", onclick: () => loadInsights(true) }, "Retry"))
     );
   }
 }
@@ -210,7 +368,7 @@ async function ask(question) {
   $("#ask-input").value = "";
   $("#ask-btn").disabled = true;
   try {
-    const r = await api(`/api/datasets/${id}/ask`, { method: "POST", body: { question, history: state.history[id].slice(-4) } });
+    const r = await api(`/api/datasets/${id}/ask`, { method: "POST", brain: true, body: { question, history: state.history[id].slice(-4) } });
     if (r.ok) state.history[id].push({ question, sql: r.sql });
     renderAnswer(card, r);
   } catch (e) {
@@ -445,5 +603,9 @@ function wire() {
 }
 
 wire();
-loadHealth();
+wireBrainModal();
+loadHealth().then(() => {
+  renderBrainPill();
+  if (!loadBrainCfg().provider) openBrainModal();  // first visit: pick a brain
+});
 loadDatasets();
