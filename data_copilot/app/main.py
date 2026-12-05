@@ -24,7 +24,7 @@ from .sources.base import IngestError
 
 STATIC = Path(__file__).parent / "static"
 
-app = FastAPI(title="Data Copilot", version="0.1.0")
+app = FastAPI(title="Data Copilot", version="1.0.0")
 
 WS_COOKIE = "dc_workspace"
 

@@ -1,5 +1,7 @@
 # Data Copilot 🦆✨
 
+**Current version: v1.0.0.** See [CHANGELOG.md](CHANGELOG.md) for what's in each version and how to load an older one.
+
 Upload a data file → DuckDB loads it → an AI "brain" understands it and suggests analyses →
 ask questions in plain English **or** write your own SQL. Answers come back as text, tables, or charts.
 
