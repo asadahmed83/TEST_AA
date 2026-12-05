@@ -141,3 +141,4 @@ table.grid tr:hover td { background: #fafcff; }
 .test-msg.bad { color: var(--critical); }
 .modal-actions { display: flex; gap: 8px; margin-top: 10px; }
 .modal-actions .spacer { flex: 1; }
+.key-note { background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; margin-top: 8px; color: var(--ink); }
