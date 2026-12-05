@@ -3,6 +3,13 @@
 Versions are git tags (`data-copilot-v1.0.0`, …). Each one is a fixed snapshot you can
 load at any time. See **Working with versions** below.
 
+## Unreleased (after v1.0.0)
+
+- **Local model dropdown:** the Local Resources option now lists every installed Ollama model
+  (same list as `ollama list`, with parameter count and size) instead of a text field. ↻ re-scans
+  after you pull a new model. Clear messages when Ollama isn't running or has no models.
+- Picking a model or typing a key now ticks that option automatically.
+
 ## v1.0.0 (2026-12-05): first version
 
 **Data loading**

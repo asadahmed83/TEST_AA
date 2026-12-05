@@ -124,40 +124,59 @@ function setTestMsg(text, kind = "") {
 
 function validateDraft(cfg) {
   if (!cfg.provider) return "Tick one of the options.";
-  if (cfg.provider === "ollama" && !cfg.ollama_model) return "Enter the Ollama model name.";
+  if (cfg.provider === "ollama" && !cfg.ollama_model) return "Pick a model from the list (start Ollama and click ↻ if it's empty).";
   if (cfg.provider !== "ollama" && !cfg[`${cfg.provider}_key`]) return `Enter your ${PROVIDER_LABEL[cfg.provider]} API key.`;
   return "";
 }
 
 async function openBrainModal() {
   const cfg = loadBrainCfg();
-  $("#ollama-model").value = cfg.ollama_model || "";
   $("#gemini-key").value = cfg.gemini_key || "";
   $("#anthropic-key").value = cfg.anthropic_key || "";
   document.querySelectorAll("#brain-modal .key-wrap input").forEach((i) => (i.type = "password"));
   document.querySelectorAll("#brain-modal .reveal").forEach((b) => (b.textContent = "Show"));
   selectProvider(cfg.provider || "");
   $("#brain-modal").classList.remove("hidden");
-  // Suggest the models Ollama actually has installed.
+  loadOllamaModels(cfg.ollama_model || "");
+}
+
+// Fill the model dropdown with what's installed in Ollama (same list as `ollama list`).
+async function loadOllamaModels(wanted) {
+  const sel = $("#ollama-model");
   const hint = $("#ollama-hint");
+  const keep = wanted ?? sel.value;
+  sel.disabled = true;
+  sel.replaceChildren(h("option", { value: "" }, "Looking for models…"));
   hint.className = "small muted hint";
-  hint.textContent = "Looking for Ollama…";
+  hint.textContent = "";
+  let r;
   try {
-    const r = await api("/api/brain/ollama-models");
-    $("#ollama-models").replaceChildren(...r.models.map((m) => h("option", { value: m })));
-    if (!r.reachable) {
-      hint.textContent = "Ollama isn't reachable. Make sure the Ollama app is running.";
-      hint.className = "small hint bad";
-    } else if (!r.models.length) {
-      hint.textContent = "Ollama is running but has no models. Run: ollama pull llama3.1";
-      hint.className = "small hint bad";
-    } else {
-      hint.textContent = `Installed: ${r.models.join(", ")}`;
-      if (!$("#ollama-model").value && r.models.length === 1) $("#ollama-model").value = r.models[0];
-    }
-  } catch {
-    hint.textContent = "";
+    r = await api("/api/brain/ollama-models");
+  } catch (e) {
+    r = { reachable: false, models: [] };
   }
+  if (!r.reachable) {
+    sel.replaceChildren(h("option", { value: "" }, "Ollama not found"));
+    hint.textContent = "Ollama isn't reachable. Start the Ollama app, then click ↻.";
+    hint.className = "small hint bad";
+    return;
+  }
+  if (!r.models.length) {
+    sel.replaceChildren(h("option", { value: "" }, "No models installed"));
+    hint.textContent = "Ollama is running but has no models. Run: ollama pull llama3.1, then click ↻.";
+    hint.className = "small hint bad";
+    return;
+  }
+  const label = (m) => [m.name, m.parameters, m.size_gb ? `${m.size_gb} GB` : ""].filter(Boolean).join(" · ");
+  sel.replaceChildren(...r.models.map((m) => h("option", { value: m.name }, label(m))));
+  sel.disabled = false;
+  if (keep && r.models.some((m) => m.name === keep)) {
+    sel.value = keep;
+  } else if (keep) {
+    hint.textContent = `Your saved model "${keep}" isn't installed anymore. Pick another.`;
+    hint.className = "small hint bad";
+  }
+  if (!hint.textContent) hint.textContent = `${r.models.length} model${r.models.length > 1 ? "s" : ""} installed`;
 }
 
 function closeBrainModal() {
@@ -200,14 +219,16 @@ function wireBrainModal() {
     cb.addEventListener("change", () => selectProvider(cb.checked ? cb.value : "")));
   // Typing in a field selects its option.
   document.querySelectorAll("#brain-modal .brain-opt").forEach((opt) =>
-    opt.querySelectorAll(".field input").forEach((i) => i.addEventListener("focus", () => {
-      if (!opt.classList.contains("on")) selectProvider(opt.dataset.p);
-    })));
+    opt.querySelectorAll(".field input, .field select").forEach((i) =>
+      ["focus", "input", "change"].forEach((ev) => i.addEventListener(ev, () => {
+        if (!opt.classList.contains("on")) selectProvider(opt.dataset.p);
+      }))));
   document.querySelectorAll("#brain-modal .reveal").forEach((b) => b.addEventListener("click", () => {
     const i = document.getElementById(b.dataset.for);
     i.type = i.type === "password" ? "text" : "password";
     b.textContent = i.type === "password" ? "Show" : "Hide";
   }));
+  $("#ollama-refresh").addEventListener("click", () => { selectProvider("ollama"); loadOllamaModels(); });
   $("#brain-test").addEventListener("click", testBrain);
   $("#brain-save").addEventListener("click", saveBrain);
   $("#brain-cancel").addEventListener("click", closeBrainModal);

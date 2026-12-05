@@ -87,10 +87,12 @@
 
       <div class="brain-opt" data-p="ollama">
         <label class="opt-head"><input type="checkbox" value="ollama" /> <b>Local Resources</b> <span class="muted small">Ollama · free, data stays local</span></label>
-        <label class="field"><span>Model name</span>
-          <input id="ollama-model" list="ollama-models" autocomplete="off" spellcheck="false" placeholder="e.g. llama3.1" />
+        <label class="field"><span>Model</span>
+          <span class="key-wrap">
+            <select id="ollama-model"><option value="">Looking for models…</option></select>
+            <button type="button" class="btn sm" id="ollama-refresh" title="Refresh: re-scan installed models" aria-label="Refresh model list">↻</button>
+          </span>
         </label>
-        <datalist id="ollama-models"></datalist>
         <div id="ollama-hint" class="small muted hint"></div>
       </div>
 

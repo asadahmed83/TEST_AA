@@ -51,7 +51,7 @@ Click the **Brain** button in the sidebar (it opens automatically on first visit
 
 | Option | What to enter |
 |---|---|
-| **Local Resources** (Ollama) | Model name. The field suggests the models Ollama has installed. Free, and data stays on your machine. |
+| **Local Resources** (Ollama) | Pick a model from the dropdown. It lists every model Ollama has installed (same as `ollama list`), with size. Click ↻ after pulling a new one. Free, and data stays on your machine. |
 | **Gemini** | Your Gemini API key (uses `gemini-2.5-flash`) |
 | **Anthropic** | Your Anthropic API key (uses `claude-opus-5-5`) |
 

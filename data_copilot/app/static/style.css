@@ -131,8 +131,8 @@ table.grid tr:hover td { background: #fafcff; }
 .opt-head input { width: 16px; height: 16px; accent-color: var(--accent); }
 .field { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
 .field > span:first-child { width: 90px; flex: none; }
-.field input { flex: 1; min-width: 0; font: inherit; color: var(--ink); padding: 7px 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); }
-.field input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.field input, .field select { flex: 1; min-width: 0; font: inherit; color: var(--ink); padding: 7px 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); }
+.field input:focus, .field select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
 .key-wrap { flex: 1; display: flex; gap: 6px; min-width: 0; }
 .hint { margin: 6px 0 0 100px; }
 .hint.bad { color: var(--critical); }

@@ -43,8 +43,16 @@ class OllamaBrain(Brain):
         return parse_json(r.json().get("message", {}).get("content", ""))
 
 
-def list_models(base_url: str) -> list[str]:
-    """Names of models installed in Ollama (raises httpx.HTTPError if unreachable)."""
+def list_models(base_url: str) -> list[dict]:
+    """Installed models, same list as `ollama list` (raises httpx.HTTPError if unreachable)."""
     r = httpx.get(f"{base_url.rstrip('/')}/api/tags", timeout=5)
     r.raise_for_status()
-    return sorted(m["name"] for m in r.json().get("models", []))
+    out = []
+    for m in r.json().get("models", []):
+        details = m.get("details") or {}
+        out.append({
+            "name": m["name"],
+            "size_gb": round(m.get("size", 0) / 1e9, 1) if m.get("size") else None,
+            "parameters": details.get("parameter_size") or "",
+        })
+    return sorted(out, key=lambda m: m["name"].lower())
