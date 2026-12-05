@@ -1,4 +1,4 @@
-"""Data Copilot — FastAPI app. Run: uvicorn app.main:app --reload"""
+"""Data Orbit (AI Data Analyzer) — FastAPI app. Run: uvicorn app.main:app --reload"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -25,7 +25,7 @@ from .sources.base import IngestError
 
 STATIC = Path(__file__).parent / "static"
 
-app = FastAPI(title="Data Copilot", version="1.0.0")
+app = FastAPI(title="Data Orbit", version="1.0.0")
 
 WS_COOKIE = "dc_workspace"
 

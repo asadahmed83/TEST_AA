@@ -1,5 +1,5 @@
 @echo off
-REM Update Data Copilot from GitHub, then build and start it with Docker.
+REM Update Data Orbit from GitHub, then build and start it with Docker.
 REM Double-click this file, then open http://localhost:8002
 
 REM Run from this file's folder, wherever it was launched from.

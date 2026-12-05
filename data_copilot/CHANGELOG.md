@@ -5,6 +5,11 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Renamed to Data Orbit — AI Data Analyzer.** New orbit logo: teal→blue tile in light mode,
+  midnight-navy tile in dark mode (favicon follows the system theme). The folder is still
+  `data_copilot`, so local paths and the `.bat` keep working.
+- **Light / dark theme:** toggle button at the top right. Remembers your choice per browser
+  (defaults to the system setting). Charts redraw in theme-matched colors when you switch.
 - **Local model dropdown:** the Local Resources option now lists every installed Ollama model
   (same list as `ollama list`, with parameter count and size) instead of a text field. ↻ re-scans
   after you pull a new model. Clear messages when Ollama isn't running or has no models.

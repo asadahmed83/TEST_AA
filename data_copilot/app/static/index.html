@@ -3,17 +3,32 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Data Copilot</title>
+  <title>Data Orbit · AI Data Analyzer</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/svg+xml" href="/static/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+  <script>
+    // Apply the saved (or system) theme before first paint to avoid a flash.
+    (function () {
+      var t = localStorage.getItem("dc_theme");
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <link rel="stylesheet" href="/static/style.css" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 019.4 3.5a8.5 8.5 0 1011.1 11.1z" fill="currentColor"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+  </button>
   <aside class="sidebar">
     <div class="brand">
-      <div class="logo">◆</div>
+      <img class="logo logo-light" src="/static/logo.svg" alt="" width="34" height="34" />
+      <img class="logo logo-dark" src="/static/logo-dark.svg" alt="" width="34" height="34" />
       <div>
-        <div class="brand-name">Data Copilot</div>
-        <div class="brand-sub">DuckDB · AI analytics</div>
+        <div class="brand-name">Data Orbit</div>
+        <div class="brand-sub">AI Data Analyzer</div>
       </div>
     </div>
 
@@ -36,7 +51,7 @@
   <main class="main">
     <div id="empty-state" class="empty-state">
       <h1>Upload a file to get started</h1>
-      <p>Data Copilot loads it into DuckDB, figures out what it means, and suggests analyses.
+      <p>Data Orbit loads it into DuckDB, figures out what it means, and suggests analyses.
          Then ask questions in plain English, or write your own SQL.</p>
     </div>
 

@@ -1,8 +1,13 @@
-/* Data Copilot frontend — no build step. */
+/* Data Orbit frontend — no build step. */
 "use strict";
 
-// Categorical palette in fixed order (validated reference palette, light mode).
-const PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
+// Categorical palette in fixed order (validated reference palette), per theme.
+const PALETTES = {
+  light: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+  dark: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
+};
+const theme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const CHART_TYPES = ["bar", "line", "area", "scatter", "pie", "histogram"];
 const NUM_RE = /INT|DOUBLE|FLOAT|DECIMAL|REAL|NUMERIC/i;
 
@@ -603,6 +608,9 @@ function chartBuilder(result, spec, onChange) {
 
 function plot(el, result, spec) {
   if (!el.isConnected) { requestAnimationFrame(() => plot(el, result, spec)); return; }
+  el._plotArgs = [result, spec];  // so a theme switch can redraw it
+  const PALETTE = PALETTES[theme()];
+  const surface = cssVar("--surface");
   if (typeof Plotly === "undefined") { el.replaceChildren(h("p", { class: "error" }, "Plotly failed to load (offline?).")); return; }
   const idx = Object.fromEntries(result.columns.map((c, i) => [c.name, i]));
   const col = (n) => result.rows.map((r) => r[idx[n]]);
@@ -612,14 +620,14 @@ function plot(el, result, spec) {
 
   if (t === "pie") {
     traces.push({ type: "pie", labels: col(spec.x), values: col(spec.y[0]), hole: 0.45, sort: false,
-      marker: { colors: PALETTE, line: { color: "#fff", width: 2 } }, textinfo: "label+percent" });
+      marker: { colors: PALETTE, line: { color: surface, width: 2 } }, textinfo: "label+percent" });
   } else if (t === "histogram") {
-    traces.push({ ...base(spec.x, 0), type: "histogram", x: col(spec.x), marker: { color: PALETTE[0], line: { color: "#fff", width: 1 } } });
+    traces.push({ ...base(spec.x, 0), type: "histogram", x: col(spec.x), marker: { color: PALETTE[0], line: { color: surface, width: 1 } } });
   } else {
     const make = (name, xs, ys, i) => {
       const tr = { ...base(name, i), x: xs, y: ys };
       if (t === "bar") return { ...tr, type: "bar", marker: { color: PALETTE[i % PALETTE.length] } };
-      if (t === "scatter") return { ...tr, type: "scatter", mode: "markers", marker: { color: PALETTE[i % PALETTE.length], size: 8, line: { color: "#fff", width: 1 } } };
+      if (t === "scatter") return { ...tr, type: "scatter", mode: "markers", marker: { color: PALETTE[i % PALETTE.length], size: 8, line: { color: surface, width: 1 } } };
       if (t === "area") return { ...tr, type: "scatter", mode: "lines", stackgroup: "one" };
       return { ...tr, type: "scatter", mode: "lines" };
     };
@@ -638,12 +646,12 @@ function plot(el, result, spec) {
     }
   }
 
-  const ink = "#191919", ink2 = "#666666", grid = "#e7e7e7", axis = "#c2c2c2";
+  const ink = cssVar("--ink"), ink2 = cssVar("--ink-2"), grid = cssVar("--line"), axis = cssVar("--axis");
   const ax = { gridcolor: grid, linecolor: axis, zeroline: false, tickfont: { color: ink2 }, title: { font: { color: ink2 } }, automargin: true };
   const layout = {
     title: spec.title ? { text: spec.title, font: { size: 14, color: ink }, x: 0, xref: "paper", y: 0.97, yref: "container", yanchor: "top" } : undefined,
     font: { family: "-apple-system, Segoe UI, Inter, Roboto, sans-serif", size: 12, color: ink },
-    paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+    paper_bgcolor: surface, plot_bgcolor: surface,
     margin: { l: 50, r: 20, t: (spec.title ? 34 : 0) + (traces.length > 1 || t === "pie" ? 36 : 16), b: 50 },
     xaxis: { ...ax, title: { ...ax.title, text: spec.x } },
     yaxis: { ...ax, title: { ...ax.title, text: t === "histogram" ? "count" : spec.y.length === 1 ? spec.y[0] : "" } },
@@ -651,7 +659,7 @@ function plot(el, result, spec) {
     legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0, font: { color: ink2 } },
     hovermode: t === "line" || t === "area" ? "x unified" : "closest",
     bargap: 0.3, barcornerradius: 4,
-    hoverlabel: { bgcolor: "#fff", bordercolor: axis, font: { color: ink } },
+    hoverlabel: { bgcolor: surface, bordercolor: axis, font: { color: ink } },
   };
   Plotly.react(el, traces, layout, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d"] });
 }
@@ -699,6 +707,17 @@ async function runSql() {
   }
 }
 
+// ── theme ────────────────────────────────────────────────────
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem("dc_theme", t);
+  const next = t === "dark" ? "light" : "dark";
+  const btn = $("#theme-toggle");
+  btn.title = btn.ariaLabel = `Switch to ${next} theme`;
+  // Redraw charts with the new theme's colors.
+  document.querySelectorAll(".chart").forEach((el) => el._plotArgs && plot(el, ...el._plotArgs));
+}
+
 // ── tabs & wiring ────────────────────────────────────────────
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
@@ -723,6 +742,8 @@ function wire() {
 
 wire();
 wireBrainModal();
+$("#theme-toggle").addEventListener("click", () => setTheme(theme() === "dark" ? "light" : "dark"));
+$("#theme-toggle").title = `Switch to ${theme() === "dark" ? "light" : "dark"} theme`;
 loadHealth().then(() => {
   renderBrainPill();
   if (!loadBrainCfg().provider) openBrainModal();  // first visit: pick a brain
