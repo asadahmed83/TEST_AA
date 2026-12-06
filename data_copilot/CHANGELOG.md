@@ -5,15 +5,6 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
-- **Gemma 3 (beta), the 5th brain:** Google's open Gemma model running in the browser on the user's GPU
-  through Google's MediaPipe LLM Inference engine (WebGPU: latest Chrome, Edge, Safari, Firefox), as an
-  alternative engine to WebLLM. Models come from the server's `models/` folder (served at
-  `/api/brain/gemma-models` and `/models/<file>`, so users need no Hugging Face login), a file picked on the
-  user's computer, or a direct link, and are kept in the browser's Cache Storage after the first time.
-  Rated 🟢🟡🔴 for the device, with download/load progress and measured speed. JSON is requested in the
-  prompt (MediaPipe has no JSON grammar), missing keys are filled and bad JSON gets one retry. Uses the same
-  server hand-off, lean output, answer number check and timings as Browser AI. New setting: `MODELS_DIR`.
-- The brain picker is now 3 across on wide screens (Gemma 3 takes a double-width slot), still no scrolling.
 - **⚡ Fast mode** checkbox under the AI Brain button (any brain): skips the AI-written answer step and shows
   a summary straight from the data, with no follow-ups. Same numbers, table and chart; one less AI step per
   question. Remembered per browser; the ⓘ tooltip explains the trade-off.

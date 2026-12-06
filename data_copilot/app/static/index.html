@@ -219,32 +219,6 @@
         </label>
         <div id="anthropic-hint" class="small muted hint"></div>
       </div>
-
-      <div class="brain-opt wide" data-p="gemma">
-        <label class="opt-head"><input type="checkbox" value="gemma" /> <b>Gemma 3</b> <span class="badge">Free</span> <span class="badge beta">Beta</span> <span class="muted small">Google's open model · runs on this device with Google's MediaPipe engine · nothing to install</span></label>
-        <div class="gemma-cols">
-          <div>
-            <label class="field"><span>Model</span>
-              <span class="key-wrap">
-                <select id="gemma-model"><option value="">Looking for models…</option></select>
-                <button type="button" class="btn sm" id="gemma-remove" title="Remove this model from your browser to free up space" aria-label="Remove model from browser">🗑</button>
-              </span>
-            </label>
-            <div id="gemma-note" class="small muted hint"></div>
-            <div id="gemma-status" class="bai-status"></div>
-            <div id="gemma-warn" class="warn-box small hidden"></div>
-          </div>
-          <div class="gemma-get small" id="gemma-get">
-            <b>Add a Gemma model</b>
-            <ol>
-              <li><a id="gemma-hf" target="_blank" rel="noopener">Open Gemma 3 1B on Hugging Face ↗</a> (free account, accept Google's Gemma license), then download <code id="gemma-file"></code> (~0.5 GB).</li>
-              <li><label class="btn sm primary file-btn">📁 Choose file…<input type="file" id="gemma-file-input" accept=".task,.litertlm" hidden /></label> It's copied into your browser once.</li>
-            </ol>
-            <div class="key-wrap"><input id="gemma-url" class="custom-model" type="url" spellcheck="false" placeholder="…or paste a direct link to a .task file" /><button type="button" class="btn sm" id="gemma-url-btn">Add</button></div>
-            <div class="muted">Admins: put the file in the server's <code>models/</code> folder and everyone gets it here without a Hugging Face login.</div>
-          </div>
-        </div>
-      </div>
       </div>
 
       <div id="brain-test-msg" class="small test-msg"></div>
@@ -259,7 +233,6 @@
 
   <div id="toast" class="toast hidden"></div>
   <script src="/static/browser-ai.js"></script>
-  <script src="/static/gemma-ai.js"></script>
   <script src="/static/tour.js"></script>
   <script src="/static/app.js"></script>
 </body>

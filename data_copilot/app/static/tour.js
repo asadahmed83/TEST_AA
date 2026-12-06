@@ -10,7 +10,7 @@
     { title: "Welcome to Data Orbit 🪐",
       body: "Your AI powered data analyzer. Upload a file, let AI find the story in it, or dig in yourself with SQL. This quick tour takes about a minute." },
     { target: "#brain-status", title: "1. Pick your AI brain",
-      body: "Choose who does the thinking: Browser AI or Gemma 3 (free, run right in this browser, nothing to install), Local Ollama on your computer, or Gemini / Claude with your own API key. Click here any time to change it." },
+      body: "Choose who does the thinking: Browser AI (free, runs right in this browser, nothing to install), Local Ollama on your computer, or Gemini / Claude with your own API key. Click here any time to change it." },
     { target: "#dropzone", title: "2. Upload a data file",
       body: "Click or drag in a CSV, TXT, TSV, Excel, JSON or Parquet file. Data Orbit loads it into DuckDB and the AI reads it to understand what's inside." },
     { target: "#dataset-list", pad: 6, title: "3. Your datasets",

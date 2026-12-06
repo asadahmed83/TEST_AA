@@ -13,7 +13,7 @@ ask questions in plain English **or** write your own SQL. Answers come back as t
 |---|---|
 | API | Python 3.10+ · FastAPI |
 | Compute | DuckDB (in-process, serverless-friendly — one `.duckdb` file per dataset) |
-| Brain | Pluggable, chosen by each user in the app: **Browser AI** (WebLLM on the user's GPU) · **Ollama** · **Gemini** · **Anthropic** · **Gemma 3** (MediaPipe on the user's GPU, beta) |
+| Brain | Pluggable, chosen by each user in the app: **Browser AI** (WebLLM on the user's GPU) · **Ollama** · **Gemini** · **Anthropic** |
 | Frontend | Plain HTML/JS + Plotly.js (no build step) |
 | Serverless | Stateless request handling; `lambda_handler.py` (Mangum) for AWS Lambda |
 
@@ -57,7 +57,6 @@ is rated for it: 🟢 runs great · 🟡 OK, slower · 🔴 too large for this d
 | **Local Ollama** | Pick an installed model (same list as `ollama list`), or **download one right in the app** from a list rated for your hardware (or type any name from ollama.com/library). If Ollama isn't installed, the card shows a download link and steps. |
 | **Gemini** | Your Gemini API key ([get one free](https://aistudio.google.com/apikey)), then pick a model. Default `gemini-3.5-flash-lite`, which works well on the free tier. |
 | **Anthropic** | Your Anthropic API key, then pick a model. The dropdown lists the models your key can use (default `claude-opus-5-5`). The app checks each model's capabilities and only sends settings it supports, so older models like Haiku 4.5 work too. |
-| **Gemma 3** (beta) | Google's open Gemma model, run in the browser by Google's [MediaPipe LLM Inference](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference/web_js) engine (WebGPU: same browsers as Browser AI). Nothing to install. Google's Gemma files need a free Hugging Face login, so a model comes from one of three places: **the server's `models/` folder** (an admin drops `gemma3-1b-it-int4-web.task` from [litert-community/Gemma3-1B-IT](https://huggingface.co/litert-community/Gemma3-1B-IT) there once, and every user downloads it from the app, no login), **a file on your computer** (📁 Choose file), or **a direct link**. The model is kept in the browser after the first time and rated 🟢🟡🔴 like Browser AI. MediaPipe has no JSON grammar, so the app asks for JSON in the prompt, fills any missing keys and retries once on bad JSON. |
 
 **Test connection** does a tiny round-trip before you save. The choice and keys are stored **only in your
 browser** (localStorage) and sent with each AI request. They are never written to the server's disk.
@@ -155,12 +154,11 @@ data_copilot/
 │   ├── answer_check.py    # verifies numbers in AI answers against the result
 │   ├── brain/             # LLM providers behind one interface
 │   │   ├── base.py, prompts.py
-│   │   ├── browser_brain.py   # Browser AI + Gemma 3 hand-off (model runs in the user's browser)
+│   │   ├── browser_brain.py   # Browser AI hand-off (model runs in the user's browser)
 │   │   └── anthropic_brain.py, gemini_brain.py, ollama_brain.py
 │   ├── sources/           # DataSource interface; FileSource (v1)
 │   └── static/            # index.html, app.js, style.css, tour.js,
-│                          # browser-ai.js + browser-ai-worker.js (WebLLM), gemma-ai.js (MediaPipe)
-├── models/              # optional Gemma 3 .task files served to browsers (git-ignored)
+│                          # browser-ai.js + browser-ai-worker.js (WebLLM)
 ├── lambda_handler.py      # AWS Lambda entry (Mangum)
 ├── sample_data/sales.csv
 └── tests/                 # runs with fake brains, no LLM needed: `pytest`

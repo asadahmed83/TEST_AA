@@ -161,7 +161,7 @@ table.grid tr:hover td { background: var(--row-hover); }
 
 /* brain settings modal */
 .modal { position: fixed; inset: 0; background: var(--backdrop); display: grid; place-items: center; z-index: 40; padding: 16px; }
-.modal-card { background: var(--surface); border-radius: 14px; padding: 20px 24px 18px; width: min(1280px, 100%); box-shadow: 0 20px 60px var(--shadow); max-height: 90vh; overflow-y: auto; }
+.modal-card { background: var(--surface); border-radius: 14px; padding: 20px 24px 18px; width: min(1000px, 100%); box-shadow: 0 20px 60px var(--shadow); max-height: 90vh; overflow-y: auto; }
 .modal-card h2 { margin: 0 0 4px; font-size: 18px; }
 .modal-card h2 .small { font-weight: 400; }
 .brain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
@@ -262,24 +262,3 @@ body, .sidebar, .card, .modal-card, .btn, .chip { transition: background-color .
 .timings .t { background: var(--page); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
 .timings .t.slow { border-color: #f2a600; }
 .timings .total { font-weight: 600; color: var(--ink); }
-
-/* Gemma 3 (5th brain): full-width card, model on the left, "add a model" on the right */
-.brain-opt.wide { grid-column: 1 / -1; }
-/* Wide screens: 3 across → Browser AI · Ollama · Gemini, then Anthropic · Gemma 3 (double width) */
-@media (min-width: 1180px) {
-  .brain-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .brain-opt.wide { grid-column: span 2; }
-}
-.gemma-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-.gemma-get { border-left: 1px solid var(--line); padding-left: 16px; margin-top: 8px; }
-.gemma-get ol { margin: 6px 0 8px; padding-left: 18px; }
-.gemma-get li { margin: 4px 0; }
-.gemma-get a { color: var(--accent); }
-.gemma-get .key-wrap { margin-bottom: 6px; }
-.gemma-get code { font-size: 11px; }
-.brain-opt:not(.on) .gemma-get { opacity: .6; }
-.file-btn { display: inline-block; cursor: pointer; }
-.badge.beta { background: var(--opt-on-bg); color: var(--accent); border: 1px solid var(--accent); }
-@media (max-width: 760px) { .gemma-cols { grid-template-columns: 1fr; } .gemma-get { border-left: 0; padding-left: 0; } }
-.opt-head { flex-wrap: wrap; row-gap: 2px; }
-.opt-head b, .opt-head .badge { white-space: nowrap; }

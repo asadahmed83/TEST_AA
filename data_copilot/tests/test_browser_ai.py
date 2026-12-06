@@ -187,39 +187,3 @@ def test_fast_mode_and_timings_for_server_side_brains(client, monkeypatch):
     out = client.post(f"/api/datasets/{ds}/ask", json={"question": "Units by region?", "fast": True}).json()
     assert out["ok"] and out["fast"] and out["reasoning"] == "group by region"   # full schema for cloud brains
     assert [t["step"] for t in out["timings"]][-1] == "Run query"
-
-
-GEMMA = {"X-Brain-Provider": "gemma", "X-Brain-Model": "gemma3-1b-it-int4-web.task"}
-
-
-def test_gemma_uses_the_browser_hand_off(client):
-    ds = _upload(client)
-    body = {"question": "Units by region?", "completions": []}
-    model = LeanFake()
-    for _ in range(10):
-        out = client.post(f"/api/datasets/{ds}/ask", json=body, headers=GEMMA).json()
-        if "need_completion" not in out:
-            break
-        need = out["need_completion"]
-        res = model.complete_json(need["system"], need["prompt"], need["schema"])
-        # Gemma has no JSON grammar: replies may come fenced with chatter around them.
-        body["completions"].append({"key": need["key"], "output": f"Sure!\n```json\n{json.dumps(res)}\n```", "ms": 5})
-    assert out["ok"] and out["brain"].startswith("gemma:gemma3-1b")
-    assert "reasoning" not in out or not out["reasoning"]
-
-
-def test_gemma_model_files_are_listed_and_served(client, tmp_path, monkeypatch):
-    models = tmp_path / "models"
-    models.mkdir()
-    (models / "gemma3-1b-it-int4-web.task").write_bytes(b"x" * 1234)
-    (models / "notes.txt").write_text("not a model")
-    (tmp_path / "secret.task").write_text("outside")
-    monkeypatch.setenv("MODELS_DIR", str(models))
-    from app import config
-    config.get_settings.cache_clear()
-    got = client.get("/api/brain/gemma-models").json()["models"]
-    assert got == [{"name": "gemma3-1b-it-int4-web.task", "size": 1234, "url": "/models/gemma3-1b-it-int4-web.task"}]
-    r = client.get("/models/gemma3-1b-it-int4-web.task")
-    assert r.status_code == 200 and len(r.content) == 1234
-    assert client.get("/models/notes.txt").status_code == 404
-    assert client.get("/models/..%2Fsecret.task").status_code == 404

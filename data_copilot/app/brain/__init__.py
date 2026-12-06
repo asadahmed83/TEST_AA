@@ -12,7 +12,7 @@ from functools import lru_cache
 from ..config import Settings, get_settings
 from .base import Brain, BrainError  # noqa: F401
 
-PROVIDERS = ("browser", "ollama", "anthropic", "gemini", "gemma")
+PROVIDERS = ("browser", "ollama", "anthropic", "gemini")
 
 
 def _make(s: Settings) -> Brain:
@@ -41,16 +41,12 @@ def build_brain(provider: str | None = None, model: str | None = None,
     if not provider:
         return get_brain()
     if provider not in PROVIDERS:
-        raise BrainError(f"Unknown brain '{provider}'. Use browser, ollama, anthropic, gemini or gemma.")
+        raise BrainError(f"Unknown brain '{provider}'. Use browser, ollama, anthropic or gemini.")
     model = (model or "").strip()
     if provider == "browser":
         # The model runs in the user's browser; the server only hands it prompts.
         from .browser_brain import BrowserBrain
         return BrowserBrain(model, completions)
-    if provider == "gemma":
-        # Gemma 3 also runs in the browser (Google's MediaPipe engine): same hand-off.
-        from .browser_brain import GemmaBrain
-        return GemmaBrain(model, completions)
     api_key = (api_key or "").strip()
     changes: dict = {"brain_provider": provider}
     if provider == "ollama":

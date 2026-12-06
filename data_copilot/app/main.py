@@ -138,30 +138,6 @@ def ollama_models():
         return {"reachable": False, "url": url, "models": [], "error": str(e)}
 
 
-GEMMA_EXT = (".task", ".litertlm")
-
-
-def _gemma_files() -> dict[str, Path]:
-    d = get_settings().models_dir
-    if not d.is_dir():
-        return {}
-    return {f.name: f for f in sorted(d.iterdir()) if f.is_file() and f.suffix.lower() in GEMMA_EXT}
-
-
-@app.get("/api/brain/gemma-models")
-def gemma_models():
-    """Gemma model files the server offers (put .task files in data_copilot/models/)."""
-    return {"models": [{"name": n, "size": f.stat().st_size, "url": f"/models/{n}"} for n, f in _gemma_files().items()]}
-
-
-@app.get("/models/{name}")
-def gemma_model_file(name: str):
-    f = _gemma_files().get(name)   # only files listed above: no path tricks
-    if not f:
-        raise HTTPException(404, "Model file not found.")
-    return FileResponse(f, media_type="application/octet-stream")
-
-
 @app.post("/api/brain/ollama-pull")
 def ollama_pull(body: PullIn):
     """Download a model into Ollama, streaming progress lines (NDJSON) back to the browser."""
