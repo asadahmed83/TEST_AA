@@ -1,6 +1,8 @@
 """AI-assisted analysis: understand a dataset, suggest analyses, answer questions."""
 from __future__ import annotations
 
+import time
+
 from . import engine
 from .answer_check import check_answer, plain_summary
 from .brain import Brain, BrainError
@@ -9,7 +11,9 @@ from .brain.prompts import (
     ANSWER_SCHEMA,
     CHART_TYPES,
     INSIGHTS_SCHEMA,
+    ANSWER_SCHEMA_LEAN,
     QUERY_SCHEMA,
+    QUERY_SCHEMA_LEAN,
     SUGGESTIONS_SCHEMA,
     answer_prompt,
     more_suggestions_prompt,
@@ -79,7 +83,12 @@ def more_suggestions(ds_id: str, brain: Brain) -> dict:
 
 
 def ask(ds_id: str, question: str, brain: Brain, history: list[dict] | None = None,
-        fmt: str = "auto") -> dict:
+        fmt: str = "auto", fast: bool = False) -> dict:
+    """Question → SQL (self-correcting) → result → written answer.
+
+    fast=True skips the AI-written answer: the summary comes straight from the data.
+    Every step is timed; the timings are returned for the "where did the time go" line.
+    """
     question = (question or "").strip()
     if not question:
         raise BrainError("Please type a question.")
@@ -87,17 +96,32 @@ def ask(ds_id: str, question: str, brain: Brain, history: list[dict] | None = No
     meta = engine.load_meta(ds_id)
     ctx = _ctx(meta, brain)
     retries = max(0, get_settings().sql_retry_attempts) + getattr(brain, "extra_sql_retries", 0)
+    lean = getattr(brain, "lean_output", False)
+    query_schema = QUERY_SCHEMA_LEAN if lean else QUERY_SCHEMA
+    timings: list[dict] = []
 
-    plan = brain.complete_json(ANALYST_SYSTEM, query_prompt(ctx, question, history, fmt=fmt), QUERY_SCHEMA)
+    def think(step: str, prompt: str, schema: dict) -> dict:
+        t0 = time.perf_counter()
+        brain.last_ms = None
+        out = brain.complete_json(ANALYST_SYSTEM, prompt, schema)
+        # Browser AI reports how long the model took on the device; others are timed here.
+        ms = getattr(brain, "last_ms", None)
+        timings.append({"step": step, "ms": round(ms if ms is not None else (time.perf_counter() - t0) * 1000)})
+        return out
+
+    plan = think("Write SQL", query_prompt(ctx, question, history, fmt=fmt), query_schema)
     attempts = []
     result = None
     for attempt in range(retries + 1):
         sql = (plan.get("sql") or "").strip()
+        t0 = time.perf_counter()
         try:
             result = engine.run_query(ds_id, sql, mode="ai")
+            timings.append({"step": "Run query", "ms": round((time.perf_counter() - t0) * 1000)})
             attempts.append({"sql": sql, "error": None})
             break
         except engine.QueryError as e:
+            timings.append({"step": "Run query (failed)", "ms": round((time.perf_counter() - t0) * 1000)})
             attempts.append({"sql": sql, "error": str(e)})
             if attempt == retries:
                 return {
@@ -106,31 +130,30 @@ def ask(ds_id: str, question: str, brain: Brain, history: list[dict] | None = No
                     "sql": sql,
                     "error": f"I couldn't write working SQL for that. Last error: {e}",
                     "attempts": attempts,
+                    "timings": timings,
                 }
-            plan = brain.complete_json(
-                ANALYST_SYSTEM,
-                query_prompt(ctx, question, history, failed_sql=sql, error=str(e), fmt=fmt),
-                QUERY_SCHEMA,
-            )
+            plan = think("Fix SQL", query_prompt(ctx, question, history, failed_sql=sql, error=str(e), fmt=fmt),
+                         query_schema)
 
     col_names = [c["name"] for c in result["columns"]]
     output, chart = _validate_output(plan, col_names, result, fmt)
 
-    try:
-        ans = brain.complete_json(
-            ANALYST_SYSTEM,
-            answer_prompt(question, sql, col_names, result["rows"], result["row_count"], result["truncated"]),
-            ANSWER_SCHEMA,
-        )
-    except BrainError as e:  # (a browser hand-off, NeedCompletion, is not a BrainError: it passes through)
-        ans = {"answer": f"(Query ran, but the summary failed: {e})", "follow_ups": []}
-
     answer_check = None
-    if getattr(brain, "check_numbers", False):
-        bad = check_answer(ans.get("answer", ""), result, question)
-        answer_check = {"status": "replaced" if bad else "verified", "unmatched": bad}
-        if bad:
-            ans["answer"] = plain_summary(col_names, result)
+    if fast:
+        ans = {"answer": plain_summary(col_names, result), "follow_ups": []}
+    else:
+        try:
+            ans = think("Write answer",
+                        answer_prompt(question, sql, col_names, result["rows"], result["row_count"],
+                                      result["truncated"], lean=lean),
+                        ANSWER_SCHEMA_LEAN if lean else ANSWER_SCHEMA)
+        except BrainError as e:  # (a browser hand-off, NeedCompletion, is not a BrainError: it passes through)
+            ans = {"answer": f"(Query ran, but the summary failed: {e})", "follow_ups": []}
+        if getattr(brain, "check_numbers", False):
+            bad = check_answer(ans.get("answer", ""), result, question)
+            answer_check = {"status": "replaced" if bad else "verified", "unmatched": bad}
+            if bad:
+                ans["answer"] = plain_summary(col_names, result)
 
     return {
         "ok": True,
@@ -140,11 +163,13 @@ def ask(ds_id: str, question: str, brain: Brain, history: list[dict] | None = No
         "output": output,
         "chart": chart,
         "answer": ans.get("answer", ""),
-        "follow_ups": ans.get("follow_ups", [])[:3],
+        "follow_ups": ans.get("follow_ups", [])[: 2 if lean else 3],
         "result": result,
         "attempts": attempts,
         "format": fmt,
+        "fast": fast,
         "answer_check": answer_check,
+        "timings": timings,
         "brain": f"{brain.provider}:{brain.model}",
     }
 

@@ -11,7 +11,7 @@ const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyV
 const CHART_TYPES = ["bar", "line", "area", "scatter", "pie", "histogram"];
 const NUM_RE = /INT|DOUBLE|FLOAT|DECIMAL|REAL|NUMERIC/i;
 
-const state = { datasets: [], current: null, meta: null, history: {}, health: null };
+const state = { datasets: [], current: null, meta: null, history: {}, health: null, fast: localStorage.getItem("dc_fast") === "1" };
 const $ = (s, el = document) => el.querySelector(s);
 
 // ── utils ────────────────────────────────────────────────────
@@ -567,7 +567,9 @@ const STEP_TEXT = (need) => {
 async function aiCall(path, body = {}, onStep = () => {}) {
   const cfg = loadBrainCfg();
   if (cfg.provider !== "browser") return api(path, { method: "POST", brain: true, body });
+  let loadMs = 0;
   if (BrowserAI.loadedId() !== cfg.browser_model) {
+    const t0 = performance.now();
     const st = BrowserAI.status();
     const busy = st.state === "loading" && st.modelId === cfg.browser_model;
     if (!busy && !(await BrowserAI.isCached(cfg.browser_model))) {
@@ -575,15 +577,20 @@ async function aiCall(path, body = {}, onStep = () => {}) {
     }
     const off = BrowserAI.onStatus((s) => s.state === "loading" && onStep(`Loading AI model on your device… ${Math.round(s.progress * 100)}%`));
     try { await BrowserAI.load(cfg.browser_model); } finally { off(); }
+    loadMs = Math.round(performance.now() - t0);
   }
   const completions = [];
   for (;;) {
     const r = await api(path, { method: "POST", brain: cfg, body: { ...body, completions } });
-    if (!r.need_completion) return r;
+    if (!r.need_completion) {
+      if (loadMs && r.timings) r.timings.unshift({ step: "Load AI model", ms: loadMs });
+      return r;
+    }
     const need = r.need_completion;
     onStep(STEP_TEXT(need));
+    const t0 = performance.now();
     const output = await BrowserAI.complete(need.system, need.prompt, need.schema);
-    completions.push({ key: need.key, output });
+    completions.push({ key: need.key, output, ms: Math.round(performance.now() - t0) });
   }
 }
 
@@ -766,8 +773,10 @@ async function ask(question, format = state.format || "auto") {
   $("#ask-input").value = "";
   $("#ask-btn").disabled = true;
   try {
-    const r = await aiCall(`/api/datasets/${id}/ask`, { question, history: state.history[id].slice(-4), format },
+    const t0 = performance.now();
+    const r = await aiCall(`/api/datasets/${id}/ask`, { question, history: state.history[id].slice(-4), format, fast: state.fast },
       (t) => (msg.textContent = t));
+    r.total_ms = Math.round(performance.now() - t0);
     if (r.ok) state.history[id].push({ question, sql: r.sql });
     renderAnswer(card, r);
     scrollToCard(card);
@@ -788,7 +797,7 @@ function scrollToCard(card) {
 function renderAnswer(card, r) {
   const kids = [h("div", { class: "q" }, r.question)];
   if (!r.ok) {
-    kids.push(h("p", { class: "error" }, r.error), sqlBlock(r.sql, true));
+    kids.push(h("p", { class: "error" }, r.error), sqlBlock(r.sql, true), timingLine(r));
     card.replaceChildren(...kids);
     return;
   }
@@ -801,10 +810,23 @@ function renderAnswer(card, r) {
   if (r.follow_ups?.length) {
     kids.push(h("div", { class: "chips followups" }, ...r.follow_ups.map((f) => h("button", { class: "chip", onclick: () => ask(f) }, f))));
   }
+  if (r.fast) kids.splice(2, 0, h("div", { class: "answer-check" }, "⚡ Fast mode: summary straight from the data (no AI-written answer)"));
   if (r.attempts?.length > 1) kids.push(h("div", { class: "small muted" }, `Self-corrected SQL after ${r.attempts.length - 1} failed attempt(s).`));
+  kids.push(timingLine(r));
   card.replaceChildren(...kids);
   // Render after the card is in the DOM so charts size to the real width.
   renderResult(view, r.result, { sql: r.sql, output: r.output, chart: r.chart });
+}
+
+// "Where did the time go": each step, slowest highlighted, plus the total the user waited.
+const fmtMs = (ms) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+function timingLine(r) {
+  const t = r.timings || [];
+  if (!t.length) return null;
+  const slowest = Math.max(...t.map((x) => x.ms));
+  return h("div", { class: "timings", title: "How long each step took" }, "⏱",
+    ...t.map((x) => h("span", { class: "t" + (x.ms === slowest && t.length > 1 ? " slow" : "") }, `${x.step} ${fmtMs(x.ms)}`)),
+    r.total_ms ? h("span", { class: "total" }, `Total ${fmtMs(r.total_ms)}`) : null);
 }
 
 function sqlBlock(sql, open = false) {
@@ -1030,6 +1052,21 @@ wire();
 wireBrainModal();
 $("#theme-toggle").addEventListener("click", () => setTheme(theme() === "dark" ? "light" : "dark"));
 $("#theme-toggle").title = `Switch to ${theme() === "dark" ? "light" : "dark"} theme`;
+// The tooltip floats above the page (the sidebar would clip it), placed next to its ⓘ.
+document.querySelectorAll(".tip-wrap").forEach((w) => {
+  const place = () => {
+    const r = w.getBoundingClientRect(), tip = $(".tip", w);
+    tip.style.left = `${Math.min(r.left - 40, innerWidth - 316)}px`;
+    tip.style.top = `${Math.min(r.bottom + 6, innerHeight - tip.offsetHeight - 10)}px`;
+  };
+  ["mouseenter", "focus"].forEach((ev) => w.addEventListener(ev, () => requestAnimationFrame(place)));
+});
+$("#fast-mode").checked = state.fast;
+$("#fast-mode").addEventListener("change", (e) => {
+  state.fast = e.target.checked;
+  localStorage.setItem("dc_fast", state.fast ? "1" : "0");
+  toast(state.fast ? "⚡ Fast mode on: answers skip the AI-written summary" : "Fast mode off: the AI writes each answer");
+});
 document.querySelectorAll(".fmt-pick button").forEach((b) => b.addEventListener("click", () => {
   state.format = b.dataset.fmt;
   document.querySelectorAll(".fmt-pick button").forEach((x) => {

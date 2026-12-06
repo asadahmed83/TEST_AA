@@ -63,6 +63,7 @@ class AskIn(BrainIn):
     question: str = Field(..., min_length=1, max_length=2000)
     history: list[dict] = Field(default_factory=list)
     format: str = Field("auto", pattern="^(auto|text|table|chart)$")
+    fast: bool = False  # skip the AI-written answer; summary comes straight from the data
 
 
 class PullIn(BaseModel):
@@ -261,7 +262,7 @@ async def suggestions(request: Request, ds_id: str, body: BrainIn | None = None)
 async def ask(request: Request, ds_id: str, body: AskIn):
     _meta_or_404(ds_id, request)
     brain = _brain_or_502(request, body.completions)
-    return await run_ai(analyst.ask, ds_id, body.question, brain, body.history, body.format)
+    return await run_ai(analyst.ask, ds_id, body.question, brain, body.history, body.format, body.fast)
 
 
 @app.post("/api/datasets/{ds_id}/sql")

@@ -40,6 +40,20 @@
       <span class="bp-text"><span class="bp-label"><i class="bp-dot"></i>AI Brain</span><span class="bp-value" id="bp-value">…</span><span class="bp-sub" id="bp-sub"></span></span>
       <span class="bp-change">Change</span>
     </button>
+    <div class="fast-toggle">
+      <label><input type="checkbox" id="fast-mode" aria-describedby="fast-tip" /> ⚡ Fast mode</label>
+      <span class="tip-wrap" tabindex="0" aria-label="What does Fast mode do?">ⓘ
+        <span class="tip" id="fast-tip" role="tooltip">
+          <b>⚡ Fast mode</b> works with every AI brain.<br /><br />
+          <b>When checked:</b> the AI still writes (and fixes) the SQL and you still get the full table and chart.
+          It skips the extra step where the AI writes the answer sentence: you get a short summary straight from
+          the data instead, and no follow-up suggestions.<br /><br />
+          <b>Speed:</b> one less AI step per question. About 30–50% faster with Browser AI and Local Ollama,
+          a little faster with Gemini / Anthropic (and fewer API calls).<br /><br />
+          <b>Results:</b> numbers, table and chart are exactly the same. You only lose the written explanation.
+        </span>
+      </span>
+    </div>
 
     <label id="dropzone" class="dropzone">
       <input id="file-input" type="file" hidden />

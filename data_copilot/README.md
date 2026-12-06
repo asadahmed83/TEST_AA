@@ -97,7 +97,9 @@ summary built from the data, and the card says so.
 
 ### Mode 1 — AI Assistant
 Pick how to see the answer (**✨ Auto** lets the AI decide, or **Text / Table / Chart**), then click a
-suggestion or type a question. **✨ More ideas** asks for new analyses that don't repeat the current ones. The brain writes DuckDB SQL + picks an output
+suggestion or type a question. **✨ More ideas** asks for new analyses that don't repeat the current ones.
+**⚡ Fast mode** (sidebar checkbox, any brain) skips the AI-written answer and shows a summary straight from
+the data: same results, one less AI step. Each answer lists how long every step took. The brain writes DuckDB SQL + picks an output
 (`text` / `table` / `chart` with a chart spec). The SQL runs **read-only**; if it errors, the error is fed
 back and the brain fixes it (up to `SQL_RETRY_ATTEMPTS`). A second call writes the plain-English answer
 plus follow-up questions. Every result can be switched Table ⇄ Chart, re-charted, downloaded as CSV,

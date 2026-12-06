@@ -48,7 +48,7 @@ def _drive(c, path, body, model):
         steps.append(need)
         assert need["step"] == len(body["completions"])
         result = model.complete_json(need["system"], need["prompt"], need["schema"])
-        body["completions"].append({"key": need["key"], "output": json.dumps(result)})
+        body["completions"].append({"key": need["key"], "output": json.dumps(result), "ms": 1000 + len(steps)})
     raise AssertionError("never finished")
 
 
@@ -149,3 +149,41 @@ def test_ollama_pull_streams_progress(client, monkeypatch):
     got = [json.loads(x) for x in r.text.splitlines()]
     assert got[-1]["status"] == "success" and got[1]["completed"] == 50
     assert client.post("/api/brain/ollama-pull", json={"model": "bad name; rm"}).status_code == 422
+
+
+class LeanFake(FakeBrain):
+    """FakeBrain that also behaves like a small model given the lean schema (no reasoning field)."""
+    def complete_json(self, system, prompt, schema):
+        out = super().complete_json(system, prompt, schema)
+        if "sql" in out and "reasoning" not in schema["properties"]:
+            out.pop("reasoning")
+        return out
+
+
+def test_browser_uses_lean_output_and_reports_device_timings(client):
+    ds = _upload(client)
+    out, steps = _drive(client, f"/api/datasets/{ds}/ask", {"question": "Units by region?"}, LeanFake())
+    assert "reasoning" not in steps[0]["schema"]["properties"]          # no reasoning sentence to write
+    assert "1-2 short sentences" in steps[2]["prompt"] and "suggest 2 follow-ups" in steps[2]["prompt"]
+    names = [t["step"] for t in out["timings"]]
+    assert names == ["Write SQL", "Run query (failed)", "Fix SQL", "Run query", "Write answer"]
+    assert [t["ms"] for t in out["timings"] if "SQL" in t["step"] or "answer" in t["step"]] == [1001, 1002, 1003]
+    assert len(out["follow_ups"]) <= 2
+
+
+def test_fast_mode_skips_the_answer_step(client):
+    ds = _upload(client)
+    out, steps = _drive(client, f"/api/datasets/{ds}/ask", {"question": "Units by region?", "fast": True}, LeanFake())
+    assert len(steps) == 2                                     # plan + fix, no answer step
+    assert out["fast"] and out["follow_ups"] == [] and "First row" in out["answer"]
+    assert "Write answer" not in [t["step"] for t in out["timings"]]
+
+
+def test_fast_mode_and_timings_for_server_side_brains(client, monkeypatch):
+    import app.main as main
+    fake = FakeBrain()
+    monkeypatch.setattr(main, "build_brain", lambda *a, **k: fake)
+    ds = _upload(client)
+    out = client.post(f"/api/datasets/{ds}/ask", json={"question": "Units by region?", "fast": True}).json()
+    assert out["ok"] and out["fast"] and out["reasoning"] == "group by region"   # full schema for cloud brains
+    assert [t["step"] for t in out["timings"]][-1] == "Run query"

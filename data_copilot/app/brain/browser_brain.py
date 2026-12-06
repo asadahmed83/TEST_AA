@@ -41,6 +41,7 @@ class BrowserBrain(Brain):
     max_context_chars = 6500
     extra_sql_retries = 1   # small models get one more go at fixing SQL
     check_numbers = True    # verify numbers in the written answer against the data
+    lean_output = True      # skip the reasoning sentence; shorter answers and fewer follow-ups
 
     def __init__(self, model: str, completions: list[dict] | None = None):
         self.model = model or "browser-model"
@@ -57,5 +58,7 @@ class BrowserBrain(Brain):
         done = self.completions[step] or {}
         if done.get("key") != prompt_key(system, prompt):
             raise BrainError("Browser AI got out of sync with the server. Please ask again.")
+        # How long the model took in the browser (for the timing details shown under each answer).
+        self.last_ms = done.get("ms") if isinstance(done.get("ms"), (int, float)) else None
         out = done.get("output")
         return out if isinstance(out, dict) else parse_json(out if isinstance(out, str) else json.dumps(out))

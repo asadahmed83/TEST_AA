@@ -58,7 +58,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 [data-theme="dark"] .logo-dark { display: block; }
 .brand-name { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .brand-sub { font-size: 20px; color: var(--ink-2); margin-top: 10px; white-space: nowrap; }
-.brain-pill { font: inherit; width: 100%; cursor: pointer; color: var(--ink); text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); border: 1.5px solid var(--accent); margin-bottom: 14px; display: flex; gap: 10px; align-items: center; transition: transform .12s, box-shadow .12s; }
+.brain-pill { font: inherit; width: 100%; cursor: pointer; color: var(--ink); text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); border: 1.5px solid var(--accent); margin-bottom: 8px; display: flex; gap: 10px; align-items: center; transition: transform .12s, box-shadow .12s; }
 .brain-pill:hover { transform: translateY(-1px); box-shadow: 0 4px 14px var(--shadow); }
 .bp-icon { font-size: 22px; line-height: 1; }
 .bp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -248,3 +248,17 @@ body, .sidebar, .card, .modal-card, .btn, .chip { transition: background-color .
 .opt-head a { color: var(--accent); }
 .more-ideas { margin-top: 2px; }
 .chip.new { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+/* ── fast mode toggle + tooltip ───────────────────────────── */
+.fast-toggle { display: flex; align-items: center; gap: 6px; margin: 0 2px 14px; font-size: 13px; }
+.fast-toggle label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
+.fast-toggle input { width: 15px; height: 15px; accent-color: var(--accent); }
+.tip-wrap { position: relative; cursor: help; color: var(--ink-2); outline: none; }
+.tip { display: none; position: fixed; z-index: 45; width: 300px; padding: 12px 14px; border-radius: 10px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 30px var(--shadow);
+  font-size: 12.5px; font-weight: 400; line-height: 1.5; cursor: default; }
+.tip-wrap:hover .tip, .tip-wrap:focus .tip, .tip-wrap:focus-within .tip { display: block; }
+.timings { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.timings .t { background: var(--page); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.timings .t.slow { border-color: #f2a600; }
+.timings .total { font-weight: 600; color: var(--ink); }

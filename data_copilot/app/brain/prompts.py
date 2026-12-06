@@ -78,6 +78,13 @@ QUERY_SCHEMA = {
     "additionalProperties": False,
 }
 
+# Lean variants for small, slower models (Browser AI): fewer tokens to write per question.
+QUERY_SCHEMA_LEAN = {
+    **QUERY_SCHEMA,
+    "properties": {k: v for k, v in QUERY_SCHEMA["properties"].items() if k != "reasoning"},
+    "required": [k for k in QUERY_SCHEMA["required"] if k != "reasoning"],
+}
+
 ANSWER_SCHEMA = {
     "type": "object",
     "properties": {
@@ -86,6 +93,14 @@ ANSWER_SCHEMA = {
     },
     "required": ["answer", "follow_ups"],
     "additionalProperties": False,
+}
+
+ANSWER_SCHEMA_LEAN = {
+    **ANSWER_SCHEMA,
+    "properties": {
+        "answer": {"type": "string", "description": "Direct answer in 1-2 short sentences, citing the key number."},
+        "follow_ups": {"type": "array", "items": {"type": "string"}, "description": "2 short follow-up questions."},
+    },
 }
 
 
@@ -203,7 +218,7 @@ When output is not "chart", set chart to {{"type":"","x":"","y":[],"color":"","t
 
 
 def answer_prompt(question: str, sql: str, columns: list[str], rows: list, total_rows: int,
-                  truncated: bool) -> str:
+                  truncated: bool, lean: bool = False) -> str:
     preview = [dict(zip(columns, r)) for r in rows[:40]]
     more = " (more rows exist)" if truncated else ""
     return f"""Question: {question}
@@ -214,5 +229,5 @@ SQL that was run:
 Result: {total_rows} rows{more}. First rows:
 {json.dumps(preview, default=str)[:12000]}
 
-Answer the question directly from this result. Cite the key numbers (format them readably).
-If the result is empty or does not answer the question, say so plainly. Then suggest 2-3 follow-ups."""
+Answer the question directly from this result{" in 1-2 short sentences" if lean else ""}. Cite the key numbers (format them readably).
+If the result is empty or does not answer the question, say so plainly. Then suggest {"2" if lean else "2-3"} follow-ups."""

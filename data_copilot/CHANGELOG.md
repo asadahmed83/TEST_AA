@@ -5,6 +5,12 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **⚡ Fast mode** checkbox under the AI Brain button (any brain): skips the AI-written answer step and shows
+  a summary straight from the data, with no follow-ups. Same numbers, table and chart; one less AI step per
+  question. Remembered per browser; the ⓘ tooltip explains the trade-off.
+- **Timing details** under every answer: Load AI model, Write SQL, Run query, Fix SQL, Write answer and the
+  total, with the slowest step highlighted. Browser AI steps are timed on the device.
+- **Leaner Browser AI output:** no reasoning sentence in the SQL step, 1-2 sentence answers, 2 follow-ups.
 - **Browser AI, the new default brain:** a free AI that runs inside the browser on the user's own GPU
   (WebLLM / WebGPU, works in the latest Chrome, Edge, Safari and Firefox). Nothing to install, and
   prompts never leave the device. Models: Qwen3.5 2B / 4B / 9B, Qwen3 4B / 8B, each rated for the
