@@ -121,7 +121,7 @@ def test_gemini_lists_only_text_models(monkeypatch):
 
 def test_cloud_brain_uses_chosen_model(monkeypatch, tmp_path):
     assert _brain(monkeypatch, tmp_path, "gemini", "gemini-2.5-pro").model == "gemini-2.5-pro"
-    assert _brain(monkeypatch, tmp_path, "gemini", "").model == "gemini-2.5-flash"  # default
+    assert _brain(monkeypatch, tmp_path, "gemini", "").model == "gemini-3.5-flash-lite"  # default
 
 
 def test_models_endpoint(monkeypatch, tmp_path):

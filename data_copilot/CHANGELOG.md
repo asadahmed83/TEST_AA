@@ -5,6 +5,24 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Browser AI, the new default brain:** a free AI that runs inside the browser on the user's own GPU
+  (WebLLM / WebGPU, works in the latest Chrome, Edge, Safari and Firefox). Nothing to install, and
+  prompts never leave the device. Models: Qwen3.5 2B / 4B / 9B, Qwen3 4B / 8B, each rated for the
+  user's device: 🟢 runs great, 🟡 OK but slower, 🔴 too large. The best fit is pre-selected; one-time
+  download with a progress bar, cached by the browser, warmed up automatically on later visits, and
+  measured speed shown after loading. Devices that can't run it get a clear message, the option to try
+  anyway, and a link to get a free Gemini key (works well with `gemini-3.5-flash-lite`).
+- **Your device** line in the brain picker (GPU type, GPU memory, RAM; estimated, adjustable) drives the
+  🟢🟡🔴 ratings for both Browser AI and Ollama models.
+- **Ollama setup from the app:** if Ollama isn't found, the card shows a download link and steps; once it
+  runs, download models right in the app (suggested list rated for your hardware, or any name), with progress.
+- **Answer number check:** numbers in Browser AI answers are verified against the query result; if any
+  don't match, a plain summary from the data is shown instead, and the card says which one you got.
+- **Show as Auto / Text / Table / Chart** picker next to the question box.
+- **More suggested analyses:** 8 on upload (was 6), plus a **✨ More ideas** button for new, non-repeating ones.
+- **AI Brain button** in the sidebar is bigger and clearly clickable (status dot, model name, Change).
+- Brain picker order: Browser AI, Local Ollama, Gemini, Anthropic. Default Gemini model is now
+  `gemini-3.5-flash-lite`. Notifications moved to the top right so they no longer cover the Ask button.
 - **Guided tour:** a 10-step spotlight walkthrough (brain, upload, datasets, schema, suggestions,
   AI Assistant, SQL Editor, theme, replay). Runs once on a browser's first visit, then the AI brain
   picker opens. Replay it anytime with the **?** button next to the theme switch. Keyboard: ← → to

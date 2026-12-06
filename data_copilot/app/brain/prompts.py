@@ -89,7 +89,8 @@ ANSWER_SCHEMA = {
 }
 
 
-def schema_context(profile: dict, column_maps: dict | None = None, max_cols: int = 150) -> str:
+def schema_context(profile: dict, column_maps: dict | None = None, max_cols: int = 150,
+                   max_samples: int = 3) -> str:
     """Compact, LLM-friendly description of every table."""
     column_maps = column_maps or {}
     parts = []
@@ -115,10 +116,10 @@ def schema_context(profile: dict, column_maps: dict | None = None, max_cols: int
             lines.append(" ".join(bits))
         if len(t["columns"]) > max_cols:
             lines.append(f"  ... {len(t['columns']) - max_cols} more columns")
-        if t.get("sample"):
+        if t.get("sample") and max_samples:
             names = [c["name"] for c in t["columns"]]
             lines.append("  sample rows:")
-            for r in t["sample"][:3]:
+            for r in t["sample"][:max_samples]:
                 lines.append("   " + json.dumps(dict(zip(names, r)), default=str)[:600])
         parts.append("\n".join(lines))
     return "\n\n".join(parts)
@@ -132,13 +133,45 @@ def insights_prompt(ctx: str) -> str:
 1. Summarize what the data is.
 2. Explain the meaning of each important column (skip obvious IDs if there are many columns).
 3. Note data-quality issues you can see (nulls, odd ranges, text-typed numbers/dates, duplicates risk).
-4. Suggest 6 high-value analyses a business user would want, as natural-language questions answerable
-   with SQL on this data alone. Mix: at least 2 charts (trends, comparisons, distributions), 1-2 tables
-   (top-N, breakdowns), and 1-2 single-number text answers. Use the real column semantics."""
+4. Suggest 8 high-value analyses a business user would want, as natural-language questions answerable
+   with SQL on this data alone. Mix: at least 3 charts (trends, comparisons, distributions), 2-3 tables
+   (top-N, breakdowns), and 2 single-number text answers. Use the real column semantics and the actual
+   column names; never suggest something the data cannot answer."""
+
+
+SUGGESTIONS_SCHEMA = {
+    "type": "object",
+    "properties": {"suggestions": INSIGHTS_SCHEMA["properties"]["suggestions"]},
+    "required": ["suggestions"],
+    "additionalProperties": False,
+}
+
+
+def more_suggestions_prompt(ctx: str, existing: list[str]) -> str:
+    have = "\n".join(f"- {t}" for t in existing) or "- (none)"
+    return f"""Dataset:
+
+{ctx}
+
+Analyses already suggested (do NOT repeat or rephrase these):
+{have}
+
+Suggest 6 NEW, different high-value analyses for this data, as natural-language questions answerable
+with SQL on this data alone. Go deeper than the obvious: segment comparisons, rankings within groups,
+trends and seasonality, shares of total, outliers, correlations between measures. Mix charts, tables and
+single-number answers. Only use columns that exist."""
+
+
+FORMAT_RULES = {
+    "text": 'The user wants a short TEXT answer: set output to "text" and return one or a few rows.',
+    "table": 'The user wants a TABLE: set output to "table".',
+    "chart": 'The user wants a CHART: set output to "chart" and shape the result so it charts well '
+             '(a category or time column plus numeric measure columns).',
+}
 
 
 def query_prompt(ctx: str, question: str, history: list[dict] | None = None,
-                 failed_sql: str | None = None, error: str | None = None) -> str:
+                 failed_sql: str | None = None, error: str | None = None, fmt: str = "auto") -> str:
     hist = ""
     if history:
         items = [f"Q: {h.get('question','')}\nSQL: {h.get('sql','')}" for h in history[-4:]]
@@ -152,6 +185,7 @@ Previous SQL:
 Error:
 {error}
 """
+    fmt_rule = f"\n{FORMAT_RULES[fmt]}" if fmt in FORMAT_RULES else ""
     return f"""Database schema:
 
 {ctx}
@@ -165,7 +199,7 @@ Decide the best output:
 For charts, x and y must be column names (aliases) from YOUR result set; y is a list of numeric columns.
 Use "line"/"area" for time, "bar" for categories, "scatter" for two numeric measures, "pie" only for
 <= 6 parts of a whole, "histogram" for a raw numeric distribution (x = the numeric column, y = []).
-When output is not "chart", set chart to {{"type":"","x":"","y":[],"color":"","title":""}}."""
+When output is not "chart", set chart to {{"type":"","x":"","y":[],"color":"","title":""}}.{fmt_rule}"""
 
 
 def answer_prompt(question: str, sql: str, columns: list[str], rows: list, total_rows: int,

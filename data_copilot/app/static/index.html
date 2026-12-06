@@ -35,7 +35,11 @@
       <div class="brand-sub">AI Powered Data Analyzer</div>
     </div>
 
-    <button id="brain-status" class="brain-pill" type="button" title="Choose the AI brain">Brain: …</button>
+    <button id="brain-status" class="brain-pill" type="button" title="Click to choose or change the AI brain">
+      <span class="bp-icon" aria-hidden="true">🧠</span>
+      <span class="bp-text"><span class="bp-label"><i class="bp-dot"></i>AI Brain</span><span class="bp-value" id="bp-value">…</span><span class="bp-sub" id="bp-sub"></span></span>
+      <span class="bp-change">Change</span>
+    </button>
 
     <label id="dropzone" class="dropzone">
       <input id="file-input" type="file" hidden />
@@ -77,6 +81,13 @@
         <div id="feed" class="feed"></div>
 
         <form id="ask-form" class="ask-bar">
+          <div class="fmt-pick" role="radiogroup" aria-label="Show the answer as" title="How should the answer be shown?">
+            <span class="fmt-label">Show as</span>
+            <button type="button" class="on" data-fmt="auto" role="radio" aria-checked="true" title="AI decides the best way to show it">✨ Auto</button>
+            <button type="button" data-fmt="text" role="radio" aria-checked="false" title="A short answer with the key number">Text</button>
+            <button type="button" data-fmt="table" role="radio" aria-checked="false">Table</button>
+            <button type="button" data-fmt="chart" role="radio" aria-checked="false">Chart</button>
+          </div>
           <input id="ask-input" type="text" autocomplete="off"
                  placeholder="Ask a question about your data… e.g. “What are monthly sales by region?”" />
           <button type="submit" class="btn primary" id="ask-btn">Ask</button>
@@ -102,10 +113,43 @@
       <h2 id="brain-modal-title">Choose the AI brain <span class="muted small">· pick one</span></h2>
       <div class="key-note small"><b>Where keys live:</b> API keys stay in the user's own browser and are only sent along with AI requests. They're never saved on the server.</div>
 
+      <div class="device-line small" id="device-line">
+        <span id="device-text">Checking your device…</span>
+        <button type="button" class="linkish" id="device-adjust-btn">Adjust</button>
+        <span class="legend">🟢 runs great · 🟡 OK, slower · 🔴 too large for this device</span>
+      </div>
+      <div class="device-adjust hidden" id="device-adjust">
+        <label>Graphics <select id="hw-gpu">
+          <option value="dedicated">Dedicated GPU (NVIDIA / AMD / Intel Arc)</option>
+          <option value="apple">Apple Silicon (M-series)</option>
+          <option value="integrated">Built-in graphics (Intel / AMD laptop)</option>
+          <option value="none">No usable GPU</option>
+        </select></label>
+        <label id="hw-vram-wrap">GPU memory <select id="hw-vram">
+          <option value="2">2 GB</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option>
+          <option value="10">10 GB</option><option value="12">12 GB</option><option value="16">16 GB</option><option value="24">24 GB+</option>
+        </select></label>
+        <label>Computer RAM <select id="hw-ram">
+          <option value="4">4 GB</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24 GB</option>
+          <option value="32">32 GB</option><option value="64">64 GB</option><option value="128">128 GB+</option>
+        </select></label>
+        <span class="small muted">Browsers can't see exact memory, so we guess. Set yours for better ratings.</span>
+      </div>
+
       <div class="brain-grid">
-      <div class="brain-opt" data-p="ollama">
-        <label class="opt-head"><input type="checkbox" value="ollama" /> <b>Local Resources</b> <span class="muted small">Ollama · free, data stays local</span></label>
+      <div class="brain-opt" data-p="browser">
+        <label class="opt-head"><input type="checkbox" value="browser" /> <b>Browser AI</b> <span class="badge">Free</span> <span class="muted small">runs on this device · nothing to install</span></label>
         <label class="field"><span>Model</span>
+          <span class="key-wrap"><select id="browser-model"></select></span>
+        </label>
+        <div id="browser-note" class="small muted hint"></div>
+        <div id="bai-status" class="bai-status"></div>
+        <div id="bai-warn" class="warn-box small hidden"></div>
+      </div>
+
+      <div class="brain-opt" data-p="ollama">
+        <label class="opt-head"><input type="checkbox" value="ollama" /> <b>Local Ollama</b> <span class="muted small">free · uses the Ollama app on your computer</span></label>
+        <label class="field"><span>Installed model</span>
           <span class="key-wrap">
             <select id="ollama-model"><option value="">Looking for models…</option></select>
             <button type="button" class="btn sm" id="ollama-refresh" title="Refresh: re-scan installed models" aria-label="Refresh model list">↻</button>
@@ -113,10 +157,29 @@
         </label>
         <div id="ollama-req" class="req-card hidden"></div>
         <div id="ollama-hint" class="small muted hint"></div>
+        <div id="ollama-setup" class="warn-box small hidden">
+          <b>Ollama not found on this computer.</b>
+          <ol>
+            <li><a href="https://ollama.com/download" target="_blank" rel="noopener">Download and install Ollama ↗</a> (free, Windows / Mac / Linux)</li>
+            <li>Open the Ollama app. It keeps running in the background.</li>
+            <li>Click <b>↻</b> above, then download a model right here.</li>
+          </ol>
+          <span class="muted">Already installed? Make sure the Ollama app is running, then click ↻.</span>
+        </div>
+        <div id="ollama-get" class="ollama-get hidden">
+          <label class="field"><span>Download a model</span>
+            <span class="key-wrap">
+              <select id="ollama-pull-model"></select>
+              <button type="button" class="btn sm primary" id="ollama-pull-btn">⬇ Download</button>
+            </span>
+          </label>
+          <input id="ollama-pull-custom" class="custom-model small" type="text" spellcheck="false" placeholder="…or type any model name from ollama.com/library (e.g. mistral)" />
+          <div id="ollama-pull-status" class="bai-status"></div>
+        </div>
       </div>
 
       <div class="brain-opt" data-p="gemini">
-        <label class="opt-head"><input type="checkbox" value="gemini" /> <b>Gemini</b> <span class="muted small">Google · bring your own key</span></label>
+        <label class="opt-head"><input type="checkbox" value="gemini" /> <b>Gemini</b> <span class="muted small">Google · bring your own key · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get a free key ↗</a></span></label>
         <label class="field"><span>API Key</span>
           <span class="key-wrap"><input id="gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" /><button type="button" class="btn sm reveal" data-for="gemini-key">Show</button></span>
         </label>
@@ -155,6 +218,7 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
+  <script src="/static/browser-ai.js"></script>
   <script src="/static/tour.js"></script>
   <script src="/static/app.js"></script>
 </body>

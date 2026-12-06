@@ -72,7 +72,10 @@ async function loadHealth() {
 
 // ── brain settings (stored only in this browser) ─────────────
 const BRAIN_STORE = "dc_brain";
-const PROVIDER_LABEL = { ollama: "Local", gemini: "Gemini", anthropic: "Anthropic" };
+const PROVIDER_LABEL = { browser: "Browser AI", ollama: "Local Ollama", gemini: "Gemini", anthropic: "Anthropic" };
+const DOT = { green: "🟢", yellow: "🟡", red: "🔴" };
+const RATING_TEXT = { green: "runs great on this device", yellow: "OK on this device, but slower", red: "too large for this device" };
+const GEMINI_KEY_URL = "https://aistudio.google.com/apikey";
 
 function loadBrainCfg() {
   try { return JSON.parse(localStorage.getItem(BRAIN_STORE)) || {}; } catch { return {}; }
@@ -81,7 +84,8 @@ function loadBrainCfg() {
 function brainHeaders(cfg) {
   if (!cfg.provider) return {};
   const h = { "X-Brain-Provider": cfg.provider };
-  if (cfg.provider === "ollama") h["X-Brain-Model"] = cfg.ollama_model || "";
+  if (cfg.provider === "browser") h["X-Brain-Model"] = cfg.browser_model || "";
+  else if (cfg.provider === "ollama") h["X-Brain-Model"] = cfg.ollama_model || "";
   else {
     h["X-Brain-Key"] = cfg[`${cfg.provider}_key`] || "";
     if (cfg[`${cfg.provider}_model`]) h["X-Brain-Model"] = cfg[`${cfg.provider}_model`];
@@ -89,23 +93,39 @@ function brainHeaders(cfg) {
   return h;
 }
 
+const browserModelLabel = (id) => BrowserAI.models().find((m) => m.id === id)?.label || id;
+
 function renderBrainPill() {
   const cfg = loadBrainCfg();
-  const pill = $("#brain-status");
+  const pill = $("#brain-status"), val = $("#bp-value"), sub = $("#bp-sub");
+  sub.textContent = "";
+  $(".bp-change", pill).textContent = cfg.provider ? "Change" : "Choose";
   if (!cfg.provider) {
-    pill.textContent = "Choose AI brain";
+    val.textContent = "Not set";
+    sub.textContent = "Click to choose one";
     pill.className = "brain-pill bad";
     return;
   }
-  const detail = cfg.provider === "ollama" ? cfg.ollama_model : cfg[`${cfg.provider}_model`] || state.health?.default_models?.[cfg.provider] || "";
-  pill.textContent = `Brain: ${PROVIDER_LABEL[cfg.provider]}${detail ? " · " + detail : ""}`;
-  pill.className = "brain-pill ok";
+  let detail = cfg.provider === "browser" ? browserModelLabel(cfg.browser_model)
+    : cfg.provider === "ollama" ? cfg.ollama_model
+    : cfg[`${cfg.provider}_model`] || state.health?.default_models?.[cfg.provider] || "";
+  let cls = "ok";
+  if (cfg.provider === "browser") {
+    const st = BrowserAI.status();
+    if (st.state === "loading") { cls = "busy"; detail += ` · ${st.text.startsWith("Loading") ? "loading" : "downloading"} ${Math.round(st.progress * 100)}%`; }
+    else if (st.state === "error") { cls = "bad"; detail += " · failed to load"; }
+    else if (st.state !== "ready") cls = "busy";
+  }
+  val.textContent = PROVIDER_LABEL[cfg.provider];
+  sub.textContent = detail;
+  pill.className = `brain-pill ${cls}`;
 }
 
 function draftCfg() {
   const checked = document.querySelector("#brain-modal .opt-head input:checked");
   return {
     provider: checked ? checked.value : "",
+    browser_model: $("#browser-model").value,
     ollama_model: $("#ollama-model").value.trim(),
     gemini_key: $("#gemini-key").value.trim(),
     anthropic_key: $("#anthropic-key").value.trim(),
@@ -131,8 +151,12 @@ function setTestMsg(text, kind = "") {
 
 function validateDraft(cfg) {
   if (!cfg.provider) return "Tick one of the options.";
-  if (cfg.provider === "ollama" && !cfg.ollama_model) return "Pick a model from the list (start Ollama and click ↻ if it's empty).";
-  if (cfg.provider !== "ollama" && !cfg[`${cfg.provider}_key`]) return `Enter your ${PROVIDER_LABEL[cfg.provider]} API key.`;
+  if (cfg.provider === "browser") {
+    if (!state.hw?.webgpu) return "This browser can't run Browser AI. Pick Gemini or Anthropic instead.";
+    if (!cfg.browser_model) return "Pick a model.";
+  }
+  if (cfg.provider === "ollama" && !cfg.ollama_model) return "Pick an installed model (or download one below).";
+  if ((cfg.provider === "gemini" || cfg.provider === "anthropic") && !cfg[`${cfg.provider}_key`]) return `Enter your ${PROVIDER_LABEL[cfg.provider]} API key.`;
   return "";
 }
 
@@ -142,13 +166,104 @@ async function openBrainModal() {
   $("#anthropic-key").value = cfg.anthropic_key || "";
   document.querySelectorAll("#brain-modal .key-wrap input").forEach((i) => (i.type = "password"));
   document.querySelectorAll("#brain-modal .reveal").forEach((b) => (b.textContent = "Show"));
-  selectProvider(cfg.provider || "");
   $("#brain-modal").classList.remove("hidden");
+  state.hw = await BrowserAI.detect();
+  // Browser AI is the default when this device can run it; otherwise steer to a cloud key.
+  selectProvider(cfg.provider || (state.hw.webgpu ? "browser" : ""));
+  renderDevice();
+  renderBrowserModels(cfg.browser_model);
   loadOllamaModels(cfg.ollama_model || "");
   ["gemini", "anthropic"].forEach((p) => loadCloudModels(p, cfg[`${p}_model`] || ""));
 }
 
-// Fill a cloud provider's model dropdown with the models its API key can use.
+// ── device profile (shared by Browser AI and Ollama ratings) ─
+function renderDevice() {
+  const hw = state.hw || {}, p = BrowserAI.profile();
+  const gpu = { dedicated: "dedicated GPU", apple: "Apple Silicon", integrated: "built-in graphics", none: "no usable GPU" }[p.gpu];
+  const parts = [hw.webgpu && hw.gpuName ? `${hw.gpuName} (${gpu})` : gpu];
+  if (p.gpu === "dedicated") parts.push(`${p.vram} GB GPU memory`);
+  parts.push(`${p.ram} GB RAM`);
+  $("#device-text").textContent = `Your device: ${parts.join(" · ")}${p.guessed ? " (estimated)" : ""}`;
+  $("#hw-gpu").value = p.gpu;
+  $("#hw-vram").value = String(p.vram || 8);
+  $("#hw-ram").value = String(p.ram);
+  $("#hw-vram-wrap").classList.toggle("hidden", p.gpu !== "dedicated");
+}
+
+function onDeviceChange() {
+  BrowserAI.saveProfile({ gpu: $("#hw-gpu").value, vram: $("#hw-vram").value, ram: $("#hw-ram").value });
+  renderDevice();
+  renderBrowserModels($("#browser-model").value, true);
+  renderOllamaOptions($("#ollama-model").value);
+  renderPullOptions();
+}
+
+// ── Browser AI card ──────────────────────────────────────────
+function renderBrowserModels(wanted, keepChoice = false) {
+  const sel = $("#browser-model"), hw = state.hw || {};
+  const list = BrowserAI.models(), rec = BrowserAI.recommended(list);
+  sel.replaceChildren(...list.map((m) => h("option", { value: m.id, title: `${m.label}: ${m.note}. Needs ~${m.need} GB GPU memory.` },
+    `${DOT[m.rating]} ${m.label} · ~${m.dl} GB${m.id === rec?.id ? " · Recommended" : ""}`)));
+  sel.value = (keepChoice || wanted) && list.some((m) => m.id === wanted) ? wanted : (rec || list[0]).id;
+  sel.disabled = !hw.webgpu;
+  renderBrowserCard();
+}
+
+async function renderBrowserCard() {
+  const hw = state.hw || {}, note = $("#browser-note"), box = $("#bai-status"), warn = $("#bai-warn");
+  const m = BrowserAI.models().find((x) => x.id === $("#browser-model").value);
+  const allRed = BrowserAI.models().every((x) => x.rating === "red");
+  warn.classList.toggle("hidden", hw.webgpu && !allRed);
+  warn.replaceChildren(...(!hw.webgpu ? [
+    h("b", {}, "This browser or device can't run Browser AI"), " (it needs WebGPU, available in the latest Chrome, Edge, Safari and Firefox). ",
+    ...cloudNudge(),
+  ] : [
+    h("b", {}, "⚠️ This device's hardware isn't enough to run Browser AI well. "),
+    "You can still try with the CPU/GPU you have, but questions and answers may be very slow. ",
+    ...cloudNudge(),
+  ]));
+  if (!hw.webgpu || !m) { note.textContent = ""; box.replaceChildren(); return; }
+  note.textContent = `${DOT[m.rating]} ${m.label}: ${m.note}. Needs ~${m.need} GB GPU memory, ${RATING_TEXT[m.rating]}.`;
+  const st = BrowserAI.status();
+  if (st.state === "loading" && st.modelId === m.id) {
+    box.replaceChildren(h("div", { class: "progress" }, h("i", { style: `width:${Math.round(st.progress * 100)}%` })),
+      h("span", {}, `${st.text} ${Math.round(st.progress * 100)}%`));
+    return;
+  }
+  if (st.state === "ready" && st.modelId === m.id) {
+    box.replaceChildren(h("span", { class: "ready" }, "✓ Ready on this device"),
+      h("span", {}, st.tps ? `· ${st.tps} tokens/s, about ${secsPerQuestion(st.tps)} s per question` : "· measuring speed…"));
+    return;
+  }
+  const cached = await BrowserAI.isCached(m.id);
+  if ($("#browser-model").value !== m.id) return; // changed while we checked
+  box.replaceChildren(...[
+    h("button", { type: "button", class: "btn sm primary", onclick: () => startBrowserLoad(m.id) },
+      cached ? "Load model" : `⬇ Download (~${m.dl} GB, one time)`),
+    h("span", {}, cached ? "Already downloaded on this device." : "Saved in your browser afterwards. Starts when you click Download or Save."),
+    st.state === "error" && st.modelId === m.id ? h("span", { class: "err" }, st.error) : null].filter(Boolean));
+}
+
+// ~350 tokens written per question across its AI steps, plus reading the prompts.
+const secsPerQuestion = (tps) => Math.max(3, Math.round(350 / tps + 3));
+
+function cloudNudge() {
+  return [
+    "For the best experience use Gemini or Anthropic. ",
+    h("a", { href: GEMINI_KEY_URL, target: "_blank", rel: "noopener" }, "Get a free Gemini API key ↗"),
+    " (takes about a minute). A free Gemini key works well with the model ",
+    h("b", {}, "Gemini 3.5 Flash Lite (gemini-3.5-flash-lite)"), ". ",
+    h("button", { type: "button", class: "linkish", onclick: () => { selectProvider("gemini"); $("#gemini-key").focus(); } }, "Use Gemini instead"),
+  ];
+}
+
+function startBrowserLoad(id) {
+  selectProvider("browser");
+  BrowserAI.load(id).catch(() => {});
+  renderBrowserCard();
+}
+
+// ── cloud model lists ────────────────────────────────────────
 const cloudLoadSeq = { gemini: 0, anthropic: 0 };
 async function loadCloudModels(p, wanted) {
   const sel = $(`#${p}-model`), hint = $(`#${p}-hint`);
@@ -192,11 +307,23 @@ async function loadCloudModels(p, wanted) {
   }
 }
 
-// Fill the model dropdown with what's installed in Ollama (same list as `ollama list`).
+// ── Local Ollama card ────────────────────────────────────────
+// Popular models worth downloading, best first. size = download GB (approx).
+const OLLAMA_SUGGESTED = [
+  { name: "qwen3:14b", size: 9.3, note: "very accurate" },
+  { name: "qwen3:8b", size: 5.2, note: "accurate, good all-rounder" },
+  { name: "qwen2.5-coder:7b", size: 4.7, note: "strong at SQL and code" },
+  { name: "gemma3:12b", size: 8.1, note: "accurate" },
+  { name: "llama3.1:8b", size: 4.9, note: "good all-rounder" },
+  { name: "qwen3:4b", size: 2.5, note: "fast, good balance" },
+  { name: "gemma3:4b", size: 3.3, note: "fast" },
+  { name: "qwen3:1.7b", size: 1.4, note: "fastest, simple questions only" },
+];
+const ollamaNeed = (sizeGB) => Math.ceil(sizeGB * 1.2 + 1); // same rule as the server's estimate
+
 async function loadOllamaModels(wanted) {
   const sel = $("#ollama-model");
   const hint = $("#ollama-hint");
-  const keep = wanted ?? sel.value;
   sel.disabled = true;
   state.ollamaModels = [];
   $("#ollama-req").classList.add("hidden");
@@ -209,41 +336,119 @@ async function loadOllamaModels(wanted) {
   } catch (e) {
     r = { reachable: false, models: [] };
   }
+  $("#ollama-setup").classList.toggle("hidden", r.reachable);
+  $("#ollama-get").classList.toggle("hidden", !r.reachable);
   if (!r.reachable) {
     sel.replaceChildren(h("option", { value: "" }, "Ollama not found"));
-    hint.textContent = "Ollama isn't reachable. Start the Ollama app, then click ↻.";
-    hint.className = "small hint bad";
-    return;
-  }
-  if (!r.models.length) {
-    sel.replaceChildren(h("option", { value: "" }, "No models installed"));
-    hint.textContent = "Ollama is running but has no models. Run: ollama pull llama3.1, then click ↻.";
-    hint.className = "small hint bad";
     return;
   }
   state.ollamaModels = r.models;
-  const label = (m) => [TIER_DOT[m.requirements?.tier] || "⚪", m.name, m.parameters, m.size_gb ? `${m.size_gb} GB` : ""].filter(Boolean).join(" · ").replace(" · ", " ");
-  sel.replaceChildren(...r.models.map((m) => h("option", { value: m.name, title: reqTooltip(m) }, label(m))));
-  sel.disabled = false;
-  if (keep && r.models.some((m) => m.name === keep)) {
-    sel.value = keep;
-  } else if (keep) {
-    hint.textContent = `Your saved model "${keep}" isn't installed anymore. Pick another.`;
-    hint.className = "small hint bad";
+  renderOllamaOptions(wanted);
+  renderPullOptions();
+}
+
+function renderOllamaOptions(wanted) {
+  const sel = $("#ollama-model"), hint = $("#ollama-hint");
+  const models = state.ollamaModels || [];
+  hint.className = "small muted hint";
+  hint.textContent = "";
+  if (!models.length) {
+    sel.replaceChildren(h("option", { value: "" }, "No models installed yet"));
+    sel.disabled = true;
+    hint.textContent = "Ollama is running but has no models. Download one below.";
+    renderModelReq();
+    return;
   }
-  if (!hint.textContent) hint.textContent = `${r.models.length} model${r.models.length > 1 ? "s" : ""} installed · 🟢 light → 🔴 heavy`;
+  const keep = wanted ?? sel.value;
+  models.forEach((m) => { m.rating = m.requirements ? BrowserAI.rateOllama(m.requirements.memory_gb) : null; });
+  const label = (m) => [`${m.rating ? DOT[m.rating] : "⚪"} ${m.name}`, m.parameters, m.size_gb ? `${m.size_gb} GB` : ""].filter(Boolean).join(" · ");
+  sel.replaceChildren(...models.map((m) => h("option", { value: m.name, title: reqTooltip(m) }, label(m))));
+  sel.disabled = false;
+  if (keep && models.some((m) => m.name === keep)) {
+    sel.value = keep;
+  } else {
+    const best = models.find((m) => m.rating === "green") || models.find((m) => m.rating === "yellow");
+    if (best) sel.value = best.name;
+    if (keep) {
+      hint.textContent = `Your saved model "${keep}" isn't installed anymore. Pick another.`;
+      hint.className = "small hint bad";
+    }
+  }
+  if (!hint.textContent) hint.textContent = `${models.length} model${models.length > 1 ? "s" : ""} installed`;
   renderModelReq();
 }
 
-// ── local model hardware estimates ───────────────────────────
-const TIER_DOT = { light: "🟢", medium: "🟡", heavy: "🟠", very_heavy: "🔴", server: "🟣" };
+function renderPullOptions() {
+  const sel = $("#ollama-pull-model");
+  if (!sel) return;
+  const have = new Set((state.ollamaModels || []).map((m) => m.name.replace(/:latest$/, "")));
+  const keep = sel.value;
+  const list = OLLAMA_SUGGESTED.filter((m) => !have.has(m.name))
+    .map((m) => ({ ...m, rating: BrowserAI.rateOllama(ollamaNeed(m.size)) }));
+  const order = { green: 0, yellow: 1, red: 2 };
+  list.sort((a, b) => order[a.rating] - order[b.rating]);  // best fit for this device first
+  sel.replaceChildren(...list.map((m, i) => h("option", { value: m.name, title: `Needs ~${ollamaNeed(m.size)} GB memory · ${RATING_TEXT[m.rating]}` },
+    `${DOT[m.rating]} ${m.name} · ${m.size} GB · ${m.note}${i === 0 && m.rating !== "red" ? " · Recommended" : ""}`)));
+  if (keep && list.some((m) => m.name === keep)) sel.value = keep;
+  if (!list.length) sel.replaceChildren(h("option", { value: "" }, "All suggested models are installed"));
+}
+
+async function pullOllamaModel() {
+  const name = $("#ollama-pull-custom").value.trim() || $("#ollama-pull-model").value;
+  const box = $("#ollama-pull-status"), btn = $("#ollama-pull-btn");
+  if (!name) return;
+  btn.disabled = true;
+  const bar = h("i");
+  const text = h("span", {}, `Starting download of ${name}…`);
+  box.replaceChildren(h("div", { class: "progress" }, bar), text);
+  try {
+    const res = await fetch("/api/brain/ollama-pull", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: name }),
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      throw new Error(typeof d.detail === "string" ? d.detail : "That doesn't look like a valid model name.");
+    }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "", done = false, last = {};
+    while (!done) {
+      const chunk = await reader.read();
+      done = chunk.done;
+      buf += dec.decode(chunk.value || new Uint8Array(), { stream: !done });
+      const lines = buf.split("\n");
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        last = JSON.parse(line);
+        if (last.error) throw new Error(/not found|does not exist/i.test(last.error) ? `"${name}" isn't in the Ollama library. Check the name on ollama.com/library.` : last.error);
+        if (last.total) {
+          const pct = Math.round((last.completed || 0) / last.total * 100);
+          bar.style.width = `${pct}%`;
+          text.textContent = `Downloading ${name}: ${pct}% of ${(last.total / 1e9).toFixed(1)} GB`;
+        } else {
+          text.textContent = `${name}: ${last.status}`;
+        }
+      }
+    }
+    if (last.status !== "success") throw new Error("The download stopped before finishing. Click Download to resume.");
+    box.replaceChildren(h("span", { class: "ready" }, `✓ ${name} downloaded`));
+    $("#ollama-pull-custom").value = "";
+    selectProvider("ollama");
+    await loadOllamaModels(name.includes(":") ? name : `${name}:latest`);
+  } catch (e) {
+    box.replaceChildren(h("span", { class: "err" }, e.message));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 const REQ_NOTE = "Estimate only: model file size × 1.2 + ~1 GB for context. Long chats or bigger context " +
   "windows need more. On Apple Silicon Macs, unified memory counts as both RAM and GPU memory.";
 
 function reqTooltip(m) {
   const q = m.requirements;
   if (!q) return "Hardware estimate unavailable";
-  return `${q.tier_label}: needs about ${q.memory_gb} GB of memory\n` +
+  return `${m.rating ? DOT[m.rating] + " " + RATING_TEXT[m.rating] + "\n" : ""}Needs about ${q.memory_gb} GB of memory\n` +
     `Fast (GPU): ≥ ${q.gpu_vram_gb} GB VRAM\n` +
     `CPU only (slower): ${q.system_ram_gb ? q.system_ram_gb + " GB RAM computer" : "more than 512 GB RAM"}`;
 }
@@ -256,7 +461,7 @@ function renderModelReq() {
   const meta = [m.parameters && `${m.parameters} parameters`, m.quantization, m.family && `${m.family} family`].filter(Boolean).join(" · ");
   card.replaceChildren(
     h("div", { class: "req-head" },
-      h("span", {}, q ? `${TIER_DOT[q.tier]} ${q.tier_label} · needs ~${q.memory_gb} GB memory` : "Hardware estimate unavailable"),
+      h("span", {}, q ? `${DOT[m.rating] || "⚪"} ${q.tier_label} · needs ~${q.memory_gb} GB · ${RATING_TEXT[m.rating] || ""}` : "Hardware estimate unavailable"),
       h("span", { class: "info", title: REQ_NOTE }, "ⓘ")),
     q && h("div", { class: "row" }, "Fast (GPU): ", h("b", {}, `graphics card with ≥ ${q.gpu_vram_gb} GB VRAM`)),
     q && h("div", { class: "row" }, "CPU only (slower): ",
@@ -274,9 +479,18 @@ async function testBrain() {
   const err = validateDraft(cfg);
   if (err) return setTestMsg(err, "bad");
   setTestMsg("");
-  $("#brain-test-msg").append(h("span", { class: "spinner" }), "Testing… (a local model can take ~30 s to load the first time)");
   $("#brain-test").disabled = true;
   try {
+    if (cfg.provider === "browser") {
+      $("#brain-test-msg").append(h("span", { class: "spinner" }), "Loading the model on this device… (first time downloads it)");
+      const t0 = performance.now();
+      await BrowserAI.load(cfg.browser_model);
+      await BrowserAI.complete("You are a health check. Reply only with JSON.", 'Return {"ok": true}.',
+        { type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"] });
+      setTestMsg(`✓ Browser AI works · ${browserModelLabel(cfg.browser_model)} (${((performance.now() - t0) / 1000).toFixed(1)} s)`, "ok");
+      return true;
+    }
+    $("#brain-test-msg").append(h("span", { class: "spinner" }), "Testing… (a local model can take ~30 s to load the first time)");
     const r = await api("/api/brain/test", { method: "POST", brain: cfg });
     setTestMsg(`✓ Connected to ${PROVIDER_LABEL[r.provider]} · ${r.model} (${(r.ms / 1000).toFixed(1)} s)`, "ok");
     return true;
@@ -294,6 +508,7 @@ function saveBrain() {
   if (err) return setTestMsg(err, "bad");
   localStorage.setItem(BRAIN_STORE, JSON.stringify(cfg));
   closeBrainModal();
+  if (cfg.provider === "browser") BrowserAI.load(cfg.browser_model).catch((e) => toast(e.message, true));
   renderBrainPill();
   toast(`AI brain set to ${PROVIDER_LABEL[cfg.provider]}`);
   if (state.current && !$("#insights .chip")) loadInsights(false);
@@ -303,9 +518,9 @@ function wireBrainModal() {
   $("#brain-status").addEventListener("click", openBrainModal);
   document.querySelectorAll("#brain-modal .opt-head input").forEach((cb) =>
     cb.addEventListener("change", () => selectProvider(cb.checked ? cb.value : "")));
-  // Typing in a field selects its option.
+  // Using a field selects its option.
   document.querySelectorAll("#brain-modal .brain-opt").forEach((opt) =>
-    opt.querySelectorAll(".field input, .field select").forEach((i) =>
+    opt.querySelectorAll(".field input, .field select, .custom-model").forEach((i) =>
       ["focus", "input", "change"].forEach((ev) => i.addEventListener(ev, () => {
         if (!opt.classList.contains("on")) selectProvider(opt.dataset.p);
       }))));
@@ -314,7 +529,11 @@ function wireBrainModal() {
     i.type = i.type === "password" ? "text" : "password";
     b.textContent = i.type === "password" ? "Show" : "Hide";
   }));
+  $("#device-adjust-btn").addEventListener("click", () => $("#device-adjust").classList.toggle("hidden"));
+  ["#hw-gpu", "#hw-vram", "#hw-ram"].forEach((s) => $(s).addEventListener("change", onDeviceChange));
+  $("#browser-model").addEventListener("change", renderBrowserCard);
   $("#ollama-model").addEventListener("change", renderModelReq);
+  $("#ollama-pull-btn").addEventListener("click", () => { selectProvider("ollama"); pullOllamaModel(); });
   ["gemini", "anthropic"].forEach((p) => {
     let t;
     $(`#${p}-key`).addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => loadCloudModels(p), 700); });
@@ -329,6 +548,43 @@ function wireBrainModal() {
   $("#brain-cancel").addEventListener("click", closeBrainModal);
   $("#brain-modal").addEventListener("click", (e) => { if (e.target.id === "brain-modal") closeBrainModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBrainModal(); });
+  // Keep the pill and the Browser AI card in step with download / load progress.
+  BrowserAI.onStatus(() => {
+    renderBrainPill();
+    if (!$("#brain-modal").classList.contains("hidden")) renderBrowserCard();
+  });
+}
+
+// ── AI calls (all brains) ────────────────────────────────────
+// Browser AI: the server hands each model step back to us; we run it on this device and resend.
+const STEP_TEXT = (need) => {
+  const p = need.schema?.properties || {};
+  if (p.answer) return "Writing the answer on your device…";
+  if (p.sql) return need.prompt.includes("Your previous SQL failed") ? "Fixing the SQL on your device…" : "Writing SQL on your device…";
+  return "Reading your data on your device…";
+};
+
+async function aiCall(path, body = {}, onStep = () => {}) {
+  const cfg = loadBrainCfg();
+  if (cfg.provider !== "browser") return api(path, { method: "POST", brain: true, body });
+  if (BrowserAI.loadedId() !== cfg.browser_model) {
+    const st = BrowserAI.status();
+    const busy = st.state === "loading" && st.modelId === cfg.browser_model;
+    if (!busy && !(await BrowserAI.isCached(cfg.browser_model))) {
+      throw new Error("The Browser AI model isn't downloaded on this device yet. Open AI Brain settings and click Download.");
+    }
+    const off = BrowserAI.onStatus((s) => s.state === "loading" && onStep(`Loading AI model on your device… ${Math.round(s.progress * 100)}%`));
+    try { await BrowserAI.load(cfg.browser_model); } finally { off(); }
+  }
+  const completions = [];
+  for (;;) {
+    const r = await api(path, { method: "POST", brain: cfg, body: { ...body, completions } });
+    if (!r.need_completion) return r;
+    const need = r.need_completion;
+    onStep(STEP_TEXT(need));
+    const output = await BrowserAI.complete(need.system, need.prompt, need.schema);
+    completions.push({ key: need.key, output });
+  }
 }
 
 // ── datasets ─────────────────────────────────────────────────
@@ -432,13 +688,14 @@ async function loadInsights(refresh) {
   if (!loadBrainCfg().provider) {
     box.replaceChildren(
       h("h3", {}, "Pick an AI brain to get insights"),
-      h("p", { class: "muted" }, "Choose Local (Ollama), Gemini or Anthropic. The SQL Editor works without one."),
+      h("p", { class: "muted" }, "Choose Browser AI (free, runs on this device), Local Ollama, Gemini or Anthropic. The SQL Editor works without one."),
       h("button", { class: "btn primary sm", onclick: openBrainModal }, "Choose AI brain"));
     return;
   }
-  box.replaceChildren(h("div", { class: "skeleton" }, h("span", { class: "spinner" }), "Understanding your data…"));
+  const msg = h("span", {}, "Understanding your data…");
+  box.replaceChildren(h("div", { class: "skeleton" }, h("span", { class: "spinner" }), msg));
   try {
-    const ins = await api(`/api/datasets/${id}/insights${refresh ? "?refresh=true" : ""}`, { method: "POST", brain: true });
+    const ins = await aiCall(`/api/datasets/${id}/insights${refresh ? "?refresh=true" : ""}`, {}, (t) => (msg.textContent = t));
     if (state.current !== id) return;
     renderInsights(ins);
   } catch (e) {
@@ -464,27 +721,53 @@ function renderInsights(ins) {
     ins.data_quality?.length ? h("details", {}, h("summary", { class: "small muted" }, `Data quality notes (${ins.data_quality.length})`),
       h("ul", {}, ...ins.data_quality.map((d) => h("li", { class: "small" }, d)))) : null,
     cols,
-    h("div", { class: "section-label" }, "Suggested analyses"),
-    h("div", { class: "chips" }, ...ins.suggestions.map((s) =>
-      h("button", { class: "chip", title: s.question, onclick: () => ask(s.question) }, h("span", { class: "k" }, s.output), s.title))),
+    h("div", { class: "section-label" }, `Suggested analyses (${ins.suggestions.length})`),
+    h("div", { class: "chips", id: "suggestion-chips" }, ...ins.suggestions.map((s) => suggestionChip(s)),
+      h("button", { class: "chip more-ideas", id: "more-ideas", title: "Ask the AI for more analyses of this data", onclick: moreIdeas }, "✨ More ideas")),
     h("div", { class: "small muted", style: "margin-top:10px" }, `by ${ins.generated_by || "AI"} · `,
       h("a", { href: "#", onclick: (e) => { e.preventDefault(); loadInsights(true); } }, "regenerate"))
   );
 }
 
+function suggestionChip(s, isNew = false) {
+  return h("button", { class: "chip" + (isNew ? " new" : ""), title: s.question, onclick: () => ask(s.question, "auto") },
+    h("span", { class: "k" }, s.output), s.title);
+}
+
+async function moreIdeas() {
+  const id = state.current, btn = $("#more-ideas");
+  btn.disabled = true;
+  btn.replaceChildren(h("span", { class: "spinner" }), "Thinking of more…");
+  try {
+    const r = await aiCall(`/api/datasets/${id}/suggestions`, {}, (t) => (btn.lastChild.textContent = t.replace("…", "") + "…"));
+    if (state.current !== id) return;
+    document.querySelectorAll("#suggestion-chips .chip.new").forEach((c) => c.classList.remove("new"));
+    r.new.forEach((s) => btn.before(suggestionChip(s, true)));
+    $("#insights .section-label").textContent = `Suggested analyses (${r.suggestions.length})`;
+    toast(r.new.length ? `Added ${r.new.length} new idea${r.new.length > 1 ? "s" : ""}` : "No new ideas this time. Try again.");
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.replaceChildren("✨ More ideas");
+  }
+}
+
 // ── AI mode: ask ─────────────────────────────────────────────
-async function ask(question) {
+async function ask(question, format = state.format || "auto") {
   question = question.trim();
   if (!question) return;
   const id = state.current;
+  const msg = h("span", {}, "Thinking, writing SQL, running it…");
   const card = h("div", { class: "card" }, h("div", { class: "q" }, question),
-    h("div", { class: "skeleton" }, h("span", { class: "spinner" }), "Thinking, writing SQL, running it…"));
+    h("div", { class: "skeleton" }, h("span", { class: "spinner" }), msg));
   $("#feed").append(card);
   scrollToCard(card);
   $("#ask-input").value = "";
   $("#ask-btn").disabled = true;
   try {
-    const r = await api(`/api/datasets/${id}/ask`, { method: "POST", brain: true, body: { question, history: state.history[id].slice(-4) } });
+    const r = await aiCall(`/api/datasets/${id}/ask`, { question, history: state.history[id].slice(-4), format },
+      (t) => (msg.textContent = t));
     if (r.ok) state.history[id].push({ question, sql: r.sql });
     renderAnswer(card, r);
     scrollToCard(card);
@@ -510,6 +793,9 @@ function renderAnswer(card, r) {
     return;
   }
   kids.push(h("p", { class: "answer" }, r.answer));
+  if (r.answer_check?.status === "verified") kids.push(h("div", { class: "answer-check" }, "✓ Numbers in this answer were checked against your data"));
+  if (r.answer_check?.status === "replaced") kids.push(h("div", { class: "answer-check replaced" },
+    "⚠️ The AI's summary had numbers that didn't match your data, so this is a plain summary straight from the result."));
   const view = h("div");
   kids.push(view);
   if (r.follow_ups?.length) {
@@ -744,9 +1030,23 @@ wire();
 wireBrainModal();
 $("#theme-toggle").addEventListener("click", () => setTheme(theme() === "dark" ? "light" : "dark"));
 $("#theme-toggle").title = `Switch to ${theme() === "dark" ? "light" : "dark"} theme`;
+document.querySelectorAll(".fmt-pick button").forEach((b) => b.addEventListener("click", () => {
+  state.format = b.dataset.fmt;
+  document.querySelectorAll(".fmt-pick button").forEach((x) => {
+    x.classList.toggle("on", x === b);
+    x.setAttribute("aria-checked", x === b);
+  });
+  $("#ask-input").focus();
+}));
 $("#tour-btn").addEventListener("click", () => { closeBrainModal(); DataOrbitTour.start(); });
-loadHealth().then(() => {
+loadHealth().then(async () => {
+  state.hw = await BrowserAI.detect();
   renderBrainPill();
+  // Browser AI: if the model is already on this device, warm it up in the background.
+  const saved = loadBrainCfg();
+  if (saved.provider === "browser" && saved.browser_model && state.hw.webgpu && (await BrowserAI.isCached(saved.browser_model))) {
+    BrowserAI.load(saved.browser_model).catch(() => {});
+  }
   const needBrain = () => { if (!loadBrainCfg().provider) openBrainModal(); };  // first visit: pick a brain
   if (!DataOrbitTour.seen()) DataOrbitTour.start({ onEnd: needBrain });         // first visit: tour first
   else needBrain();

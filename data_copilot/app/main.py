@@ -7,17 +7,19 @@ import secrets
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import analyst, engine
+import json
 import time
 
 import httpx
 
 from .brain import Brain, BrainError, build_brain, get_brain
 from .brain import anthropic_brain, gemini_brain
+from .brain.browser_brain import NeedCompletion
 from .brain.ollama_brain import list_models
 from .config import get_settings
 from .sources import SUPPORTED_EXTENSIONS
@@ -52,9 +54,19 @@ async def workspace_cookie(request: Request, call_next):
 
 
 # ── request models ────────────────────────────────────────────
-class AskIn(BaseModel):
+class BrainIn(BaseModel):
+    # Browser AI only: model outputs the browser has produced so far (see brain/browser_brain.py).
+    completions: list[dict] = Field(default_factory=list, max_length=12)
+
+
+class AskIn(BrainIn):
     question: str = Field(..., min_length=1, max_length=2000)
     history: list[dict] = Field(default_factory=list)
+    format: str = Field("auto", pattern="^(auto|text|table|chart)$")
+
+
+class PullIn(BaseModel):
+    model: str = Field(..., min_length=1, max_length=200, pattern=r"^[A-Za-z0-9._:/\-]+$")
 
 
 class SqlIn(BaseModel):
@@ -82,10 +94,20 @@ async def _nf(_, __):
     return JSONResponse({"detail": "Dataset not found."}, status_code=404)
 
 
-def brain_for(request: Request) -> Brain:
+def brain_for(request: Request, completions: list[dict] | None = None) -> Brain:
     """The brain the browser selected (headers), else the server default."""
     h = request.headers
-    return build_brain(h.get("x-brain-provider"), h.get("x-brain-model"), h.get("x-brain-key"))
+    return build_brain(h.get("x-brain-provider"), h.get("x-brain-model"), h.get("x-brain-key"), completions)
+
+
+async def run_ai(fn, *args):
+    """Run an AI flow; a Browser AI hand-off becomes a normal response asking the browser for the next step."""
+    try:
+        return await run_in_threadpool(fn, *args)
+    except NeedCompletion as n:
+        return {"need_completion": n.payload}
+    except BrainError as e:
+        raise HTTPException(502, str(e))
 
 
 # ── routes ────────────────────────────────────────────────────
@@ -113,6 +135,35 @@ def ollama_models():
         return {"reachable": True, "url": url, "models": list_models(url)}
     except (httpx.HTTPError, ValueError, KeyError) as e:
         return {"reachable": False, "url": url, "models": [], "error": str(e)}
+
+
+@app.post("/api/brain/ollama-pull")
+def ollama_pull(body: PullIn):
+    """Download a model into Ollama, streaming progress lines (NDJSON) back to the browser."""
+    url = get_settings().ollama_base_url.rstrip("/")
+
+    def stream():
+        try:
+            with httpx.stream("POST", f"{url}/api/pull", json={"model": body.model, "stream": True},
+                              timeout=httpx.Timeout(30, read=600)) as r:
+                if r.status_code >= 400:
+                    r.read()
+                    yield json.dumps({"error": _pull_error(r)}) + "\n"
+                    return
+                for line in r.iter_lines():
+                    if line.strip():
+                        yield line + "\n"
+        except httpx.HTTPError as e:
+            yield json.dumps({"error": f"Couldn't reach Ollama at {url}: {e}"}) + "\n"
+
+    return StreamingResponse(stream(), media_type="application/x-ndjson")
+
+
+def _pull_error(r: httpx.Response) -> str:
+    try:
+        return r.json().get("error") or f"Ollama returned HTTP {r.status_code}"
+    except ValueError:
+        return f"Ollama returned HTTP {r.status_code}"
 
 
 CLOUD_LISTERS = {"anthropic": anthropic_brain.list_models, "gemini": gemini_brain.list_models}
@@ -184,22 +235,33 @@ def delete_dataset(request: Request, ds_id: str):
     return {"deleted": ds_id}
 
 
-@app.post("/api/datasets/{ds_id}/insights")
-async def insights(request: Request, ds_id: str, refresh: bool = False):
-    _meta_or_404(ds_id, request)
+def _brain_or_502(request: Request, completions: list[dict] | None = None) -> Brain:
     try:
-        return await run_in_threadpool(analyst.get_insights, ds_id, brain_for(request), refresh)
+        return brain_for(request, completions)
     except BrainError as e:
         raise HTTPException(502, str(e))
+
+
+@app.post("/api/datasets/{ds_id}/insights")
+async def insights(request: Request, ds_id: str, refresh: bool = False, body: BrainIn | None = None):
+    _meta_or_404(ds_id, request)
+    brain = _brain_or_502(request, body.completions if body else None)
+    return await run_ai(analyst.get_insights, ds_id, brain, refresh)
+
+
+@app.post("/api/datasets/{ds_id}/suggestions")
+async def suggestions(request: Request, ds_id: str, body: BrainIn | None = None):
+    """More AI-suggested analyses, different from the ones already shown."""
+    _meta_or_404(ds_id, request)
+    brain = _brain_or_502(request, body.completions if body else None)
+    return await run_ai(analyst.more_suggestions, ds_id, brain)
 
 
 @app.post("/api/datasets/{ds_id}/ask")
 async def ask(request: Request, ds_id: str, body: AskIn):
     _meta_or_404(ds_id, request)
-    try:
-        return await run_in_threadpool(analyst.ask, ds_id, body.question, brain_for(request), body.history)
-    except BrainError as e:
-        raise HTTPException(502, str(e))
+    brain = _brain_or_502(request, body.completions)
+    return await run_ai(analyst.ask, ds_id, body.question, brain, body.history, body.format)
 
 
 @app.post("/api/datasets/{ds_id}/sql")

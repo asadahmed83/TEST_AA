@@ -12,7 +12,7 @@ from functools import lru_cache
 from ..config import Settings, get_settings
 from .base import Brain, BrainError  # noqa: F401
 
-PROVIDERS = ("ollama", "anthropic", "gemini")
+PROVIDERS = ("browser", "ollama", "anthropic", "gemini")
 
 
 def _make(s: Settings) -> Brain:
@@ -35,14 +35,18 @@ def get_brain() -> Brain:
 
 
 def build_brain(provider: str | None = None, model: str | None = None,
-                api_key: str | None = None) -> Brain:
+                api_key: str | None = None, completions: list[dict] | None = None) -> Brain:
     """Brain chosen in the web app. Falls back to the server default if no provider."""
     provider = (provider or "").strip().lower()
     if not provider:
         return get_brain()
     if provider not in PROVIDERS:
-        raise BrainError(f"Unknown brain '{provider}'. Use ollama, anthropic or gemini.")
+        raise BrainError(f"Unknown brain '{provider}'. Use browser, ollama, anthropic or gemini.")
     model = (model or "").strip()
+    if provider == "browser":
+        # The model runs in the user's browser; the server only hands it prompts.
+        from .browser_brain import BrowserBrain
+        return BrowserBrain(model, completions)
     api_key = (api_key or "").strip()
     changes: dict = {"brain_provider": provider}
     if provider == "ollama":
