@@ -47,6 +47,8 @@ class Settings:
     max_upload_mb: int
     max_result_rows: int
     sql_retry_attempts: int
+    # Gemma 3 (browser): .task / .litertlm model files offered to browsers
+    models_dir: Path
 
 
 @lru_cache
@@ -68,4 +70,5 @@ def get_settings() -> Settings:
         max_upload_mb=_int("MAX_UPLOAD_MB", 200),
         max_result_rows=_int("MAX_RESULT_ROWS", 5000),
         sql_retry_attempts=_int("SQL_RETRY_ATTEMPTS", 2),
+        models_dir=Path(os.getenv("MODELS_DIR", str(Path(__file__).resolve().parent.parent / "models"))).expanduser().resolve(),
     )

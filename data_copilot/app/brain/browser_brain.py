@@ -62,3 +62,12 @@ class BrowserBrain(Brain):
         self.last_ms = done.get("ms") if isinstance(done.get("ms"), (int, float)) else None
         out = done.get("output")
         return out if isinstance(out, dict) else parse_json(out if isinstance(out, str) else json.dumps(out))
+
+
+class GemmaBrain(BrowserBrain):
+    """Gemma 3 in the browser via MediaPipe. Same hand-off; the browser asks for JSON in the prompt
+    (MediaPipe has no JSON grammar), so outputs are parsed tolerantly by parse_json."""
+    provider = "gemma"
+
+    def __init__(self, model: str, completions: list[dict] | None = None):
+        super().__init__(model or "gemma-3", completions)

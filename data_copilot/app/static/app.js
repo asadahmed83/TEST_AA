@@ -72,7 +72,10 @@ async function loadHealth() {
 
 // ── brain settings (stored only in this browser) ─────────────
 const BRAIN_STORE = "dc_brain";
-const PROVIDER_LABEL = { browser: "Browser AI", ollama: "Local Ollama", gemini: "Gemini", anthropic: "Anthropic" };
+const PROVIDER_LABEL = { browser: "Browser AI", ollama: "Local Ollama", gemini: "Gemini", anthropic: "Anthropic", gemma: "Gemma 3" };
+// The two brains that run on this device. Both expose the same load / complete / status API.
+const ON_DEVICE = { browser: () => window.BrowserAI, gemma: () => window.GemmaAI };
+const deviceModel = (cfg) => (cfg.provider === "gemma" ? cfg.gemma_model : cfg.browser_model) || "";
 const DOT = { green: "🟢", yellow: "🟡", red: "🔴" };
 const RATING_TEXT = { green: "runs great on this device", yellow: "OK on this device, but slower", red: "too large for this device" };
 const GEMINI_KEY_URL = "https://aistudio.google.com/apikey";
@@ -85,6 +88,7 @@ function brainHeaders(cfg) {
   if (!cfg.provider) return {};
   const h = { "X-Brain-Provider": cfg.provider };
   if (cfg.provider === "browser") h["X-Brain-Model"] = cfg.browser_model || "";
+  else if (cfg.provider === "gemma") h["X-Brain-Model"] = GemmaAI.fileName(cfg.gemma_model || "");
   else if (cfg.provider === "ollama") h["X-Brain-Model"] = cfg.ollama_model || "";
   else {
     h["X-Brain-Key"] = cfg[`${cfg.provider}_key`] || "";
@@ -94,6 +98,7 @@ function brainHeaders(cfg) {
 }
 
 const browserModelLabel = (id) => BrowserAI.models().find((m) => m.id === id)?.label || id;
+const gemmaModelLabel = (id) => (id ? GemmaAI.describe(GemmaAI.fileName(id)).label : "");
 
 function renderBrainPill() {
   const cfg = loadBrainCfg();
@@ -107,11 +112,12 @@ function renderBrainPill() {
     return;
   }
   let detail = cfg.provider === "browser" ? browserModelLabel(cfg.browser_model)
+    : cfg.provider === "gemma" ? gemmaModelLabel(cfg.gemma_model)
     : cfg.provider === "ollama" ? cfg.ollama_model
     : cfg[`${cfg.provider}_model`] || state.health?.default_models?.[cfg.provider] || "";
   let cls = "ok";
-  if (cfg.provider === "browser") {
-    const st = BrowserAI.status();
+  if (ON_DEVICE[cfg.provider]) {
+    const st = ON_DEVICE[cfg.provider]().status();
     if (st.state === "loading") { cls = "busy"; detail += ` · ${st.text.startsWith("Loading") ? "loading" : "downloading"} ${Math.round(st.progress * 100)}%`; }
     else if (st.state === "error") { cls = "bad"; detail += " · failed to load"; }
     else if (st.state !== "ready") cls = "busy";
@@ -126,6 +132,7 @@ function draftCfg() {
   return {
     provider: checked ? checked.value : "",
     browser_model: $("#browser-model").value,
+    gemma_model: $("#gemma-model").value,
     ollama_model: $("#ollama-model").value.trim(),
     gemini_key: $("#gemini-key").value.trim(),
     anthropic_key: $("#anthropic-key").value.trim(),
@@ -155,6 +162,10 @@ function validateDraft(cfg) {
     if (!state.hw?.webgpu) return "This browser can't run Browser AI. Pick Gemini or Anthropic instead.";
     if (!cfg.browser_model) return "Pick a model.";
   }
+  if (cfg.provider === "gemma") {
+    if (!state.hw?.webgpu) return "This browser can't run Gemma 3. Pick Gemini or Anthropic instead.";
+    if (!cfg.gemma_model) return "Add a Gemma model first (choose the file you downloaded, or paste a link).";
+  }
   if (cfg.provider === "ollama" && !cfg.ollama_model) return "Pick an installed model (or download one below).";
   if ((cfg.provider === "gemini" || cfg.provider === "anthropic") && !cfg[`${cfg.provider}_key`]) return `Enter your ${PROVIDER_LABEL[cfg.provider]} API key.`;
   return "";
@@ -172,6 +183,7 @@ async function openBrainModal() {
   selectProvider(cfg.provider || (state.hw.webgpu ? "browser" : ""));
   renderDevice();
   renderBrowserModels(cfg.browser_model);
+  renderGemmaModels(cfg.gemma_model || "");
   loadOllamaModels(cfg.ollama_model || "");
   ["gemini", "anthropic"].forEach((p) => loadCloudModels(p, cfg[`${p}_model`] || ""));
 }
@@ -196,6 +208,7 @@ function onDeviceChange() {
   renderBrowserModels($("#browser-model").value, true);
   renderOllamaOptions($("#ollama-model").value);
   renderPullOptions();
+  renderGemmaModels($("#gemma-model").value);
 }
 
 // ── Browser AI card ──────────────────────────────────────────
@@ -261,6 +274,90 @@ function startBrowserLoad(id) {
   selectProvider("browser");
   BrowserAI.load(id).catch(() => {});
   renderBrowserCard();
+}
+
+// ── Gemma 3 card ─────────────────────────────────────────────
+// Models just added (a picked file or a pasted link) that aren't saved in the browser yet.
+const gemmaPending = new Map();
+let gemmaSeq = 0;
+
+async function renderGemmaModels(wanted) {
+  const seq = ++gemmaSeq, sel = $("#gemma-model"), hw = state.hw || {};
+  const list = await GemmaAI.list();
+  if (seq !== gemmaSeq) return;
+  gemmaPending.forEach((src, id) => {
+    if (!list.some((m) => m.id === id)) {
+      const name = src.file ? src.file.name : GemmaAI.fileName(id), need = Math.round(((src.file?.size || 0.6 * 1024 ** 3) / 1024 ** 3 * 1.2 + 0.8) * 10) / 10;
+      list.push({ id, name, ...GemmaAI.describe(name), source: src.file ? "file" : "link", cached: false, need, rating: BrowserAI.rateBrowser(need),
+        dl: Math.round(((src.file?.size || 0) / 1024 ** 3) * 10) / 10 });
+    }
+  });
+  state.gemma = list;
+  const where = { server: "from this server", file: "your file", link: "from a link" };
+  if (!list.length) sel.replaceChildren(h("option", { value: "" }, "No Gemma model yet: add one on the right →"));
+  else sel.replaceChildren(...list.map((m) => h("option", { value: m.id, title: `${m.name}. Needs ~${m.need} GB GPU memory.` },
+    `${DOT[m.rating]} ${m.label} · ${m.dl ? `~${m.dl} GB · ` : ""}${where[m.source]}${m.cached ? " · ✓ saved" : ""}`)));
+  const ok = (m) => m.rating !== "red";
+  sel.value = list.some((m) => m.id === wanted) ? wanted : (list.find((m) => m.cached && ok(m)) || list.find(ok) || list[0] || { id: "" }).id;
+  sel.disabled = !hw.webgpu || !list.length;
+  $("#gemma-hf").href = GemmaAI.HF_PAGE;
+  $("#gemma-file").textContent = GemmaAI.RECOMMENDED_FILE;
+  renderGemmaCard();
+}
+
+async function renderGemmaCard() {
+  const hw = state.hw || {}, note = $("#gemma-note"), box = $("#gemma-status"), warn = $("#gemma-warn");
+  const m = (state.gemma || []).find((x) => x.id === $("#gemma-model").value);
+  $("#gemma-remove").classList.toggle("hidden", !m?.cached);
+  warn.classList.toggle("hidden", !!hw.webgpu && !(m && m.rating === "red"));
+  warn.replaceChildren(...(!hw.webgpu ? [
+    h("b", {}, "This browser or device can't run Gemma 3"), " (it needs WebGPU, available in the latest Chrome, Edge, Safari and Firefox). ",
+    ...cloudNudge(),
+  ] : [
+    h("b", {}, "⚠️ This model is too large for this device. "),
+    "You can still try, but it may fail to load or be very slow. ",
+    ...cloudNudge(),
+  ]));
+  if (!hw.webgpu || !m) { note.textContent = hw.webgpu ? "Gemma 3 1B (~0.5 GB) is a good start on most devices." : ""; box.replaceChildren(); return; }
+  note.textContent = `${DOT[m.rating]} ${m.label}${m.note ? `: ${m.note}` : ""}. Needs ~${m.need} GB GPU memory, ${RATING_TEXT[m.rating]}.`;
+  const st = GemmaAI.status();
+  if (st.state === "loading" && st.modelId === m.id) {
+    box.replaceChildren(h("div", { class: "progress" }, h("i", { style: `width:${Math.round(st.progress * 100)}%` })),
+      h("span", {}, `${st.text} ${Math.round(st.progress * 100)}%`));
+    return;
+  }
+  if (st.state === "ready" && st.modelId === m.id) {
+    box.replaceChildren(h("span", { class: "ready" }, "✓ Ready on this device"),
+      h("span", {}, st.tps ? `· ~${st.tps} tokens/s, about ${secsPerQuestion(st.tps)} s per question` : "· measuring speed…"));
+    return;
+  }
+  box.replaceChildren(...[
+    h("button", { type: "button", class: "btn sm primary", onclick: () => startGemmaLoad(m.id) },
+      m.cached ? "Load model" : m.source === "file" ? "Save & load" : `⬇ Download${m.dl ? ` (~${m.dl} GB, one time)` : ""}`),
+    h("span", {}, m.cached ? "Saved in this browser." : "Kept in your browser afterwards."),
+    st.state === "error" && st.modelId === m.id ? h("span", { class: "err" }, st.error) : null].filter(Boolean));
+}
+
+function startGemmaLoad(id) {
+  selectProvider("gemma");
+  GemmaAI.load(id, gemmaPending.get(id) || {})
+    .then(() => { gemmaPending.delete(id); renderGemmaModels(id); })
+    .catch(() => {});
+  renderGemmaCard();
+}
+
+function addGemmaModel(id, src) {
+  gemmaPending.set(id, src);
+  selectProvider("gemma");
+  renderGemmaModels(id).then(() => startGemmaLoad(id));
+}
+
+async function removeGemmaModel() {
+  const id = $("#gemma-model").value;
+  if (!id || !confirm("Remove this Gemma model from your browser? You can add it again later.")) return;
+  await GemmaAI.remove(id);
+  gemmaPending.delete(id);
+  renderGemmaModels("");
 }
 
 // ── cloud model lists ────────────────────────────────────────
@@ -490,6 +587,15 @@ async function testBrain() {
       setTestMsg(`✓ Browser AI works · ${browserModelLabel(cfg.browser_model)} (${((performance.now() - t0) / 1000).toFixed(1)} s)`, "ok");
       return true;
     }
+    if (cfg.provider === "gemma") {
+      $("#brain-test-msg").append(h("span", { class: "spinner" }), "Loading Gemma 3 on this device…");
+      const t0 = performance.now();
+      await GemmaAI.load(cfg.gemma_model, gemmaPending.get(cfg.gemma_model) || {});
+      await GemmaAI.complete("You are a health check.", "Is everything OK?",
+        { type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"] });
+      setTestMsg(`✓ Gemma 3 works · ${gemmaModelLabel(cfg.gemma_model)} (${((performance.now() - t0) / 1000).toFixed(1)} s)`, "ok");
+      return true;
+    }
     $("#brain-test-msg").append(h("span", { class: "spinner" }), "Testing… (a local model can take ~30 s to load the first time)");
     const r = await api("/api/brain/test", { method: "POST", brain: cfg });
     setTestMsg(`✓ Connected to ${PROVIDER_LABEL[r.provider]} · ${r.model} (${(r.ms / 1000).toFixed(1)} s)`, "ok");
@@ -509,6 +615,7 @@ function saveBrain() {
   localStorage.setItem(BRAIN_STORE, JSON.stringify(cfg));
   closeBrainModal();
   if (cfg.provider === "browser") BrowserAI.load(cfg.browser_model).catch((e) => toast(e.message, true));
+  if (cfg.provider === "gemma") GemmaAI.load(cfg.gemma_model, gemmaPending.get(cfg.gemma_model) || {}).catch((e) => toast(e.message, true));
   renderBrainPill();
   toast(`AI brain set to ${PROVIDER_LABEL[cfg.provider]}`);
   if (state.current && !$("#insights .chip")) loadInsights(false);
@@ -532,6 +639,21 @@ function wireBrainModal() {
   $("#device-adjust-btn").addEventListener("click", () => $("#device-adjust").classList.toggle("hidden"));
   ["#hw-gpu", "#hw-vram", "#hw-ram"].forEach((s) => $(s).addEventListener("change", onDeviceChange));
   $("#browser-model").addEventListener("change", renderBrowserCard);
+  $("#gemma-model").addEventListener("change", renderGemmaCard);
+  $("#gemma-remove").addEventListener("click", removeGemmaModel);
+  $("#gemma-file-input").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    if (!/\.(task|litertlm)$/i.test(f.name)) return toast("Pick a Gemma web model file (it ends in .task).", true);
+    addGemmaModel(GemmaAI.localKey(f.name), { file: f });
+  });
+  $("#gemma-url-btn").addEventListener("click", () => {
+    const url = $("#gemma-url").value.trim();
+    if (!/^https?:\/\/\S+$/i.test(url)) return toast("Paste a full link starting with https://", true);
+    $("#gemma-url").value = "";
+    addGemmaModel(url, { url });
+  });
   $("#ollama-model").addEventListener("change", renderModelReq);
   $("#ollama-pull-btn").addEventListener("click", () => { selectProvider("ollama"); pullOllamaModel(); });
   ["gemini", "anthropic"].forEach((p) => {
@@ -553,6 +675,10 @@ function wireBrainModal() {
     renderBrainPill();
     if (!$("#brain-modal").classList.contains("hidden")) renderBrowserCard();
   });
+  GemmaAI.onStatus(() => {
+    renderBrainPill();
+    if (!$("#brain-modal").classList.contains("hidden")) renderGemmaCard();
+  });
 }
 
 // ── AI calls (all brains) ────────────────────────────────────
@@ -566,17 +692,18 @@ const STEP_TEXT = (need) => {
 
 async function aiCall(path, body = {}, onStep = () => {}) {
   const cfg = loadBrainCfg();
-  if (cfg.provider !== "browser") return api(path, { method: "POST", brain: true, body });
+  if (!ON_DEVICE[cfg.provider]) return api(path, { method: "POST", brain: true, body });
+  const ai = ON_DEVICE[cfg.provider](), model = deviceModel(cfg);
   let loadMs = 0;
-  if (BrowserAI.loadedId() !== cfg.browser_model) {
+  if (ai.loadedId() !== model) {
     const t0 = performance.now();
-    const st = BrowserAI.status();
-    const busy = st.state === "loading" && st.modelId === cfg.browser_model;
-    if (!busy && !(await BrowserAI.isCached(cfg.browser_model))) {
-      throw new Error("The Browser AI model isn't downloaded on this device yet. Open AI Brain settings and click Download.");
+    const st = ai.status();
+    const busy = st.state === "loading" && st.modelId === model;
+    if (!busy && !(await ai.isCached(model))) {
+      throw new Error(`The ${PROVIDER_LABEL[cfg.provider]} model isn't saved on this device yet. Open AI Brain settings and download it.`);
     }
-    const off = BrowserAI.onStatus((s) => s.state === "loading" && onStep(`Loading AI model on your device… ${Math.round(s.progress * 100)}%`));
-    try { await BrowserAI.load(cfg.browser_model); } finally { off(); }
+    const off = ai.onStatus((s) => s.state === "loading" && onStep(`Loading AI model on your device… ${Math.round(s.progress * 100)}%`));
+    try { await ai.load(model); } finally { off(); }
     loadMs = Math.round(performance.now() - t0);
   }
   const completions = [];
@@ -589,7 +716,7 @@ async function aiCall(path, body = {}, onStep = () => {}) {
     const need = r.need_completion;
     onStep(STEP_TEXT(need));
     const t0 = performance.now();
-    const output = await BrowserAI.complete(need.system, need.prompt, need.schema);
+    const output = await ai.complete(need.system, need.prompt, need.schema);
     completions.push({ key: need.key, output, ms: Math.round(performance.now() - t0) });
   }
 }
@@ -1081,9 +1208,8 @@ loadHealth().then(async () => {
   renderBrainPill();
   // Browser AI: if the model is already on this device, warm it up in the background.
   const saved = loadBrainCfg();
-  if (saved.provider === "browser" && saved.browser_model && state.hw.webgpu && (await BrowserAI.isCached(saved.browser_model))) {
-    BrowserAI.load(saved.browser_model).catch(() => {});
-  }
+  const ai = ON_DEVICE[saved.provider]?.(), model = deviceModel(saved);
+  if (ai && model && state.hw.webgpu && (await ai.isCached(model))) ai.load(model).catch(() => {});
   const needBrain = () => { if (!loadBrainCfg().provider) openBrainModal(); };  // first visit: pick a brain
   if (!DataOrbitTour.seen()) DataOrbitTour.start({ onEnd: needBrain });         // first visit: tour first
   else needBrain();
