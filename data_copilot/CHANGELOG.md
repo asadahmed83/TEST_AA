@@ -5,6 +5,10 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Browser AI model list shows what's on your device:** models are grouped into "✓ On this device · ready to
+  load" and "⬇ Needs a one-time download", each marked ✓ downloaded, ▶ loaded now, or with its download size.
+  The recommended model is starred (⭐), and if you pick another one the card names the recommended model with
+  a one-click **Use it**.
 - **Compact upload box:** one row (icon, title, "CSV, Excel, JSON, Parquet · 200 MB"), about a third of the
   old height. An ⓘ next to the title shows every supported file type grouped by kind (text tables, Excel, JSON,
   Parquet), the size limit, and that multi-sheet Excel files load each sheet as a table.

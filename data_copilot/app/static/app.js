@@ -221,14 +221,42 @@ function onDeviceChange() {
 }
 
 // ── Browser AI card ──────────────────────────────────────────
+// Which Browser AI models are already downloaded in this browser (refreshed when the picker opens).
+const baiCached = new Set();
+
 function renderBrowserModels(wanted, keepChoice = false) {
   const sel = $("#browser-model"), hw = state.hw || {};
   const list = BrowserAI.models(), rec = BrowserAI.recommended(list);
-  sel.replaceChildren(...list.map((m) => h("option", { value: m.id, title: `${m.label}: ${m.note}. Needs ~${m.need} GB GPU memory.` },
-    `${DOT[m.rating]} ${m.label} · ~${m.dl} GB${m.id === rec?.id ? " · Recommended" : ""}`)));
-  sel.value = (keepChoice || wanted) && list.some((m) => m.id === wanted) ? wanted : (rec || list[0]).id;
+  fillBrowserOptions((keepChoice || wanted) && list.some((m) => m.id === wanted) ? wanted : (rec || list[0]).id);
   sel.disabled = !hw.webgpu;
   renderBrowserCard();
+  refreshBrowserCached();
+}
+
+// Options are grouped: downloaded ones first (ready to load), then the rest. The recommended one is starred.
+function fillBrowserOptions(value = $("#browser-model").value) {
+  const sel = $("#browser-model");
+  const list = BrowserAI.models(), rec = BrowserAI.recommended(list), loaded = BrowserAI.loadedId();
+  const opt = (m) => h("option", { value: m.id, title: `${m.label}: ${m.note}. Needs ~${m.need} GB GPU memory.` },
+    [`${DOT[m.rating]} ${m.label}`,
+      m.id === loaded ? "▶ loaded now" : baiCached.has(m.id) ? "✓ downloaded" : `~${m.dl} GB download`,
+      m.id === rec?.id ? "⭐ Recommended" : ""].filter(Boolean).join(" · "));
+  const have = list.filter((m) => baiCached.has(m.id) || m.id === loaded), need = list.filter((m) => !have.includes(m));
+  sel.replaceChildren(...[
+    have.length && h("optgroup", { label: "✓ On this device · ready to load" }, ...have.map(opt)),
+    need.length && h("optgroup", { label: have.length ? "⬇ Needs a one-time download" : "⬇ Not downloaded yet · one-time download" }, ...need.map(opt)),
+  ].filter(Boolean));
+  sel.value = value;
+}
+
+async function refreshBrowserCached() {
+  if (!state.hw?.webgpu) return;
+  const ids = BrowserAI.models().map((m) => m.id);
+  const flags = await Promise.all(ids.map((id) => BrowserAI.isCached(id)));
+  const before = [...baiCached].sort().join();
+  baiCached.clear();
+  ids.forEach((id, i) => flags[i] && baiCached.add(id));
+  if ([...baiCached].sort().join() !== before) { fillBrowserOptions(); renderBrowserCard(); }
 }
 
 async function renderBrowserCard() {
@@ -245,7 +273,11 @@ async function renderBrowserCard() {
     ...cloudNudge(),
   ]));
   if (!hw.webgpu || !m) { note.textContent = ""; box.replaceChildren(); return; }
-  note.textContent = `${DOT[m.rating]} ${m.label}: ${m.note}. Needs ~${m.need} GB GPU memory, ${RATING_TEXT[m.rating]}.`;
+  const rec = BrowserAI.recommended();
+  note.replaceChildren(`${DOT[m.rating]} ${m.label}: ${m.note}. Needs ~${m.need} GB GPU memory, ${RATING_TEXT[m.rating]}.`,
+    ...(m.id === rec?.id ? [h("span", { class: "rec-tag" }, " ⭐ Recommended for your device")]
+      : rec ? [h("br"), "⭐ Recommended for your device: ", h("b", {}, rec.label), " ",
+        h("button", { type: "button", class: "linkish", onclick: () => { $("#browser-model").value = rec.id; renderBrowserCard(); } }, "Use it")] : []));
   const st = BrowserAI.status();
   if (st.state === "loading" && st.modelId === m.id) {
     box.replaceChildren(h("div", { class: "progress" }, h("i", { style: `width:${Math.round(st.progress * 100)}%` })),
@@ -571,8 +603,14 @@ function wireBrainModal() {
   $("#brain-modal").addEventListener("click", (e) => { if (e.target.id === "brain-modal") closeBrainModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBrainModal(); });
   // Keep the pill and the Browser AI card in step with download / load progress.
-  BrowserAI.onStatus(() => {
+  let lastLoaded = null;
+  BrowserAI.onStatus((st) => {
     renderBrainPill();
+    if (BrowserAI.loadedId() !== lastLoaded) {          // a model finished loading: it's downloaded now
+      lastLoaded = BrowserAI.loadedId();
+      if (lastLoaded) baiCached.add(lastLoaded);
+      fillBrowserOptions();
+    }
     if (!$("#brain-modal").classList.contains("hidden")) renderBrowserCard();
   });
 }

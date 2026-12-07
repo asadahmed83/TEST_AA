@@ -277,3 +277,6 @@ body, .sidebar, .card, .modal-card, .btn, .chip { transition: background-color .
 .timings .t { background: var(--page); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
 .timings .t.slow { border-color: #f2a600; }
 .timings .total { font-weight: 600; color: var(--ink); }
+.rec-tag { color: var(--accent); font-weight: 600; }
+#browser-model optgroup { font-weight: 600; }
+#browser-model option { font-weight: 400; }
