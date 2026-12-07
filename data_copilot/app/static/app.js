@@ -242,7 +242,7 @@ function renderBrowserModels(wanted, keepChoice = false) {
 function browserGroups() {
   const list = BrowserAI.models(), rec = BrowserAI.recommended(list), loaded = BrowserAI.loadedId();
   const row = (m) => ({ m, rec: m.id === rec?.id, downloaded: baiCached.has(m.id) || m.id === loaded,
-    status: m.id === loaded ? "▶ Currently Deployed" : baiCached.has(m.id) ? "✓ Downloaded, Ready to Deploy" : `~${m.dl} GB · Download Now` });
+    status: `~${m.dl} GB · ` + (m.id === loaded ? "▶ Currently Deployed" : baiCached.has(m.id) ? "✓ Downloaded, Ready to Deploy" : "Download Now") });
   const rows = list.map(row);
   return [["✓ Ready to be deployed on this device:", rows.filter((r) => r.downloaded)],
           ["⬇ Needs a one-time download:", rows.filter((r) => !r.downloaded)]].filter(([, r]) => r.length);

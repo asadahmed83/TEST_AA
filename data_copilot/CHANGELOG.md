@@ -5,6 +5,9 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Browser AI sizes:** every model in the Browser AI list now shows its size, including downloaded and
+  deployed ones (e.g. "Qwen3.5 4B · ~2.6 GB · ▶ Currently Deployed").
+
 - **Delete installed Ollama models:** the Installed model list now has a 🗑 in front of every model. It asks
   first (saying how much space it frees, and warning if it's your chosen brain), then deletes it through Ollama;
   the model reappears in the download list. The Browser AI and Ollama lists share one custom dropdown component.
