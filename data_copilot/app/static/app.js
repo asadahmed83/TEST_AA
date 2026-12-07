@@ -63,7 +63,8 @@ async function loadHealth() {
   try {
     const hl = await api("/api/health");
     state.health = hl;
-    $("#dz-sub").textContent = `${hl.supported_extensions.join(" ")} · max ${hl.limits.max_upload_mb} MB`;
+    $("#dz-sub").textContent = `CSV, Excel, JSON, Parquet · ${hl.limits.max_upload_mb} MB`;
+    $("#dropzone").title = `Click or drop a file here.\nSupported: ${hl.supported_extensions.join(" ")}\nMax ${hl.limits.max_upload_mb} MB`;
     $("#file-input").setAttribute("accept", hl.supported_extensions.join(","));
   } catch (e) {
     toast("Server unreachable", true);
