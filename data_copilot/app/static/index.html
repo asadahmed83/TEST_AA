@@ -62,7 +62,10 @@
       <div class="dz-sub" id="dz-sub">CSV, TXT, TSV, XLSX, JSON, Parquet</div>
     </label>
 
-    <div class="section-label">Datasets</div>
+    <div class="section-label ds-head">
+      <span>Datasets <span id="ds-usage" class="ds-usage"></span></span>
+      <button type="button" class="linkish danger hidden" id="ds-clear" title="Delete all your datasets from the server">Delete all</button>
+    </div>
     <ul id="dataset-list" class="dataset-list"></ul>
 
     <div class="section-label">Schema</div>

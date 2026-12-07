@@ -159,6 +159,28 @@ def test_workspaces_are_isolated_per_browser(client):
     assert client.get(f"/api/datasets/{ds}").status_code == 200  # owner still has it
 
 
+def test_list_shows_disk_use_and_delete_frees_it(client, tmp_path):
+    ds = _upload(client)["id"]
+    item = client.get("/api/datasets").json()[0]
+    assert item["disk_bytes"] > 0
+    r = client.delete(f"/api/datasets/{ds}").json()
+    assert r["freed_bytes"] == item["disk_bytes"]
+    assert not (tmp_path / "datasets" / ds).exists()          # gone from the drive, not just the list
+
+
+def test_delete_all_only_touches_my_workspace(client):
+    from app.main import app
+    mine = [_upload(client)["id"] for _ in range(3)]
+    stranger = TestClient(app)
+    theirs = _upload(stranger)["id"]
+    r = client.delete("/api/datasets").json()
+    assert r["deleted"] == 3 and r["freed_bytes"] > 0
+    assert client.get("/api/datasets").json() == []
+    assert all(client.get(f"/api/datasets/{d}").status_code == 404 for d in mine)
+    assert stranger.get(f"/api/datasets/{theirs}").status_code == 200   # other browser's data untouched
+    assert client.delete("/api/datasets").json() == {"deleted": 0, "freed_bytes": 0}
+
+
 def test_brain_test_endpoint(client):
     r = client.post("/api/brain/test", headers={"X-Brain-Provider": "ollama", "X-Brain-Model": "x"})
     assert r.status_code == 200 and r.json()["ok"] is True

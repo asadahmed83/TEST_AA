@@ -83,12 +83,32 @@ def list_datasets(workspace: str) -> list[dict]:
             m = json.loads(mp.read_text())
             if m.get("workspace") != workspace:
                 continue
-            out.append({k: m[k] for k in ("id", "name", "source", "created_at", "tables")})
+            item = {k: m[k] for k in ("id", "name", "source", "created_at", "tables")}
+            item["disk_bytes"] = disk_bytes(d)
+            out.append(item)
     return out
 
 
-def delete_dataset(ds_id: str) -> None:
-    shutil.rmtree(dataset_dir(ds_id))
+def disk_bytes(d: Path) -> int:
+    """Space a dataset takes on the server's drive."""
+    return sum(f.stat().st_size for f in d.rglob("*") if f.is_file())
+
+
+def delete_dataset(ds_id: str) -> int:
+    """Delete a dataset from disk; returns the bytes freed."""
+    d = dataset_dir(ds_id)
+    freed = disk_bytes(d)
+    shutil.rmtree(d)
+    return freed
+
+
+def delete_all(workspace: str) -> dict:
+    """Delete every dataset in one workspace (one browser's own list)."""
+    n = freed = 0
+    for item in list_datasets(workspace):
+        freed += delete_dataset(item["id"])
+        n += 1
+    return {"deleted": n, "freed_bytes": freed}
 
 
 # ── connections ───────────────────────────────────────────────

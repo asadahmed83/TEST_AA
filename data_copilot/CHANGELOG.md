@@ -5,6 +5,10 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Delete datasets, clearly:** every dataset row now has a visible 🗑 button and shows its size on the server
+  and upload date. The Datasets header shows the count and total space used, plus **Delete all** (2+ datasets;
+  only ever this browser's own datasets). Deleting removes the data from the server's drive and says how much
+  was freed. The list scrolls after a few entries instead of pushing the schema down. New API: `DELETE /api/datasets`.
 - **⚡ Fast mode** checkbox under the AI Brain button (any brain): skips the AI-written answer step and shows
   a summary straight from the data, with no follow-ups. Same numbers, table and chart; one less AI step per
   question. Remembered per browser; the ⓘ tooltip explains the trade-off.

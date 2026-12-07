@@ -598,26 +598,50 @@ async function aiCall(path, body = {}, onStep = () => {}) {
 async function loadDatasets(selectId) {
   state.datasets = await api("/api/datasets");
   const ul = $("#dataset-list");
+  const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "");
   ul.replaceChildren(
     ...state.datasets.map((d) =>
-      h("li", { class: d.id === (selectId || state.current) ? "active" : "", onclick: () => openDataset(d.id) },
-        h("span", {}, d.name),
-        h("button", { class: "del", title: "Delete dataset", onclick: (e) => { e.stopPropagation(); deleteDataset(d); } }, "✕"))
+      h("li", { class: d.id === (selectId || state.current) ? "active" : "", onclick: () => openDataset(d.id), title: d.name },
+        h("span", { class: "ds-name" }, h("b", {}, d.name), h("span", { class: "ds-sub" }, `${fmtBytes(d.disk_bytes)} · ${day(d.created_at)}`)),
+        h("button", { class: "del", title: `Delete "${d.name}" (frees ${fmtBytes(d.disk_bytes)})`, "aria-label": `Delete ${d.name}`,
+          onclick: (e) => { e.stopPropagation(); deleteDataset(d); } }, "🗑"))
     )
   );
   if (!state.datasets.length) ul.append(h("li", { class: "muted small" }, "No datasets yet"));
+  const total = state.datasets.reduce((a, d) => a + (d.disk_bytes || 0), 0);
+  $("#ds-usage").textContent = state.datasets.length ? `· ${state.datasets.length} · ${fmtBytes(total)}` : "";
+  $("#ds-clear").classList.toggle("hidden", state.datasets.length < 2);
 }
 
-async function deleteDataset(d) {
-  if (!confirm(`Delete dataset "${d.name}"?`)) return;
-  await api(`/api/datasets/${d.id}`, { method: "DELETE" });
-  if (state.current === d.id) {
+const fmtBytes = (b = 0) => (b < 1024 ** 2 ? `${Math.max(1, Math.round(b / 1024))} KB`
+  : b < 1024 ** 3 ? `${(b / 1024 ** 2).toFixed(1)} MB` : `${(b / 1024 ** 3).toFixed(2)} GB`);
+
+function closeDataset(ids) {
+  ids.forEach((id) => delete state.history[id]);
+  if (state.current && ids.includes(state.current)) {
     state.current = null;
     $("#workspace").classList.add("hidden");
     $("#empty-state").classList.remove("hidden");
     $("#schema").replaceChildren(h("div", { class: "muted small" }, "Select a dataset"));
   }
-  loadDatasets();
+}
+
+async function deleteDataset(d) {
+  if (!confirm(`Delete "${d.name}"?\n\nThis removes it from the server and frees ${fmtBytes(d.disk_bytes)}. It can't be undone; you can upload the file again any time.`)) return;
+  const r = await api(`/api/datasets/${d.id}`, { method: "DELETE" });
+  closeDataset([d.id]);
+  await loadDatasets();
+  toast(`Deleted "${d.name}" · freed ${fmtBytes(r.freed_bytes)}`);
+}
+
+async function deleteAllDatasets() {
+  const n = state.datasets.length;
+  const total = state.datasets.reduce((a, d) => a + (d.disk_bytes || 0), 0);
+  if (!n || !confirm(`Delete all ${n} datasets?\n\nThis frees ${fmtBytes(total)} on the server and can't be undone. Your original files on your computer are not touched.`)) return;
+  const r = await api("/api/datasets", { method: "DELETE" });
+  closeDataset(state.datasets.map((d) => d.id));
+  await loadDatasets();
+  toast(`Deleted ${r.deleted} datasets · freed ${fmtBytes(r.freed_bytes)}`);
 }
 
 async function upload(file) {
@@ -1075,6 +1099,7 @@ document.querySelectorAll(".fmt-pick button").forEach((b) => b.addEventListener(
   });
   $("#ask-input").focus();
 }));
+$("#ds-clear").addEventListener("click", deleteAllDatasets);
 $("#tour-btn").addEventListener("click", () => { closeBrainModal(); DataOrbitTour.start(); });
 loadHealth().then(async () => {
   state.hw = await BrowserAI.detect();

@@ -232,8 +232,13 @@ def get_dataset(request: Request, ds_id: str):
 @app.delete("/api/datasets/{ds_id}")
 def delete_dataset(request: Request, ds_id: str):
     _meta_or_404(ds_id, request)
-    engine.delete_dataset(ds_id)
-    return {"deleted": ds_id}
+    return {"deleted": ds_id, "freed_bytes": engine.delete_dataset(ds_id)}
+
+
+@app.delete("/api/datasets")
+def delete_all_datasets(request: Request):
+    """Delete all of this browser's datasets (never other users')."""
+    return engine.delete_all(request.state.workspace)
 
 
 def _brain_or_502(request: Request, completions: list[dict] | None = None) -> Brain:
