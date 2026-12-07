@@ -499,18 +499,50 @@ async function loadOllamaModels(wanted) {
   renderPullOptions();
 }
 
-// Top-right of the Ollama card: is Ollama there? (null = still checking)
+// Top-right of the Ollama card: is Ollama there? (null = still checking, "waiting" = user is starting it)
+let ollamaWait = null;
 function renderOllamaChip(found) {
   const old = $("#ollama-chip");
-  const chip = found === null
-    ? h("span", { class: "ollama-chip checking" }, "Checking for Ollama…")
-    : found
-      ? h("span", { class: "ollama-chip ok", title: "Ollama is running on this computer" }, "✓ Ollama is installed")
-      : h("a", { class: "ollama-chip missing", href: "https://ollama.com/download", target: "_blank", rel: "noopener",
-          title: "Free download for Windows, Mac and Linux. Already installed? Open the Ollama app, then click ↻." },
-          "⬇ Click here to install Ollama");
+  let chip;
+  if (found === null) chip = h("span", { class: "ollama-chip checking" }, "Checking for Ollama…");
+  else if (found === true) chip = h("span", { class: "ollama-chip ok", title: "Ollama is running on this computer" }, "✓ Ollama is installed");
+  else if (found === "waiting") chip = h("span", { class: "ollama-stack" },
+    h("span", { class: "ollama-chip waiting" }, h("span", { class: "spinner" }), "Looking for Ollama…",
+      h("small", {}, "Open the Ollama app (Start menu / Applications). This updates by itself when it starts.")),
+    h("button", { type: "button", class: "linkish small", onclick: stopOllamaWait }, "Stop looking"));
+  else chip = h("span", { class: "ollama-stack" },
+    h("button", { type: "button", class: "ollama-chip warn", onclick: waitForOllama,
+      title: "Open the Ollama app on this computer, and the app will pick it up within a few seconds." },
+      "⚠ Ollama is either not installed or closed", h("small", {}, "(Click here to try running Ollama)")),
+    h("a", { class: "ollama-chip missing", href: "https://ollama.com/download", target: "_blank", rel: "noopener",
+      title: "Free download for Windows, Mac and Linux" },
+      "⬇ Click here to install Ollama", h("small", {}, "(this will update and run Ollama if it already exists on the system)")));
   chip.id = "ollama-chip";
   old.replaceWith(chip);
+}
+
+// A web page can't start programs, so "try running" = ask the user to open Ollama, then watch for it.
+function waitForOllama(e) {
+  e?.preventDefault();
+  stopOllamaWait(null, true);
+  renderOllamaChip("waiting");
+  const until = Date.now() + 90_000;
+  const tick = async () => {
+    let r = {};
+    try { r = await api("/api/brain/ollama-models"); } catch { /* keep looking */ }
+    if (r.reachable) { ollamaWait = null; toast("Found Ollama ✓"); loadOllamaModels($("#ollama-model").value); return; }
+    if (Date.now() > until) { ollamaWait = null; renderOllamaChip(false); toast("Still can't find Ollama. If it isn't installed, use “Click here to install Ollama”.", true); return; }
+    ollamaWait = setTimeout(tick, 2500);
+  };
+  ollamaWait = setTimeout(tick, 1500);
+}
+
+function stopOllamaWait(e, silent = false) {
+  e?.preventDefault();
+  if (ollamaWait) clearTimeout(ollamaWait);
+  const was = ollamaWait;
+  ollamaWait = null;
+  if (was && !silent) renderOllamaChip(false);
 }
 
 function renderOllamaOptions(wanted) {
@@ -637,6 +669,7 @@ function renderModelReq() {
 }
 
 function closeBrainModal() {
+  stopOllamaWait(null, true);
   $("#brain-modal").classList.add("hidden");
 }
 

@@ -6,7 +6,9 @@ load at any time. See **Working with versions** below.
 ## Unreleased (after v1.0.0)
 
 - **Ollama status chip** in the top-right of the Local Ollama card: green **✓ Ollama is installed** when the app
-  finds Ollama, or an amber **⬇ Click here to install Ollama** link (ollama.com/download) when it doesn't. Refreshes with ↻.
+  finds Ollama. When it doesn't: **⚠ Ollama is either not installed or closed** (click to try running it: the app
+  asks you to open Ollama and watches for it for 90 s, switching to installed as soon as it starts) and
+  **⬇ Click here to install Ollama** (ollama.com/download; the installer also updates and starts an existing Ollama).
 - **Adjust specs** button in the brain picker's device line: a pill with a ⚙ icon (turns ✓ **Done** while the
   settings are open), replacing the small underlined link. Local Ollama shows the same green **Free** badge as Browser AI.
 - **Remove Browser AI models:** a downloaded model shows **🗑 Remove from this device**, which deletes it from
