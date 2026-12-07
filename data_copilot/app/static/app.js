@@ -253,7 +253,7 @@ function fillBrowserOptions(value = $("#browser-model").value) {
   sel.replaceChildren(...groups.map(([label, rows]) => h("optgroup", { label },
     ...rows.map((r) => h("option", { value: r.m.id }, [`${DOT[r.m.rating]} ${r.m.label}`, r.status, r.rec ? "⭐ Recommended" : ""].filter(Boolean).join(" · "))))));
   sel.value = value;
-  renderBrowserPicker(groups);
+  renderBrowserPicker();
 }
 
 function modelLine(r) {
@@ -262,47 +262,47 @@ function modelLine(r) {
     r.rec ? h("span", { class: "rec-mini", title: "Recommended for your device" }, " ⭐ ", h("small", {}, "Recommended")) : null].filter(Boolean);
 }
 
-function renderBrowserPicker(groups = browserGroups()) {
-  const wrap = $("#browser-msel"), sel = $("#browser-model"), btn = $(".msel-btn", wrap), listEl = $(".msel-list", wrap);
-  const cur = groups.flatMap(([, r]) => r).find((r) => r.m.id === sel.value);
-  btn.disabled = sel.disabled;
-  btn.replaceChildren(...(cur ? modelLine(cur) : [h("span", { class: "muted" }, "Pick a model")]), h("span", { class: "msel-caret" }, "▾"));
-  listEl.replaceChildren(...groups.flatMap(([label, rows]) => [
-    h("span", { class: "msel-group" }, label),
-    ...rows.map((r) => h("span", { class: `msel-row${r.m.id === sel.value ? " on" : ""}`, role: "option", tabindex: "-1",
-      "aria-selected": String(r.m.id === sel.value), "data-id": r.m.id, title: `${r.m.label}: ${r.m.note}. Needs ~${r.m.need} GB GPU memory.` },
-      r.downloaded
-        ? h("button", { type: "button", class: "msel-del", title: `Remove ${r.m.label} from this device (frees ~${r.m.dl} GB)`,
-            "aria-label": `Remove ${r.m.label} from this device` }, "🗑")
-        : h("span", { class: "msel-del-space" }),
-      ...modelLine(r))),
-  ]));
-}
-
-function openBrowserPicker(open) {
-  const wrap = $("#browser-msel"), listEl = $(".msel-list", wrap), btn = $(".msel-btn", wrap);
-  if (open && btn.disabled) return;
-  listEl.classList.toggle("hidden", !open);
-  btn.setAttribute("aria-expanded", String(open));
-  if (open) ($(".msel-row.on", listEl) || $(".msel-row", listEl))?.focus();
-}
-
-function wireBrowserPicker() {
-  const wrap = $("#browser-msel"), listEl = $(".msel-list", wrap), btn = $(".msel-btn", wrap), sel = $("#browser-model");
+// ── custom dropdown ──────────────────────────────────────────
+// Sits on top of a hidden native <select> (which keeps the value the rest of the app reads) so rows can
+// carry a 🗑 button, which a native dropdown can't. opts.groups() → [[groupLabel|null, rows]], each row
+// { id, parts() → nodes, deletable, delTitle, title }; opts.onDelete(id) handles the 🗑.
+const pickers = {};
+function makePicker(wrap, sel, opts) {
+  const btn = $(".msel-btn", wrap), listEl = $(".msel-list", wrap);
+  const open = (on) => {
+    if (on && btn.disabled) return;
+    listEl.classList.toggle("hidden", !on);
+    btn.setAttribute("aria-expanded", String(on));
+    if (on) ($(".msel-row.on", listEl) || $(".msel-row", listEl))?.focus();
+  };
+  const render = () => {
+    const groups = opts.groups().filter(([, rows]) => rows.length);
+    const cur = groups.flatMap(([, rows]) => rows).find((r) => r.id === sel.value);
+    btn.disabled = sel.disabled;
+    btn.replaceChildren(...(cur ? cur.parts() : [h("span", { class: "muted" }, sel.selectedOptions[0]?.textContent || "Pick a model")]),
+      h("span", { class: "msel-caret" }, "▾"));
+    listEl.replaceChildren(...groups.flatMap(([label, rows]) => [
+      label ? h("span", { class: "msel-group" }, label) : null,
+      ...rows.map((r) => h("span", { class: `msel-row${r.id === sel.value ? " on" : ""}`, role: "option", tabindex: "-1",
+        "aria-selected": String(r.id === sel.value), "data-id": r.id, title: r.title || "" },
+        r.deletable ? h("button", { type: "button", class: "msel-del", title: r.delTitle, "aria-label": r.delTitle }, "🗑")
+          : h("span", { class: "msel-del-space" }),
+        ...r.parts())),
+    ].filter(Boolean)));
+  };
   btn.addEventListener("click", (e) => {
     e.preventDefault();
-    if (!$('.brain-opt[data-p="browser"]').classList.contains("on")) selectProvider("browser");   // using it picks Browser AI
-    openBrowserPicker(listEl.classList.contains("hidden"));
+    opts.onOpen?.();
+    open(listEl.classList.contains("hidden"));
   });
   listEl.addEventListener("click", (e) => {
     e.preventDefault();
     const rowEl = e.target.closest(".msel-row");
     if (!rowEl) return;
-    const m = BrowserAI.models().find((x) => x.id === rowEl.dataset.id);
-    if (e.target.closest(".msel-del")) { openBrowserPicker(false); removeBrowserModel(m); return; }
-    sel.value = m.id;
+    if (e.target.closest(".msel-del")) { open(false); opts.onDelete(rowEl.dataset.id); return; }
+    sel.value = rowEl.dataset.id;
     sel.dispatchEvent(new Event("change", { bubbles: true }));
-    openBrowserPicker(false);
+    open(false);
     btn.focus();
   });
   listEl.addEventListener("keydown", (e) => {
@@ -313,10 +313,56 @@ function wireBrowserPicker() {
   });
   // Escape closes just the list, not the whole brain picker.
   wrap.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !listEl.classList.contains("hidden")) { e.stopPropagation(); openBrowserPicker(false); btn.focus(); }
+    if (e.key === "Escape" && !listEl.classList.contains("hidden")) { e.stopPropagation(); open(false); btn.focus(); }
   });
-  document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) openBrowserPicker(false); });
-  sel.addEventListener("change", () => renderBrowserPicker());
+  document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) open(false); });
+  sel.addEventListener("change", render);
+  // Whenever the app refills the select or (dis)ables it, redraw.
+  new MutationObserver(render).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+  render();
+  return { render, open };
+}
+
+const renderBrowserPicker = () => pickers.browser?.render();
+
+function wirePickers() {
+  pickers.browser = makePicker($("#browser-msel"), $("#browser-model"), {
+    onOpen: () => { if (!$('.brain-opt[data-p="browser"]').classList.contains("on")) selectProvider("browser"); },
+    onDelete: (id) => removeBrowserModel(BrowserAI.models().find((m) => m.id === id)),
+    groups: () => (BrowserAI.models().length ? browserGroups() : []).map(([label, rows]) => [label, rows.map((r) => ({
+      id: r.m.id, parts: () => modelLine(r), deletable: r.downloaded,
+      delTitle: `Remove ${r.m.label} from this device (frees ~${r.m.dl} GB)`,
+      title: `${r.m.label}: ${r.m.note}. Needs ~${r.m.need} GB GPU memory.` }))]),
+  });
+  pickers.ollama = makePicker($("#ollama-msel"), $("#ollama-model"), {
+    onOpen: () => { if (!$('.brain-opt[data-p="ollama"]').classList.contains("on")) selectProvider("ollama"); },
+    onDelete: (name) => deleteOllamaModel(name),
+    groups: () => [[null, (state.ollamaModels || []).map((m) => ({
+      id: m.name, deletable: true, title: reqTooltip(m),
+      delTitle: `Delete ${m.name} from Ollama${m.size_gb ? ` (frees ${m.size_gb} GB)` : ""}`,
+      parts: () => [h("span", { class: "msel-name" }, `${m.rating ? DOT[m.rating] : "⚪"} ${m.name}`),
+        h("span", { class: "msel-status" }, [m.parameters, m.size_gb ? `${m.size_gb} GB` : ""].filter(Boolean).map((x) => ` · ${x}`).join(""))],
+    }))]],
+  });
+}
+
+async function deleteOllamaModel(name) {
+  const m = (state.ollamaModels || []).find((x) => x.name === name) || { name };
+  const cfg = loadBrainCfg();
+  const inUse = cfg.provider === "ollama" && cfg.ollama_model === name;
+  const msg = [`Delete ${name} from Ollama?`, "",
+    `This removes it from this computer${m.size_gb ? ` and frees ${m.size_gb} GB of disk space` : ""}.`,
+    inUse ? "It's your chosen AI brain: pick another model afterwards." : "",
+    "You can download it again any time."].filter((x, i) => x || i === 1).join("\n");
+  if (!confirm(msg)) return;
+  try {
+    await api("/api/brain/ollama-delete", { method: "POST", body: { model: name } });
+    toast(`Deleted ${name}${m.size_gb ? ` · freed ${m.size_gb} GB` : ""}`);
+  } catch (e) {
+    toast(`Couldn't delete ${name}: ${e.message}`, true);
+  }
+  const cur = $("#ollama-model").value;
+  await loadOllamaModels(cur === name ? "" : cur);
 }
 
 async function refreshBrowserCached() {
@@ -785,7 +831,7 @@ function wireBrainModal() {
   });
   ["#hw-gpu", "#hw-vram", "#hw-ram"].forEach((s) => $(s).addEventListener("change", onDeviceChange));
   $("#browser-model").addEventListener("change", renderBrowserCard);
-  wireBrowserPicker();
+  wirePickers();
   $("#ollama-model").addEventListener("change", renderModelReq);
   $("#ollama-pull-btn").addEventListener("click", () => { selectProvider("ollama"); pullOllamaModel(); });
   $("#ollama-pull-model").addEventListener("change", renderPullNote);

@@ -168,6 +168,21 @@ def ollama_pull(body: PullIn):
     return StreamingResponse(stream(), media_type="application/x-ndjson")
 
 
+@app.post("/api/brain/ollama-delete")
+def ollama_delete(body: PullIn):
+    """Delete an installed model from Ollama (frees its disk space)."""
+    url = get_settings().ollama_base_url.rstrip("/")
+    try:
+        r = httpx.request("DELETE", f"{url}/api/delete", json={"model": body.model}, timeout=30)
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"Couldn't reach Ollama at {url}: {e}")
+    if r.status_code == 404:
+        raise HTTPException(404, f"{body.model} isn't installed in Ollama.")
+    if r.status_code >= 400:
+        raise HTTPException(502, _pull_error(r))
+    return {"deleted": body.model}
+
+
 def _pull_error(r: httpx.Response) -> str:
     try:
         return r.json().get("error") or f"Ollama returned HTTP {r.status_code}"

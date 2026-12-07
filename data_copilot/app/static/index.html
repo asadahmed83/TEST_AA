@@ -182,7 +182,11 @@
           <span id="ollama-chip" class="ollama-chip checking">Checking for Ollama…</span></label>
         <label class="field"><span>Installed model</span>
           <span class="key-wrap">
-            <select id="ollama-model"><option value="">Looking for models…</option></select>
+            <span class="msel" id="ollama-msel">
+              <button type="button" class="msel-btn" aria-haspopup="listbox" aria-expanded="false"></button>
+              <span class="msel-list hidden" role="listbox" aria-label="Installed Ollama models"></span>
+              <select id="ollama-model" class="msel-native" tabindex="-1" aria-hidden="true"><option value="">Looking for models…</option></select>
+            </span>
             <button type="button" class="btn sm" id="ollama-refresh" title="Refresh: re-scan installed models" aria-label="Refresh model list">↻</button>
           </span>
         </label>

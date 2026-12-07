@@ -5,6 +5,10 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Delete installed Ollama models:** the Installed model list now has a 🗑 in front of every model. It asks
+  first (saying how much space it frees, and warning if it's your chosen brain), then deletes it through Ollama;
+  the model reappears in the download list. The Browser AI and Ollama lists share one custom dropdown component.
+  New API: `POST /api/brain/ollama-delete`.
 - **Bigger Ollama download list:** ~30 models across Qwen, Llama, Gemma, Mistral, Phi, DeepSeek, GPT-OSS,
   Granite, SmolLM and TinyLlama, grouped into "✓ Good for data analysis · fits this PC", "⚠ Fits, but too small
   for reliable data analysis" and "🔴 Too large for this PC", each with its size. The recommended model (⭐) is

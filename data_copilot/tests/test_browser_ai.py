@@ -214,3 +214,19 @@ def test_ollama_catalog_refresh_checks_sizes_live(tmp_path):
 
     offline = ollama_catalog.refresh(tmp_path / "x", httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(503))))
     assert not offline["live"] and all(not m["checked"] for m in offline["models"])
+
+
+def test_ollama_delete_model(client, monkeypatch):
+    import app.main as main
+    seen = []
+
+    def handler(req):
+        seen.append((req.method, req.url.path, json.loads(req.content)["model"]))
+        return httpx.Response(200) if json.loads(req.content)["model"] == "qwen3:4b" else httpx.Response(404, json={"error": "model not found"})
+
+    fake = httpx.Client(transport=httpx.MockTransport(handler))
+    monkeypatch.setattr(main.httpx, "request", lambda method, url, **k: fake.request(method, url, json=k["json"]))
+    assert client.post("/api/brain/ollama-delete", json={"model": "qwen3:4b"}).json() == {"deleted": "qwen3:4b"}
+    assert seen == [("DELETE", "/api/delete", "qwen3:4b")]
+    assert client.post("/api/brain/ollama-delete", json={"model": "nope:1b"}).status_code == 404
+    assert client.post("/api/brain/ollama-delete", json={"model": "bad name; rm"}).status_code == 422
