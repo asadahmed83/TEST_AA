@@ -5,6 +5,9 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Gemini key links:** the Gemini card now offers "Set up a Free Gemini API Key" and "Set up a Paid Gemini
+  API Key for faster performance" (Google's billing page, which lifts the free tier's rate limits).
+
 - **Browser AI sizes:** every model in the Browser AI list now shows its size, including downloaded and
   deployed ones (e.g. "Qwen3.5 4B · ~2.6 GB · ▶ Currently Deployed").
 

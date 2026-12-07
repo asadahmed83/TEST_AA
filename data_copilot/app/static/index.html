@@ -216,7 +216,11 @@
       </div>
 
       <div class="brain-opt" data-p="gemini">
-        <label class="opt-head"><input type="checkbox" value="gemini" /> <b>Gemini</b> <span class="muted small">Google · bring your own key · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get a free key ↗</a></span></label>
+        <label class="opt-head"><input type="checkbox" value="gemini" /> <b>Gemini</b> <span class="muted small">Google · bring your own key</span></label>
+        <div class="key-links small">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Set up a Free Gemini API Key ↗</a>
+          <a href="https://ai.google.dev/gemini-api/docs/billing" target="_blank" rel="noopener">Set up a Paid Gemini API Key for faster performance ↗</a>
+        </div>
         <label class="field"><span>API Key</span>
           <span class="key-wrap"><input id="gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" /><button type="button" class="btn sm reveal" data-for="gemini-key">Show</button></span>
         </label>
