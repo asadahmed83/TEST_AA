@@ -320,3 +320,15 @@ body, .sidebar, .card, .modal-card, .btn, .chip { transition: background-color .
 .adjust-btn:hover .adj-ico { transform: rotate(60deg); }
 .adjust-btn[aria-expanded="true"] { color: var(--on-accent, #fff); background: var(--accent); border-color: var(--accent); }
 .adjust-btn[aria-expanded="true"] .adj-ico { background: rgba(255, 255, 255, .22); transform: none; }
+
+/* Ollama status chip, top-right of the Ollama card */
+.ollama-chip { margin-left: auto; flex: none; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; text-decoration: none; }
+.ollama-chip.checking { color: var(--ink-2); font-weight: 400; }
+.ollama-chip.ok { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); border: 1px solid color-mix(in srgb, var(--good) 40%, transparent); }
+.opt-head a.ollama-chip.missing { color: #b45309; background: color-mix(in srgb, #f59e0b 16%, transparent); border: 1px solid color-mix(in srgb, #f59e0b 55%, transparent); }
+[data-theme="dark"] .opt-head a.ollama-chip.missing { color: #fbbf24; }
+.opt-head a.ollama-chip.missing:hover { background: color-mix(in srgb, #f59e0b 28%, transparent); }
+.opt-head { flex-wrap: wrap; row-gap: 2px; }
+.opt-head b, .opt-head .badge { white-space: nowrap; }
+/* Ollama: title + chip on the first line, the description under it */
+.brain-opt[data-p="ollama"] .opt-head .muted { order: 3; flex-basis: 100%; padding-left: 24px; }

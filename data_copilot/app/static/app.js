@@ -478,6 +478,7 @@ async function loadOllamaModels(wanted) {
   state.ollamaModels = [];
   $("#ollama-req").classList.add("hidden");
   sel.replaceChildren(h("option", { value: "" }, "Looking for models…"));
+  renderOllamaChip(null);
   hint.className = "small muted hint";
   hint.textContent = "";
   let r;
@@ -486,6 +487,7 @@ async function loadOllamaModels(wanted) {
   } catch (e) {
     r = { reachable: false, models: [] };
   }
+  renderOllamaChip(r.reachable);
   $("#ollama-setup").classList.toggle("hidden", r.reachable);
   $("#ollama-get").classList.toggle("hidden", !r.reachable);
   if (!r.reachable) {
@@ -495,6 +497,20 @@ async function loadOllamaModels(wanted) {
   state.ollamaModels = r.models;
   renderOllamaOptions(wanted);
   renderPullOptions();
+}
+
+// Top-right of the Ollama card: is Ollama there? (null = still checking)
+function renderOllamaChip(found) {
+  const old = $("#ollama-chip");
+  const chip = found === null
+    ? h("span", { class: "ollama-chip checking" }, "Checking for Ollama…")
+    : found
+      ? h("span", { class: "ollama-chip ok", title: "Ollama is running on this computer" }, "✓ Ollama is installed")
+      : h("a", { class: "ollama-chip missing", href: "https://ollama.com/download", target: "_blank", rel: "noopener",
+          title: "Free download for Windows, Mac and Linux. Already installed? Open the Ollama app, then click ↻." },
+          "⬇ Click here to install Ollama");
+  chip.id = "ollama-chip";
+  old.replaceWith(chip);
 }
 
 function renderOllamaOptions(wanted) {
