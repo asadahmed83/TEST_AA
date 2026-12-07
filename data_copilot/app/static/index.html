@@ -164,7 +164,11 @@
       <div class="brain-opt" data-p="browser">
         <label class="opt-head"><input type="checkbox" value="browser" /> <b>Browser AI</b> <span class="badge">Free</span> <span class="muted small">runs on this device · nothing to install</span></label>
         <label class="field"><span>Model</span>
-          <span class="key-wrap"><select id="browser-model"></select></span>
+          <span class="key-wrap msel" id="browser-msel">
+            <button type="button" class="msel-btn" aria-haspopup="listbox" aria-expanded="false"></button>
+            <span class="msel-list hidden" role="listbox" aria-label="Browser AI models"></span>
+            <select id="browser-model" class="msel-native" tabindex="-1" aria-hidden="true"></select>
+          </span>
         </label>
         <div id="browser-note" class="small muted hint"></div>
         <div id="bai-status" class="bai-status"></div>

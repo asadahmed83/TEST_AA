@@ -231,24 +231,92 @@ function renderBrowserModels(wanted, keepChoice = false) {
   const list = BrowserAI.models(), rec = BrowserAI.recommended(list);
   fillBrowserOptions((keepChoice || wanted) && list.some((m) => m.id === wanted) ? wanted : (rec || list[0]).id);
   sel.disabled = !hw.webgpu;
+  renderBrowserPicker();
   renderBrowserCard();
   refreshBrowserCached();
 }
 
 // Options are grouped: downloaded ones first (ready to load), then the rest. The recommended one is starred.
-function fillBrowserOptions(value = $("#browser-model").value) {
-  const sel = $("#browser-model");
+// The hidden native <select> holds the value (the rest of the app reads it); the custom list on top
+// shows the same options with a 🗑 on each downloaded model, which a native dropdown can't hold.
+function browserGroups() {
   const list = BrowserAI.models(), rec = BrowserAI.recommended(list), loaded = BrowserAI.loadedId();
-  const opt = (m) => h("option", { value: m.id, title: `${m.label}: ${m.note}. Needs ~${m.need} GB GPU memory.` },
-    [`${DOT[m.rating]} ${m.label}`,
-      m.id === loaded ? "▶ Currently Deployed" : baiCached.has(m.id) ? "✓ Downloaded, Ready to Deploy" : `~${m.dl} GB · Download Now`,
-      m.id === rec?.id ? "⭐ Recommended" : ""].filter(Boolean).join(" · "));
-  const have = list.filter((m) => baiCached.has(m.id) || m.id === loaded), need = list.filter((m) => !have.includes(m));
-  sel.replaceChildren(...[
-    have.length && h("optgroup", { label: "✓ Ready to be deployed on this device:" }, ...have.map(opt)),
-    need.length && h("optgroup", { label: "⬇ Needs a one-time download:" }, ...need.map(opt)),
-  ].filter(Boolean));
+  const row = (m) => ({ m, rec: m.id === rec?.id, downloaded: baiCached.has(m.id) || m.id === loaded,
+    status: m.id === loaded ? "▶ Currently Deployed" : baiCached.has(m.id) ? "✓ Downloaded, Ready to Deploy" : `~${m.dl} GB · Download Now` });
+  const rows = list.map(row);
+  return [["✓ Ready to be deployed on this device:", rows.filter((r) => r.downloaded)],
+          ["⬇ Needs a one-time download:", rows.filter((r) => !r.downloaded)]].filter(([, r]) => r.length);
+}
+
+function fillBrowserOptions(value = $("#browser-model").value) {
+  const sel = $("#browser-model"), groups = browserGroups();
+  sel.replaceChildren(...groups.map(([label, rows]) => h("optgroup", { label },
+    ...rows.map((r) => h("option", { value: r.m.id }, [`${DOT[r.m.rating]} ${r.m.label}`, r.status, r.rec ? "⭐ Recommended" : ""].filter(Boolean).join(" · "))))));
   sel.value = value;
+  renderBrowserPicker(groups);
+}
+
+function modelLine(r) {
+  return [h("span", { class: "msel-name" }, `${DOT[r.m.rating]} ${r.m.label}`),
+    h("span", { class: "msel-status" }, ` · ${r.status}`),
+    r.rec ? h("span", { class: "rec-mini", title: "Recommended for your device" }, " ⭐ ", h("small", {}, "Recommended")) : null].filter(Boolean);
+}
+
+function renderBrowserPicker(groups = browserGroups()) {
+  const wrap = $("#browser-msel"), sel = $("#browser-model"), btn = $(".msel-btn", wrap), listEl = $(".msel-list", wrap);
+  const cur = groups.flatMap(([, r]) => r).find((r) => r.m.id === sel.value);
+  btn.disabled = sel.disabled;
+  btn.replaceChildren(...(cur ? modelLine(cur) : [h("span", { class: "muted" }, "Pick a model")]), h("span", { class: "msel-caret" }, "▾"));
+  listEl.replaceChildren(...groups.flatMap(([label, rows]) => [
+    h("span", { class: "msel-group" }, label),
+    ...rows.map((r) => h("span", { class: `msel-row${r.m.id === sel.value ? " on" : ""}`, role: "option", tabindex: "-1",
+      "aria-selected": String(r.m.id === sel.value), "data-id": r.m.id, title: `${r.m.label}: ${r.m.note}. Needs ~${r.m.need} GB GPU memory.` },
+      r.downloaded
+        ? h("button", { type: "button", class: "msel-del", title: `Remove ${r.m.label} from this device (frees ~${r.m.dl} GB)`,
+            "aria-label": `Remove ${r.m.label} from this device` }, "🗑")
+        : h("span", { class: "msel-del-space" }),
+      ...modelLine(r))),
+  ]));
+}
+
+function openBrowserPicker(open) {
+  const wrap = $("#browser-msel"), listEl = $(".msel-list", wrap), btn = $(".msel-btn", wrap);
+  if (open && btn.disabled) return;
+  listEl.classList.toggle("hidden", !open);
+  btn.setAttribute("aria-expanded", String(open));
+  if (open) ($(".msel-row.on", listEl) || $(".msel-row", listEl))?.focus();
+}
+
+function wireBrowserPicker() {
+  const wrap = $("#browser-msel"), listEl = $(".msel-list", wrap), btn = $(".msel-btn", wrap), sel = $("#browser-model");
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (!$('.brain-opt[data-p="browser"]').classList.contains("on")) selectProvider("browser");   // using it picks Browser AI
+    openBrowserPicker(listEl.classList.contains("hidden"));
+  });
+  listEl.addEventListener("click", (e) => {
+    e.preventDefault();
+    const rowEl = e.target.closest(".msel-row");
+    if (!rowEl) return;
+    const m = BrowserAI.models().find((x) => x.id === rowEl.dataset.id);
+    if (e.target.closest(".msel-del")) { openBrowserPicker(false); removeBrowserModel(m); return; }
+    sel.value = m.id;
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+    openBrowserPicker(false);
+    btn.focus();
+  });
+  listEl.addEventListener("keydown", (e) => {
+    const rows = [...listEl.querySelectorAll(".msel-row")], i = rows.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))]?.focus(); }
+    if ((e.key === "Enter" || e.key === " ") && i >= 0) { e.preventDefault(); rows[i].click(); }
+    if (e.key === "Delete" && i >= 0) rows[i].querySelector(".msel-del")?.click();
+  });
+  // Escape closes just the list, not the whole brain picker.
+  wrap.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !listEl.classList.contains("hidden")) { e.stopPropagation(); openBrowserPicker(false); btn.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) openBrowserPicker(false); });
+  sel.addEventListener("change", () => renderBrowserPicker());
 }
 
 async function refreshBrowserCached() {
@@ -279,7 +347,7 @@ async function renderBrowserCard() {
   note.replaceChildren(`${DOT[m.rating]} ${m.label}: ${m.note}. Needs ~${m.need} GB GPU memory, ${RATING_TEXT[m.rating]}.`,
     ...(m.id === rec?.id ? [h("span", { class: "rec-tag" }, " ⭐ Recommended for your device")]
       : rec ? [h("br"), "⭐ Recommended for your device: ", h("b", {}, rec.label), " ",
-        h("button", { type: "button", class: "linkish", onclick: () => { $("#browser-model").value = rec.id; renderBrowserCard(); } }, "Use it")] : []));
+        h("button", { type: "button", class: "linkish", onclick: () => { $("#browser-model").value = rec.id; renderBrowserPicker(); renderBrowserCard(); } }, "Use it")] : []));
   const st = BrowserAI.status();
   if (st.state === "loading" && st.modelId === m.id) {
     box.replaceChildren(h("div", { class: "progress" }, h("i", { style: `width:${Math.round(st.progress * 100)}%` })),
@@ -614,6 +682,7 @@ function wireBrainModal() {
   $("#device-adjust-btn").addEventListener("click", () => $("#device-adjust").classList.toggle("hidden"));
   ["#hw-gpu", "#hw-vram", "#hw-ram"].forEach((s) => $(s).addEventListener("change", onDeviceChange));
   $("#browser-model").addEventListener("change", renderBrowserCard);
+  wireBrowserPicker();
   $("#ollama-model").addEventListener("change", renderModelReq);
   $("#ollama-pull-btn").addEventListener("click", () => { selectProvider("ollama"); pullOllamaModel(); });
   ["gemini", "anthropic"].forEach((p) => {
