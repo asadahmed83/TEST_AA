@@ -280,3 +280,5 @@ body, .sidebar, .card, .modal-card, .btn, .chip { transition: background-color .
 .rec-tag { color: var(--accent); font-weight: 600; }
 #browser-model optgroup { font-weight: 600; }
 #browser-model option { font-weight: 400; }
+.btn.sm.remove-model { color: var(--critical); border-color: transparent; background: none; }
+.btn.sm.remove-model:hover { background: var(--page); border-color: var(--critical); }

@@ -5,6 +5,9 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Remove Browser AI models:** a downloaded model shows **🗑 Remove from this device**, which deletes it from
+  the browser and frees its disk space (after a confirmation that says how much). Removing the deployed model
+  stops it and frees its GPU memory first; if it was the chosen AI brain, the brain button flags it.
 - **Browser AI model list shows what's on your device:** models are grouped into "✓ Ready to be
   deployed on this device:" and "⬇ Needs a one-time download:", each marked ✓ Downloaded, Ready to Deploy,
   ▶ Currently Deployed, or its size with Download Now. The button for a downloaded model reads **Deploy Model**.

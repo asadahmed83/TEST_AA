@@ -197,9 +197,12 @@
     } catch { /* speed is informational only */ }
   }
 
+  // Delete a downloaded model from this browser. If it's the one running, free its GPU memory first.
   async function remove(id) {
-    try { await (await lib()).deleteModelAllInfoInCache(id); } catch { /* ignore */ }
-    if (loadedId === id) { loadedId = null; emit({ state: "idle", modelId: "" }); }
+    await queue;   // let any answer in progress finish
+    if (loadedId === id && engine) { try { await engine.unload(); } catch { /* ignore */ } }
+    await (await lib()).deleteModelAllInfoInCache(id);
+    if (loadedId === id || status.modelId === id) { loadedId = null; emit({ state: "idle", modelId: "", tps: null }); }
   }
 
   window.BrowserAI = {

@@ -136,6 +136,7 @@ function renderBrainPill() {
     const st = BrowserAI.status();
     if (st.state === "loading") { cls = "busy"; detail += ` · ${st.text.startsWith("Loading") ? "loading" : "downloading"} ${Math.round(st.progress * 100)}%`; }
     else if (st.state === "error") { cls = "bad"; detail += " · failed to load"; }
+    else if (cfg.provider === "browser" && baiRemoved.has(cfg.browser_model)) { cls = "bad"; detail += " · removed, download again"; }
     else if (st.state !== "ready") cls = "busy";
   }
   val.textContent = PROVIDER_LABEL[cfg.provider];
@@ -223,6 +224,7 @@ function onDeviceChange() {
 // ── Browser AI card ──────────────────────────────────────────
 // Which Browser AI models are already downloaded in this browser (refreshed when the picker opens).
 const baiCached = new Set();
+const baiRemoved = new Set();   // removed this session: the brain button flags it if it's the chosen model
 
 function renderBrowserModels(wanted, keepChoice = false) {
   const sel = $("#browser-model"), hw = state.hw || {};
@@ -284,9 +286,12 @@ async function renderBrowserCard() {
       h("span", {}, `${st.text} ${Math.round(st.progress * 100)}%`));
     return;
   }
+  const removeBtn = () => h("button", { type: "button", class: "btn sm remove-model", onclick: () => removeBrowserModel(m),
+    title: `Delete ${m.label} from this browser and free ~${m.dl} GB of disk space` }, "🗑 Remove from this device");
   if (st.state === "ready" && st.modelId === m.id) {
     box.replaceChildren(h("span", { class: "ready" }, "✓ Ready on this device"),
-      h("span", {}, st.tps ? `· ${st.tps} tokens/s, about ${secsPerQuestion(st.tps)} s per question` : "· measuring speed…"));
+      h("span", {}, st.tps ? `· ${st.tps} tokens/s, about ${secsPerQuestion(st.tps)} s per question` : "· measuring speed…"),
+      removeBtn());
     return;
   }
   const cached = await BrowserAI.isCached(m.id);
@@ -295,7 +300,30 @@ async function renderBrowserCard() {
     h("button", { type: "button", class: "btn sm primary", onclick: () => startBrowserLoad(m.id) },
       cached ? "Deploy Model" : `⬇ Download (~${m.dl} GB, one time)`),
     h("span", {}, cached ? "Already downloaded on this device." : "Saved in your browser afterwards. Starts when you click Download or Save."),
+    cached ? removeBtn() : null,
     st.state === "error" && st.modelId === m.id ? h("span", { class: "err" }, st.error) : null].filter(Boolean));
+}
+
+async function removeBrowserModel(m) {
+  const deployed = BrowserAI.loadedId() === m.id;
+  const inUse = loadBrainCfg().provider === "browser" && loadBrainCfg().browser_model === m.id;
+  const msg = [`Remove ${m.label} from this device?`, "",
+    `This deletes it from this browser and frees about ${m.dl} GB of disk space.`,
+    deployed ? "It's deployed right now, so it will stop running." : "",
+    inUse ? "It's your chosen AI brain: questions will need it downloaded again, or pick another model." : "",
+    "You can download it again any time."].filter((x, i) => x || i === 1).join("\n");
+  if (!confirm(msg)) return;
+  try {
+    await BrowserAI.remove(m.id);
+    baiCached.delete(m.id);
+    baiRemoved.add(m.id);
+    toast(`Removed ${m.label} · freed ~${m.dl} GB`);
+  } catch (e) {
+    toast(`Couldn't remove ${m.label}: ${e.message}`, true);
+  }
+  fillBrowserOptions();
+  renderBrowserCard();
+  renderBrainPill();
 }
 
 // ~350 tokens written per question across its AI steps, plus reading the prompts.
@@ -606,6 +634,7 @@ function wireBrainModal() {
   let lastLoaded = null;
   BrowserAI.onStatus((st) => {
     renderBrainPill();
+    if (st.state === "loading") baiRemoved.delete(st.modelId);   // downloading it again
     if (BrowserAI.loadedId() !== lastLoaded) {          // a model finished loading: it's downloaded now
       lastLoaded = BrowserAI.loadedId();
       if (lastLoaded) baiCached.add(lastLoaded);
