@@ -6,7 +6,8 @@ load at any time. See **Working with versions** below.
 ## Unreleased (after v1.0.0)
 
 - **Compact upload box:** one row (icon, title, "CSV, Excel, JSON, Parquet · 200 MB"), about a third of the
-  old height; hover it for the full list of supported file types.
+  old height. An ⓘ next to the title shows every supported file type grouped by kind (text tables, Excel, JSON,
+  Parquet), the size limit, and that multi-sheet Excel files load each sheet as a table.
 - **Delete datasets, clearly:** every dataset row now has a visible 🗑 button and shows its size on the server
   and upload date. The Datasets header shows the count and total space used, plus **Delete all** (2+ datasets;
   only ever this browser's own datasets). Deleting removes the data from the server's drive and says how much

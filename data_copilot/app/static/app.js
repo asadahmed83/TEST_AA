@@ -59,12 +59,33 @@ const fmt = (v) => {
 const isNumCol = (c) => NUM_RE.test(c.type);
 
 // ── health ───────────────────────────────────────────────
+// The ⓘ in the upload box: every file type the server accepts, grouped by kind.
+const FILE_GROUPS = [
+  ["Text tables", [".csv", ".tsv", ".psv", ".txt", ".dat"]],
+  ["Excel", [".xlsx", ".xls", ".xlsm"]],
+  ["JSON", [".json", ".jsonl", ".ndjson"]],
+  ["Parquet", [".parquet"]],
+];
+function renderFileTypes(exts, maxMb) {
+  const left = new Set(exts), rows = [];
+  FILE_GROUPS.forEach(([name, list]) => {
+    const have = list.filter((e) => exts.includes(e));
+    have.forEach((e) => left.delete(e));
+    if (have.length) rows.push(name, have.join("  "));
+  });
+  if (left.size) rows.push("Other", [...left].join("  "));
+  $("#dz-tip").replaceChildren(
+    h("b", {}, "All supported file types"),
+    h("div", { class: "dz-types" }, ...rows.map((t, i) => (i % 2 ? h("code", {}, t) : h("span", { class: "muted" }, t)))),
+    `Up to ${maxMb} MB per file. Click the box or drag a file onto it. Excel files with several sheets load every sheet as its own table.`);
+}
+
 async function loadHealth() {
   try {
     const hl = await api("/api/health");
     state.health = hl;
     $("#dz-sub").textContent = `CSV, Excel, JSON, Parquet · ${hl.limits.max_upload_mb} MB`;
-    $("#dropzone").title = `Click or drop a file here.\nSupported: ${hl.supported_extensions.join(" ")}\nMax ${hl.limits.max_upload_mb} MB`;
+    renderFileTypes(hl.supported_extensions, hl.limits.max_upload_mb);
     $("#file-input").setAttribute("accept", hl.supported_extensions.join(","));
   } catch (e) {
     toast("Server unreachable", true);
@@ -1082,10 +1103,13 @@ document.querySelectorAll(".tip-wrap").forEach((w) => {
   const place = () => {
     const r = w.getBoundingClientRect(), tip = $(".tip", w);
     tip.style.left = `${Math.min(r.left - 40, innerWidth - 316)}px`;
-    tip.style.top = `${Math.min(r.bottom + 6, innerHeight - tip.offsetHeight - 10)}px`;
+    const below = (w.closest(".dropzone") || w).getBoundingClientRect().bottom;  // never cover the box it explains
+    tip.style.top = `${Math.min(below + 6, innerHeight - tip.offsetHeight - 10)}px`;
   };
   ["mouseenter", "focus"].forEach((ev) => w.addEventListener(ev, () => requestAnimationFrame(place)));
 });
+// The ⓘ sits inside the upload box: clicking it shows the list, it doesn't open the file picker.
+$(".dz-info").addEventListener("click", (e) => { e.preventDefault(); e.currentTarget.focus(); });
 $("#fast-mode").checked = state.fast;
 $("#fast-mode").addEventListener("change", (e) => {
   state.fast = e.target.checked;

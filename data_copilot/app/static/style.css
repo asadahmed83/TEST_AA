@@ -78,6 +78,11 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
 .dropzone.busy { opacity: .6; pointer-events: none; }
 .dz-icon { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 16px; color: var(--accent); background: var(--accent-soft); }
+.dz-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dz-info { flex: none; font-size: 13px; padding: 0 2px; }
+.dz-info:hover, .dz-info:focus { color: var(--accent); }
+.dz-types { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0; }
+.dz-types code { font-size: 12px; }
 .dz-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
 .dz-title { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dz-sub { font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
