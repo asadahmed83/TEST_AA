@@ -5,8 +5,9 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
-- **Browser AI model list shows what's on your device:** models are grouped into "✓ On this device · ready to
-  load" and "⬇ Needs a one-time download", each marked ✓ downloaded, ▶ loaded now, or with its download size.
+- **Browser AI model list shows what's on your device:** models are grouped into "✓ Ready to be
+  deployed on this device:" and "⬇ Needs a one-time download:", each marked ✓ Downloaded, Ready to Deploy,
+  ▶ Currently Deployed, or its size with Download Now. The button for a downloaded model reads **Deploy Model**.
   The recommended model is starred (⭐), and if you pick another one the card names the recommended model with
   a one-click **Use it**.
 - **Compact upload box:** one row (icon, title, "CSV, Excel, JSON, Parquet · 200 MB"), about a third of the

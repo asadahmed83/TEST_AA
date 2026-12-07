@@ -239,12 +239,12 @@ function fillBrowserOptions(value = $("#browser-model").value) {
   const list = BrowserAI.models(), rec = BrowserAI.recommended(list), loaded = BrowserAI.loadedId();
   const opt = (m) => h("option", { value: m.id, title: `${m.label}: ${m.note}. Needs ~${m.need} GB GPU memory.` },
     [`${DOT[m.rating]} ${m.label}`,
-      m.id === loaded ? "▶ loaded now" : baiCached.has(m.id) ? "✓ downloaded" : `~${m.dl} GB download`,
+      m.id === loaded ? "▶ Currently Deployed" : baiCached.has(m.id) ? "✓ Downloaded, Ready to Deploy" : `~${m.dl} GB · Download Now`,
       m.id === rec?.id ? "⭐ Recommended" : ""].filter(Boolean).join(" · "));
   const have = list.filter((m) => baiCached.has(m.id) || m.id === loaded), need = list.filter((m) => !have.includes(m));
   sel.replaceChildren(...[
-    have.length && h("optgroup", { label: "✓ On this device · ready to load" }, ...have.map(opt)),
-    need.length && h("optgroup", { label: have.length ? "⬇ Needs a one-time download" : "⬇ Not downloaded yet · one-time download" }, ...need.map(opt)),
+    have.length && h("optgroup", { label: "✓ Ready to be deployed on this device:" }, ...have.map(opt)),
+    need.length && h("optgroup", { label: "⬇ Needs a one-time download:" }, ...need.map(opt)),
   ].filter(Boolean));
   sel.value = value;
 }
@@ -293,7 +293,7 @@ async function renderBrowserCard() {
   if ($("#browser-model").value !== m.id) return; // changed while we checked
   box.replaceChildren(...[
     h("button", { type: "button", class: "btn sm primary", onclick: () => startBrowserLoad(m.id) },
-      cached ? "Load model" : `⬇ Download (~${m.dl} GB, one time)`),
+      cached ? "Deploy Model" : `⬇ Download (~${m.dl} GB, one time)`),
     h("span", {}, cached ? "Already downloaded on this device." : "Saved in your browser afterwards. Starts when you click Download or Save."),
     st.state === "error" && st.modelId === m.id ? h("span", { class: "err" }, st.error) : null].filter(Boolean));
 }
