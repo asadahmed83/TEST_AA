@@ -200,11 +200,13 @@
         <div id="ollama-get" class="ollama-get hidden">
           <label class="field"><span>Download a model</span>
             <span class="key-wrap">
-              <select id="ollama-pull-model"></select>
-              <button type="button" class="btn sm primary" id="ollama-pull-btn">⬇ Download</button>
+              <select id="ollama-pull-model"><option value="">Loading models…</option></select>
+              <button type="button" class="btn sm" id="ollama-catalog-refresh" title="Refresh: re-check the Ollama library for current model sizes and re-scan installed models" aria-label="Refresh model list">↻</button>
             </span>
           </label>
+          <div id="ollama-pull-note" class="small muted hint"></div>
           <input id="ollama-pull-custom" class="custom-model small" type="text" spellcheck="false" placeholder="…or type any model name from ollama.com/library (e.g. mistral)" />
+          <button type="button" class="btn primary pull-btn" id="ollama-pull-btn">⬇ Download</button>
           <div id="ollama-pull-status" class="bai-status"></div>
         </div>
       </div>

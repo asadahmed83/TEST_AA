@@ -187,3 +187,30 @@ def test_fast_mode_and_timings_for_server_side_brains(client, monkeypatch):
     out = client.post(f"/api/datasets/{ds}/ask", json={"question": "Units by region?", "fast": True}).json()
     assert out["ok"] and out["fast"] and out["reasoning"] == "group by region"   # full schema for cloud brains
     assert [t["step"] for t in out["timings"]][-1] == "Run query"
+
+
+def test_ollama_catalog_lists_many_families_with_fit(client):
+    models = client.get("/api/brain/ollama-catalog").json()["models"]
+    assert len(models) >= 25
+    assert {"Qwen", "Llama", "Gemma", "Mistral", "Phi"} <= {m["family"] for m in models}
+    assert {"great", "good", "weak"} == {m["fit"] for m in models}
+    assert all(m["size_gb"] > 0 for m in models)
+
+
+def test_ollama_catalog_refresh_checks_sizes_live(tmp_path):
+    from app.brain import ollama_catalog
+
+    def registry(req):
+        if "/qwen3/manifests/8b" in str(req.url):
+            return httpx.Response(200, json={"layers": [{"size": 5_000_000_000}, {"size": 234_000_000}]})
+        return httpx.Response(404)
+
+    out = ollama_catalog.refresh(tmp_path, httpx.Client(transport=httpx.MockTransport(registry)))
+    q = next(m for m in out["models"] if m["name"] == "qwen3:8b")
+    assert out["live"] and out["checked"] == 1 and q["size_gb"] == 5.2 and q["checked"]
+    # remembered for next time; models the registry didn't answer for keep their built-in size
+    again = ollama_catalog.catalog(tmp_path)
+    assert next(m for m in again["models"] if m["name"] == "qwen3:8b")["checked"] and again["checked_at"]
+
+    offline = ollama_catalog.refresh(tmp_path / "x", httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(503))))
+    assert not offline["live"] and all(not m["checked"] for m in offline["models"])

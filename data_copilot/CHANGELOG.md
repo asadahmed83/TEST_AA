@@ -5,6 +5,13 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Bigger Ollama download list:** ~30 models across Qwen, Llama, Gemma, Mistral, Phi, DeepSeek, GPT-OSS,
+  Granite, SmolLM and TinyLlama, grouped into "✓ Good for data analysis · fits this PC", "⚠ Fits, but too small
+  for reliable data analysis" and "🔴 Too large for this PC", each with its size. The recommended model (⭐) is
+  the best one for data analysis that runs great on your hardware. A detail line explains the selected model
+  (fit, memory needed), the Download button names the model and size (amber when it's too large), and **↻**
+  re-checks sizes live against the Ollama registry and re-scans installed models. New API:
+  `GET /api/brain/ollama-catalog[?refresh=1]`.
 - **Ollama status chip** in the top-right of the Local Ollama card: green **✓ Ollama is installed** when the app
   finds Ollama. When it doesn't: **⚠ Ollama is either not installed or closed** (click to try running it: the app
   asks you to open Ollama and watches for it for 90 s, switching to installed as soon as it starts) and

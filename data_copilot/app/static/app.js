@@ -459,16 +459,9 @@ async function loadCloudModels(p, wanted) {
 
 // ── Local Ollama card ────────────────────────────────────────
 // Popular models worth downloading, best first. size = download GB (approx).
-const OLLAMA_SUGGESTED = [
-  { name: "qwen3:14b", size: 9.3, note: "very accurate" },
-  { name: "qwen3:8b", size: 5.2, note: "accurate, good all-rounder" },
-  { name: "qwen2.5-coder:7b", size: 4.7, note: "strong at SQL and code" },
-  { name: "gemma3:12b", size: 8.1, note: "accurate" },
-  { name: "llama3.1:8b", size: 4.9, note: "good all-rounder" },
-  { name: "qwen3:4b", size: 2.5, note: "fast, good balance" },
-  { name: "gemma3:4b", size: 3.3, note: "fast" },
-  { name: "qwen3:1.7b", size: 1.4, note: "fastest, simple questions only" },
-];
+// Download list for Local Ollama: comes from the server (app/brain/ollama_catalog.py) with each model's
+// fit for data analysis; sizes can be re-checked live with ↻.
+const FIT_TEXT = { great: "great for data analysis", good: "good for data analysis", weak: "⚠ too small for reliable data analysis" };
 const ollamaNeed = (sizeGB) => Math.ceil(sizeGB * 1.2 + 1); // same rule as the server's estimate
 
 async function loadOllamaModels(wanted) {
@@ -496,7 +489,7 @@ async function loadOllamaModels(wanted) {
   }
   state.ollamaModels = r.models;
   renderOllamaOptions(wanted);
-  renderPullOptions();
+  if (state.ollamaCatalog) renderPullOptions(); else loadOllamaCatalog();
 }
 
 // Top-right of the Ollama card: is Ollama there? (null = still checking, "waiting" = user is starting it)
@@ -576,19 +569,74 @@ function renderOllamaOptions(wanted) {
   renderModelReq();
 }
 
+let catalogRefreshing = false;
+async function loadOllamaCatalog(refresh = false) {
+  if (refresh) { catalogRefreshing = true; $("#ollama-catalog-refresh").disabled = true; renderPullNote(); }
+  try {
+    state.ollamaCatalog = await api(`/api/brain/ollama-catalog${refresh ? "?refresh=1" : ""}`);
+  } catch (e) {
+    if (refresh) toast(`Couldn't refresh the list: ${e.message}`, true);
+  } finally {
+    if (refresh) { catalogRefreshing = false; $("#ollama-catalog-refresh").disabled = false; }
+  }
+  if (refresh) {
+    const c = state.ollamaCatalog || {};
+    toast(c.live ? `Model list refreshed · sizes checked live for ${c.checked} models` : "Couldn't reach the Ollama library; showing built-in sizes", !c.live);
+  }
+  renderPullOptions();
+}
+
+function pullList() {
+  const have = new Set((state.ollamaModels || []).map((m) => m.name.replace(/:latest$/, "")));
+  return (state.ollamaCatalog?.models || []).filter((m) => !have.has(m.name))
+    .map((m) => ({ ...m, need: ollamaNeed(m.size_gb), rating: BrowserAI.rateOllama(ollamaNeed(m.size_gb)) }));
+}
+
 function renderPullOptions() {
   const sel = $("#ollama-pull-model");
-  if (!sel) return;
-  const have = new Set((state.ollamaModels || []).map((m) => m.name.replace(/:latest$/, "")));
-  const keep = sel.value;
-  const list = OLLAMA_SUGGESTED.filter((m) => !have.has(m.name))
-    .map((m) => ({ ...m, rating: BrowserAI.rateOllama(ollamaNeed(m.size)) }));
-  const order = { green: 0, yellow: 1, red: 2 };
-  list.sort((a, b) => order[a.rating] - order[b.rating]);  // best fit for this device first
-  sel.replaceChildren(...list.map((m, i) => h("option", { value: m.name, title: `Needs ~${ollamaNeed(m.size)} GB memory · ${RATING_TEXT[m.rating]}` },
-    `${DOT[m.rating]} ${m.name} · ${m.size} GB · ${m.note}${i === 0 && m.rating !== "red" ? " · Recommended" : ""}`)));
-  if (keep && list.some((m) => m.name === keep)) sel.value = keep;
-  if (!list.length) sel.replaceChildren(h("option", { value: "" }, "All suggested models are installed"));
+  if (!sel || !state.ollamaCatalog) return;
+  const keep = sel.value, list = pullList();
+  const fitOrder = { great: 0, good: 1, weak: 2 }, rateOrder = { green: 0, yellow: 1, red: 2 };
+  const fits = list.filter((m) => m.rating !== "red" && m.fit !== "weak")
+    .sort((a, b) => rateOrder[a.rating] - rateOrder[b.rating] || b.score - a.score || b.size_gb - a.size_gb);
+  const small = list.filter((m) => m.rating !== "red" && m.fit === "weak").sort((a, b) => b.score - a.score || b.size_gb - a.size_gb);
+  const big = list.filter((m) => m.rating === "red").sort((a, b) => a.size_gb - b.size_gb);
+  // Recommended: the best model for data analysis that runs great here (else the best that runs OK).
+  const rec = fits.find((m) => m.rating === "green") || fits[0];
+  state.ollamaRec = rec?.name;
+  const opt = (m) => h("option", { value: m.name, title: `${m.family} · ${m.note}` },
+    `${DOT[m.rating]} ${m.name} · ${m.size_gb} GB${m.name === rec?.name ? " · ⭐ Recommended" : ""}`);
+  sel.replaceChildren(...[
+    fits.length && h("optgroup", { label: "✓ Good for data analysis · fits this PC" }, ...fits.map(opt)),
+    small.length && h("optgroup", { label: "⚠ Fits, but too small for reliable data analysis" }, ...small.map(opt)),
+    big.length && h("optgroup", { label: "🔴 Too large for this PC" }, ...big.map(opt)),
+  ].filter(Boolean));
+  if (!list.length) sel.replaceChildren(h("option", { value: "" }, "All listed models are installed"));
+  sel.value = keep && list.some((m) => m.name === keep) ? keep : rec?.name || list[0]?.name || "";
+  renderPullNote();
+}
+
+function renderPullButton() {
+  const custom = $("#ollama-pull-custom").value.trim(), m = pullList().find((x) => x.name === $("#ollama-pull-model").value);
+  const btn = $("#ollama-pull-btn");
+  btn.textContent = custom ? `⬇ Download ${custom}` : m ? `⬇ Download ${m.name} (${m.size_gb} GB)` : "⬇ Download";
+  btn.classList.toggle("warn-btn", !custom && m?.rating === "red");
+  btn.title = !custom && m?.rating === "red" ? "This model is too large for this PC: it may not run, or run very slowly." : "";
+}
+
+function renderPullNote() {
+  renderPullButton();
+  const note = $("#ollama-pull-note"), m = pullList().find((x) => x.name === $("#ollama-pull-model").value);
+  if (catalogRefreshing) { note.replaceChildren(h("span", { class: "spinner" }), "Checking the Ollama library for current sizes…"); return; }
+  if (!m) { note.textContent = ""; return; }
+  const when = state.ollamaCatalog?.checked_at;
+  note.replaceChildren(
+    h("b", {}, `${DOT[m.rating]} ${m.name}`), ` (${m.family}): ${m.note}.`, h("br"),
+    `${m.size_gb} GB download, needs ~${m.need} GB memory · ${RATING_TEXT[m.rating].replace("device", "PC")} · `,
+    h("span", { class: `fit-${m.fit}` }, FIT_TEXT[m.fit]),
+    m.name === state.ollamaRec ? h("span", { class: "rec-tag" }, " · ⭐ Recommended") : "",
+    h("br"),
+    h("span", { class: "muted" }, when ? `Sizes checked live ${new Date(when).toLocaleDateString(undefined, { month: "short", day: "numeric" })}.` : "Approximate sizes · ↻ checks them live."));
 }
 
 async function pullOllamaModel() {
@@ -631,6 +679,7 @@ async function pullOllamaModel() {
     if (last.status !== "success") throw new Error("The download stopped before finishing. Click Download to resume.");
     box.replaceChildren(h("span", { class: "ready" }, `✓ ${name} downloaded`));
     $("#ollama-pull-custom").value = "";
+    renderPullButton();
     selectProvider("ollama");
     await loadOllamaModels(name.includes(":") ? name : `${name}:latest`);
   } catch (e) {
@@ -739,6 +788,13 @@ function wireBrainModal() {
   wireBrowserPicker();
   $("#ollama-model").addEventListener("change", renderModelReq);
   $("#ollama-pull-btn").addEventListener("click", () => { selectProvider("ollama"); pullOllamaModel(); });
+  $("#ollama-pull-model").addEventListener("change", renderPullNote);
+  $("#ollama-pull-custom").addEventListener("input", renderPullButton);
+  $("#ollama-catalog-refresh").addEventListener("click", () => {
+    selectProvider("ollama");
+    loadOllamaModels($("#ollama-model").value);
+    loadOllamaCatalog(true);
+  });
   ["gemini", "anthropic"].forEach((p) => {
     let t;
     $(`#${p}-key`).addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => loadCloudModels(p), 700); });

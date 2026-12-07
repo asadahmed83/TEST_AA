@@ -20,6 +20,7 @@ import httpx
 from .brain import Brain, BrainError, build_brain, get_brain
 from .brain import anthropic_brain, gemini_brain
 from .brain.browser_brain import NeedCompletion
+from .brain import ollama_catalog
 from .brain.ollama_brain import list_models
 from .config import get_settings
 from .sources import SUPPORTED_EXTENSIONS
@@ -136,6 +137,13 @@ def ollama_models():
         return {"reachable": True, "url": url, "models": list_models(url)}
     except (httpx.HTTPError, ValueError, KeyError) as e:
         return {"reachable": False, "url": url, "models": [], "error": str(e)}
+
+
+@app.get("/api/brain/ollama-catalog")
+def ollama_catalog_list(refresh: bool = False):
+    """Models offered for download, with their data-analysis fit. refresh=1 re-checks sizes live."""
+    d = get_settings().data_dir
+    return ollama_catalog.refresh(d) if refresh else ollama_catalog.catalog(d)
 
 
 @app.post("/api/brain/ollama-pull")

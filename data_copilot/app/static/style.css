@@ -347,3 +347,9 @@ body, .sidebar, .card, .modal-card, .btn, .chip { transition: background-color .
 .head-col > span:first-child { display: flex; gap: 8px; align-items: center; }
 .ollama-stack { max-width: 66%; }
 .ollama-stack .ollama-chip { padding: 3px 10px; }
+.fit-great { color: var(--good); font-weight: 600; }
+.fit-weak { color: #b45309; font-weight: 600; }
+[data-theme="dark"] .fit-weak { color: #fbbf24; }
+#ollama-pull-note { margin-top: 6px; }
+.pull-btn { display: block; width: 100%; margin-top: 8px; }
+.pull-btn.warn-btn { background: #b45309; border-color: #b45309; }
