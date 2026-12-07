@@ -5,6 +5,8 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Adjust specs** button in the brain picker's device line: a pill with a ⚙ icon (turns ✓ **Done** while the
+  settings are open), replacing the small underlined link. Local Ollama shows the same green **Free** badge as Browser AI.
 - **Remove Browser AI models:** a downloaded model shows **🗑 Remove from this device**, which deletes it from
   the browser and frees its disk space (after a confirmation that says how much). Removing the deployed model
   stops it and frees its GPU memory first; if it was the chosen AI brain, the brain button flags it. The model

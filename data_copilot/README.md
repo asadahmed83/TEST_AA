@@ -48,7 +48,7 @@ python -m app        # http://localhost:8002, auto-reloads on code changes
 ## Choosing the brain (in the app)
 
 Click the **AI Brain** button in the sidebar (it opens automatically on first visit) and tick one.
-The top line shows **your device** (GPU and RAM, estimated; click *Adjust* to correct it) and every model
+The top line shows **your device** (GPU and RAM, estimated; click *Adjust specs* to correct it) and every model
 is rated for it: 🟢 runs great · 🟡 OK, slower · 🔴 too large for this device.
 
 | Option | What to enter |

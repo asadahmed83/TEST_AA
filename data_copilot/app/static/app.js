@@ -679,7 +679,12 @@ function wireBrainModal() {
     i.type = i.type === "password" ? "text" : "password";
     b.textContent = i.type === "password" ? "Show" : "Hide";
   }));
-  $("#device-adjust-btn").addEventListener("click", () => $("#device-adjust").classList.toggle("hidden"));
+  $("#device-adjust-btn").addEventListener("click", (e) => {
+    const open = $("#device-adjust").classList.toggle("hidden") === false;
+    e.currentTarget.setAttribute("aria-expanded", String(open));
+    $(".adj-txt", e.currentTarget).textContent = open ? "Done" : "Adjust specs";
+    $(".adj-ico", e.currentTarget).textContent = open ? "✓" : "⚙";
+  });
   ["#hw-gpu", "#hw-vram", "#hw-ram"].forEach((s) => $(s).addEventListener("change", onDeviceChange));
   $("#browser-model").addEventListener("change", renderBrowserCard);
   wireBrowserPicker();
