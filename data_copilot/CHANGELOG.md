@@ -5,6 +5,9 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Dark theme by default:** the app now opens in dark mode for everyone, whatever the system setting. If you
+  switch to light with the theme button, that choice is remembered.
+
 - **Logo:** the planet in the Data Orbit logo now has a deep-blue infinity symbol (∞) on it, in both the light
   and dark logos (also the browser tab icon).
 
