@@ -336,14 +336,11 @@ body, .sidebar, .card, .modal-card, .btn, .chip { transition: background-color .
 .ollama-stack { margin-left: auto; display: flex; flex-direction: column; align-items: stretch; gap: 5px; max-width: 58%; }
 .ollama-stack .ollama-chip { margin-left: 0; white-space: normal; text-align: left; border-radius: 10px; padding: 4px 10px; line-height: 1.3; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .ollama-chip small { display: block; font-size: 10.5px; font-weight: 400; opacity: .85; }
-.ollama-chip.warn { color: var(--ink); background: color-mix(in srgb, var(--ink-2) 10%, transparent); border: 1px solid var(--line); }
-.ollama-chip.warn:hover { border-color: var(--accent); }
-.ollama-chip.waiting { color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); cursor: default; }
-.ollama-chip.waiting .spinner { width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
-.ollama-stack .linkish.small { align-self: flex-end; font-size: 11px; }
+.ollama-chip.warn { color: var(--ink); background: color-mix(in srgb, var(--ink-2) 10%, transparent); border: 1px solid var(--line); cursor: default; }
+.ollama-chip.warn small { font-size: 11px; opacity: .9; }
 .brain-opt[data-p="ollama"] .opt-head { align-items: flex-start; flex-wrap: nowrap; }
 .brain-opt[data-p="ollama"] .opt-head > input { margin-top: 3px; }
-.head-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.head-col { display: flex; flex-direction: column; gap: 2px; min-width: 175px; }
 .head-col > span:first-child { display: flex; gap: 8px; align-items: center; }
 .ollama-stack { max-width: 66%; }
 .ollama-stack .ollama-chip { padding: 3px 10px; }

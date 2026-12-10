@@ -538,50 +538,47 @@ async function loadOllamaModels(wanted) {
   if (state.ollamaCatalog) renderPullOptions(); else loadOllamaCatalog();
 }
 
-// Top-right of the Ollama card: is Ollama there? (null = still checking, "waiting" = user is starting it)
+// Top-right of the Ollama card: is Ollama there? (null = still checking)
+// A web page can't search the computer or start programs, so we tell the user how to find Ollama,
+// then quietly keep checking while the Brain window is open: the chip turns green once Ollama starts.
+const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
+const FIND_OLLAMA = IS_MAC
+  ? "Press ⌘\u00a0+\u00a0Space, search for “Ollama” and open it."
+  : "Click 🔍 on the taskbar or press Windows\u00a0key\u00a0+\u00a0S, search for “Ollama” and open it.";
 let ollamaWait = null;
 function renderOllamaChip(found) {
   const old = $("#ollama-chip");
   let chip;
   if (found === null) chip = h("span", { class: "ollama-chip checking" }, "Checking for Ollama…");
   else if (found === true) chip = h("span", { class: "ollama-chip ok", title: "Ollama is running on this computer" }, "✓ Ollama is installed");
-  else if (found === "waiting") chip = h("span", { class: "ollama-stack" },
-    h("span", { class: "ollama-chip waiting" }, h("span", { class: "spinner" }), "Looking for Ollama…",
-      h("small", {}, "Open the Ollama app (Start menu / Applications). This updates by itself when it starts.")),
-    h("button", { type: "button", class: "linkish small", onclick: stopOllamaWait }, "Stop looking"));
   else chip = h("span", { class: "ollama-stack" },
-    h("button", { type: "button", class: "ollama-chip warn", onclick: waitForOllama,
-      title: "Open the Ollama app on this computer, and the app will pick it up within a few seconds." },
-      "⚠ Ollama is either not installed or closed", h("small", {}, "(Click here to try running Ollama)")),
+    h("span", { class: "ollama-chip warn", title: "This updates by itself as soon as Ollama starts." },
+      "⚠ Ollama is either not installed or closed", h("small", {}, FIND_OLLAMA)),
     h("a", { class: "ollama-chip missing", href: "https://ollama.com/download", target: "_blank", rel: "noopener",
       title: "Free download for Windows, Mac and Linux" },
       "⬇ Click here to install Ollama", h("small", {}, "(this will update and run Ollama if it already exists on the system)")));
   chip.id = "ollama-chip";
   old.replaceWith(chip);
+  if (found === false) watchForOllama(); else stopOllamaWait();
 }
 
-// A web page can't start programs, so "try running" = ask the user to open Ollama, then watch for it.
-function waitForOllama(e) {
-  e?.preventDefault();
-  stopOllamaWait(null, true);
-  renderOllamaChip("waiting");
-  const until = Date.now() + 90_000;
+// While Ollama isn't found and the Brain window is open, check every few seconds.
+function watchForOllama() {
+  if (ollamaWait) return;
   const tick = async () => {
+    if ($("#brain-modal").classList.contains("hidden")) { ollamaWait = null; return; }
     let r = {};
     try { r = await api("/api/brain/ollama-models"); } catch { /* keep looking */ }
+    if (!ollamaWait) return; // stopped meanwhile
     if (r.reachable) { ollamaWait = null; toast("Found Ollama ✓"); loadOllamaModels($("#ollama-model").value); return; }
-    if (Date.now() > until) { ollamaWait = null; renderOllamaChip(false); toast("Still can't find Ollama. If it isn't installed, use “Click here to install Ollama”.", true); return; }
-    ollamaWait = setTimeout(tick, 2500);
+    ollamaWait = setTimeout(tick, 3000);
   };
-  ollamaWait = setTimeout(tick, 1500);
+  ollamaWait = setTimeout(tick, 3000);
 }
 
-function stopOllamaWait(e, silent = false) {
-  e?.preventDefault();
+function stopOllamaWait() {
   if (ollamaWait) clearTimeout(ollamaWait);
-  const was = ollamaWait;
   ollamaWait = null;
-  if (was && !silent) renderOllamaChip(false);
 }
 
 function renderOllamaOptions(wanted) {
@@ -764,7 +761,7 @@ function renderModelReq() {
 }
 
 function closeBrainModal() {
-  stopOllamaWait(null, true);
+  stopOllamaWait();
   $("#brain-modal").classList.add("hidden");
 }
 

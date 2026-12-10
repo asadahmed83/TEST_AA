@@ -23,8 +23,9 @@ load at any time. See **Working with versions** below.
   re-checks sizes live against the Ollama registry and re-scans installed models. New API:
   `GET /api/brain/ollama-catalog[?refresh=1]`.
 - **Ollama status chip** in the top-right of the Local Ollama card: green **✓ Ollama is installed** when the app
-  finds Ollama. When it doesn't: **⚠ Ollama is either not installed or closed** (click to try running it: the app
-  asks you to open Ollama and watches for it for 90 s, switching to installed as soon as it starts) and
+  finds Ollama. When it doesn't: **⚠ Ollama is either not installed or closed** (tells you how to find
+  it: 🔍 on the taskbar or Windows key + S, or ⌘ + Space on a Mac, then search "Ollama"; a web page can't start
+  programs itself. While the Brain window is open the app checks every 3 s and turns green once Ollama starts) and
   **⬇ Click here to install Ollama** (ollama.com/download; the installer also updates and starts an existing Ollama).
 - **Adjust specs** button in the brain picker's device line: a pill with a ⚙ icon (turns ✓ **Done** while the
   settings are open), replacing the small underlined link. Local Ollama shows the same green **Free** badge as Browser AI.
