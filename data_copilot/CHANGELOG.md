@@ -3,7 +3,9 @@
 Versions are git tags (`data-copilot-v1.0.0`, …). Each one is a fixed snapshot you can
 load at any time. See **Working with versions** below.
 
-## Unreleased (after v1.0.0)
+## v2.0.0 (2026-12-10): Data Orbit
+
+Saved as the git tag `data-copilot-v2.0.0` (see *Working with versions* at the bottom).
 
 - **Dark theme by default:** the app now opens in dark mode for everyone, whatever the system setting. If you
   switch to light with the theme button, that choice is remembered.
@@ -144,14 +146,16 @@ git fetch --tags
 git tag -l "data-copilot-v*"
 ```
 
-Look at or run v1 exactly as it was (read-only snapshot):
+Look at or run a saved version exactly as it was (read-only snapshot), e.g. v2:
 ```bash
-git checkout data-copilot-v1.0.0
+git checkout data-copilot-v2.0.0
 ```
+To run it, open a terminal in `data_copilot` and run `docker compose up --build`. Don't use the .bat here:
+its `git pull` step stops with an error on a snapshot, because you're not on a branch.
 
-Start new work from v1 (a fresh branch based on the snapshot):
+Start new work from v2 (a fresh branch based on the snapshot):
 ```bash
-git checkout -b my-new-idea data-copilot-v1.0.0
+git checkout -b my-new-idea data-copilot-v2.0.0
 ```
 
 Go back to the latest code:
@@ -159,7 +163,7 @@ Go back to the latest code:
 git checkout claude/affectionate-brown-hojdih
 ```
 
-Compare what changed since v1:
+Compare what changed since v2:
 ```bash
-git diff data-copilot-v1.0.0 -- data_copilot
+git diff data-copilot-v2.0.0 -- data_copilot
 ```
