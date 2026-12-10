@@ -8,12 +8,12 @@ load at any time. See **Working with versions** below.
 - **Browser AI: "make sure it runs on the GPU" panel.** Shows which graphics chip the browser is really using
   (the same WebGPU adapter WebLLM runs on): ✓ a graphics card, ⚠ built-in graphics, or ⚠ none (graphics
   acceleration off). Says Google Chrome is the preferred browser (Edge works too). Steps for Chrome and Edge:
-  turn on graphics acceleration (`chrome://settings/system` / `edge://settings/system`, with copy buttons since
+  turn on graphics acceleration (`chrome://settings/system` / `edge://settings/system/manageSystem#GraphicsAcceleration&1`, with copy buttons since
   pages can't open those links), set the browser to *High performance* in Windows' Graphics settings, restart
   the browser fully (including from the hidden taskbar icons), or the computer if needed, check
   `chrome://gpu` / `edge://gpu` for *WebGPU: Hardware accelerated*, then watch the GPU graph rise in Task Manager
   while a question runs (Activity Monitor's GPU History on a Mac).
-  Hovering `chrome://settings/system` (or the ⓘ in front of it) shows a screenshot of the Chrome setting to switch on.
+  Hovering either settings link (or the ⓘ in front of it) shows a screenshot of the Chrome / Edge setting to switch on.
 
 ## v2.0.0 (2026-12-10): Data Orbit
 

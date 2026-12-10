@@ -378,3 +378,8 @@ body, .sidebar, .card, .modal-card, .btn, .chip { transition: background-color .
 .shot-pop.on { display: block; }
 .shot-pop img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .shot-pop .shot-cap { margin-top: 6px; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+.browser-links { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; }
+.browser-links > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.browser-links .bl-name { flex: none; width: 52px; color: var(--ink-2); }
+.browser-links .shot-wrap { min-width: 0; }
+.code-copy { overflow-wrap: anywhere; text-align: left; }

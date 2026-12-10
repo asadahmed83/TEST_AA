@@ -425,7 +425,10 @@ function renderGpuHelp(hw) {
   const code = (txt) => h("button", { type: "button", class: "code-copy", title: "Copy (browsers don't let pages open this link)",
     onclick: async () => { try { await navigator.clipboard.writeText(txt); toast(`Copied ${txt}. Paste it in the address bar.`); } catch { toast(`Type ${txt} in the address bar.`); } } }, txt, " ⧉");
   // Hovering a link (or the ⓘ next to it) shows a screenshot of the setting, where we have one.
-  const SHOTS = { "chrome://settings/system": ["/static/help/chrome-settings-system.png", "Chrome settings → System: switch on “Use graphics acceleration when available”"] };
+  const SHOTS = {
+    "chrome://settings/system": ["/static/help/chrome-settings-system.png", "Chrome settings → System: switch on “Use graphics acceleration when available”"],
+    "edge://settings/system/manageSystem#GraphicsAcceleration&1": ["/static/help/edge-settings-system.png", "Edge settings → System and performance → System: switch on “Use graphics acceleration when available”"],
+  };
   const withShot = (txt) => {
     const shot = SHOTS[txt], btn = code(txt);
     if (!shot) return btn;
@@ -439,19 +442,22 @@ function renderGpuHelp(hw) {
     });
     return wrap;
   };
-  const both = (path) => [h("span", { class: "nowrap" }, "Chrome: ", withShot(`chrome://${path}`)), " · ", h("span", { class: "nowrap" }, "Edge: ", withShot(`edge://${path}`))];
+  const both = (chrome, edge) => [h("span", { class: "browser-links" },
+    h("span", {}, h("span", { class: "bl-name" }, "Chrome:"), withShot(chrome)), h("span", {}, h("span", { class: "bl-name" }, "Edge:"), withShot(edge)))];
+  const ACCEL = ["chrome://settings/system", "edge://settings/system/manageSystem#GraphicsAcceleration&1"];
+  const GPU_PAGE = ["chrome://gpu", "edge://gpu"];
   const steps = IS_MAC
-    ? [h("li", {}, h("b", {}, "Turn on graphics acceleration: "), "open ", ...both("settings/system"), ", switch on ", h("i", {}, "Use graphics acceleration when available"), " and click Relaunch."),
-       h("li", {}, h("b", {}, "Check it: "), "open ", ...both("gpu"), ". Next to ", h("i", {}, "WebGPU"), " it should say ", h("i", {}, "Hardware accelerated"), "."),
+    ? [h("li", {}, h("b", {}, "Turn on graphics acceleration: "), "open", ...both(...ACCEL), "switch on ", h("i", {}, "Use graphics acceleration when available"), " and click Relaunch."),
+       h("li", {}, h("b", {}, "Check it: "), "open", ...both(...GPU_PAGE), "Next to ", h("i", {}, "WebGPU"), " it should say ", h("i", {}, "Hardware accelerated"), "."),
        h("li", {}, h("b", {}, "Watch it work: "), "open Activity Monitor → Window → GPU History, then ask a question. The GPU graph should jump up. If not, quit the browser fully (⌘ + Q) and open it again, or restart the Mac.")]
-    : [h("li", {}, h("b", {}, "Turn on graphics acceleration: "), "open ", ...both("settings/system"), ", switch on ", h("i", {}, "Use graphics acceleration when available"), " and click Relaunch."),
+    : [h("li", {}, h("b", {}, "Turn on graphics acceleration: "), "open", ...both(...ACCEL), "switch on ", h("i", {}, "Use graphics acceleration when available"), " and click Relaunch."),
        h("li", {}, h("b", {}, "Tell Windows to use the graphics card: "), "Windows Settings → System → Display → Graphics. Find ",
          h("i", {}, "Google Chrome"), " (or ", h("i", {}, "Microsoft Edge"), "; if it's not listed, add it), set it to ",
          h("b", {}, "High performance"), " (your NVIDIA / AMD card) and save."),
        h("li", {}, h("b", {}, "Restart so the new settings take effect: "), "close ", h("b", {}, "every"),
          " browser window. Chrome and Edge can keep running in the background, so also check the taskbar's hidden icons (^ next to the clock): if the browser is there, right-click it → ",
          h("i", {}, "Exit"), ". Then open the browser again. Still not on the graphics card? ", h("b", {}, "Restart the computer"), " and check again."),
-       h("li", {}, h("b", {}, "Check it: "), "open ", ...both("gpu"), ". Next to ", h("i", {}, "WebGPU"), " it should say ", h("i", {}, "Hardware accelerated"), ". The line above (", h("i", {}, "This browser is using…"), ") should now name your graphics card."),
+       h("li", {}, h("b", {}, "Check it: "), "open", ...both(...GPU_PAGE), "Next to ", h("i", {}, "WebGPU"), " it should say ", h("i", {}, "Hardware accelerated"), ". The line above (", h("i", {}, "This browser is using…"), ") should now name your graphics card."),
        h("li", {}, h("b", {}, "Watch it work: "), "press ", h("b", {}, "Ctrl + Shift + Esc"), " (Task Manager) → ", h("b", {}, "Performance"),
          " → click your graphics card (", h("i", {}, "GPU 1 – NVIDIA…"), "), then ask a question here. The GPU graph should jump up (if not, switch one of the small graphs to ",
          h("i", {}, "Compute"), " or ", h("i", {}, "Cuda"), "). If the ", h("b", {}, "CPU"), " shoots to 100% while the GPU stays flat, the browser isn't using the graphics card.")];
