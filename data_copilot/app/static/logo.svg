@@ -8,5 +8,6 @@
   <rect width="40" height="40" rx="11" fill="url(#g)"/>
   <ellipse cx="20" cy="20" rx="12.5" ry="6.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" transform="rotate(-30 20 20)"/>
   <circle cx="20" cy="20" r="5.5" fill="#fff"/>
+  <path d="M20 20C22.255 16.895 24.428 17.815 24.1 20C24.428 22.185 22.255 23.105 20 20C17.745 16.895 15.572 17.815 15.9 20C15.572 22.185 17.745 23.105 20 20Z" fill="none" stroke="#1E40AF" stroke-width="1.5" stroke-linejoin="round"/>
   <circle cx="26.2" cy="11.6" r="3.1" fill="#fff"/>
 </svg>

@@ -5,6 +5,9 @@ load at any time. See **Working with versions** below.
 
 ## Unreleased (after v1.0.0)
 
+- **Logo:** the planet in the Data Orbit logo now has a deep-blue infinity symbol (∞) on it, in both the light
+  and dark logos (also the browser tab icon).
+
 - **Gemini key links:** the Gemini card now offers "Set up a Free Gemini API Key" and "Set up a Paid Gemini
   API Key for faster performance" (Google's billing page, which lifts the free tier's rate limits).
 
