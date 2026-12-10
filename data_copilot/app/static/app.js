@@ -404,11 +404,14 @@ function renderGpuHelp(hw) {
   const steps = IS_MAC
     ? [h("li", {}, h("b", {}, "Turn on graphics acceleration: "), "open ", ...both("settings/system"), ", switch on ", h("i", {}, "Use graphics acceleration when available"), " and click Relaunch."),
        h("li", {}, h("b", {}, "Check it: "), "open ", ...both("gpu"), ". Next to ", h("i", {}, "WebGPU"), " it should say ", h("i", {}, "Hardware accelerated"), "."),
-       h("li", {}, h("b", {}, "Watch it work: "), "open Activity Monitor → Window → GPU History, then ask a question. The GPU graph should jump up.")]
+       h("li", {}, h("b", {}, "Watch it work: "), "open Activity Monitor → Window → GPU History, then ask a question. The GPU graph should jump up. If not, quit the browser fully (⌘ + Q) and open it again, or restart the Mac.")]
     : [h("li", {}, h("b", {}, "Turn on graphics acceleration: "), "open ", ...both("settings/system"), ", switch on ", h("i", {}, "Use graphics acceleration when available"), " and click Relaunch."),
        h("li", {}, h("b", {}, "Tell Windows to use the graphics card: "), "Windows Settings → System → Display → Graphics. Find ",
          h("i", {}, "Google Chrome"), " (or ", h("i", {}, "Microsoft Edge"), "; if it's not listed, add it), set it to ",
-         h("b", {}, "High performance"), " (your NVIDIA / AMD card) and save. Then close the browser completely and open it again."),
+         h("b", {}, "High performance"), " (your NVIDIA / AMD card) and save."),
+       h("li", {}, h("b", {}, "Restart so the new settings take effect: "), "close ", h("b", {}, "every"),
+         " browser window. Chrome and Edge can keep running in the background, so also check the taskbar's hidden icons (^ next to the clock): if the browser is there, right-click it → ",
+         h("i", {}, "Exit"), ". Then open the browser again. Still not on the graphics card? ", h("b", {}, "Restart the computer"), " and check again."),
        h("li", {}, h("b", {}, "Check it: "), "open ", ...both("gpu"), ". Next to ", h("i", {}, "WebGPU"), " it should say ", h("i", {}, "Hardware accelerated"), ". The line above (", h("i", {}, "This browser is using…"), ") should now name your graphics card."),
        h("li", {}, h("b", {}, "Watch it work: "), "press ", h("b", {}, "Ctrl + Shift + Esc"), " (Task Manager) → ", h("b", {}, "Performance"),
          " → click your graphics card (", h("i", {}, "GPU 1 – NVIDIA…"), "), then ask a question here. The GPU graph should jump up (if not, switch one of the small graphs to ",

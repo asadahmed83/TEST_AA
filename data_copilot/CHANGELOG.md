@@ -9,7 +9,8 @@ load at any time. See **Working with versions** below.
   (the same WebGPU adapter WebLLM runs on): ✓ a graphics card, ⚠ built-in graphics, or ⚠ none (graphics
   acceleration off). Says Google Chrome is the preferred browser (Edge works too). Steps for Chrome and Edge:
   turn on graphics acceleration (`chrome://settings/system` / `edge://settings/system`, with copy buttons since
-  pages can't open those links), set the browser to *High performance* in Windows' Graphics settings, check
+  pages can't open those links), set the browser to *High performance* in Windows' Graphics settings, restart
+  the browser fully (including from the hidden taskbar icons), or the computer if needed, check
   `chrome://gpu` / `edge://gpu` for *WebGPU: Hardware accelerated*, then watch the GPU graph rise in Task Manager
   while a question runs (Activity Monitor's GPU History on a Mac).
 
