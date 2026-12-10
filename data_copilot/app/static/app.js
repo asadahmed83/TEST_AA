@@ -98,6 +98,11 @@ const PROVIDER_LABEL = { browser: "Browser AI", ollama: "Local Ollama", gemini: 
 const DOT = { green: "🟢", yellow: "🟡", red: "🔴" };
 const RATING_TEXT = { green: "runs great on this device", yellow: "OK on this device, but slower", red: "too large for this device" };
 const GEMINI_KEY_URL = "https://aistudio.google.com/apikey";
+const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
+const UA_BRANDS = (navigator.userAgentData?.brands || []).map((b) => b.brand);
+const BROWSER = /Edg\//.test(navigator.userAgent) || UA_BRANDS.includes("Microsoft Edge") ? "edge"
+  : UA_BRANDS.includes("Google Chrome") || (/Chrome\//.test(navigator.userAgent) && !/OPR\/|Brave|Vivaldi/.test(navigator.userAgent) && !UA_BRANDS.some((b) => /Brave|Opera|Vivaldi/.test(b))) ? "chrome"
+  : /Firefox\//.test(navigator.userAgent) ? "firefox" : /Safari\//.test(navigator.userAgent) ? "safari" : "other";
 
 function loadBrainCfg() {
   try { return JSON.parse(localStorage.getItem(BRAIN_STORE)) || {}; } catch { return {}; }
@@ -375,8 +380,50 @@ async function refreshBrowserCached() {
   if ([...baiCached].sort().join() !== before) { fillBrowserOptions(); renderBrowserCard(); }
 }
 
+// "Is Browser AI on the graphics card?" WebLLM runs on the same WebGPU adapter we detect, so its name
+// tells the user what the browser is really using. Then: steps for Chrome / Edge, and a Task Manager test.
+let gpuHelpKey = "";
+function renderGpuHelp(hw) {
+  const box = $("#bai-gpu"), key = `${hw.gpu}|${hw.gpuName}|${hw.webgpu}`;
+  if (gpuHelpKey === key) return; // keep the open/closed state of the steps
+  gpuHelpKey = key;
+  const VENDOR = { nvidia: "NVIDIA", amd: "AMD", intel: "Intel", apple: "Apple", qualcomm: "Qualcomm", arm: "Arm" };
+  const name = (hw.gpuName || "graphics").split(" ")
+    .map((w) => VENDOR[w] || (w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(" ");
+  const status = !hw.webgpu
+    ? ["warn", "⚠ This browser isn't using a graphics card right now. ", "Graphics acceleration may be off: follow step 1 below."]
+    : hw.gpu === "dedicated" ? ["ok", "✓ This browser is using your graphics card: ", h("b", {}, name), "."]
+    : hw.gpu === "apple" ? ["ok", "✓ This browser is using the Apple Silicon GPU: ", h("b", {}, name), ". Macs pick it automatically."]
+    : ["warn", "⚠ This browser is using built-in graphics: ", h("b", {}, name), ". If this computer also has an NVIDIA or AMD graphics card, follow the steps below. It's usually several times faster."];
+  const browserLine = BROWSER === "chrome" ? ["🌐 ", h("b", {}, "Google Chrome is the preferred browser"), " for Browser AI. You're using it ✓"]
+    : BROWSER === "edge" ? ["🌐 ", h("b", {}, "Google Chrome is the preferred browser"), " for Browser AI. Edge works too (same engine as Chrome)."]
+    : ["🌐 ", h("b", {}, "Google Chrome is the preferred browser"), " for Browser AI. For the best speed, open this app in Chrome."];
+  const code = (txt) => h("button", { type: "button", class: "code-copy", title: "Copy (browsers don't let pages open this link)",
+    onclick: async () => { try { await navigator.clipboard.writeText(txt); toast(`Copied ${txt}. Paste it in the address bar.`); } catch { toast(`Type ${txt} in the address bar.`); } } }, txt, " ⧉");
+  const both = (path) => [h("span", { class: "nowrap" }, "Chrome: ", code(`chrome://${path}`)), " · ", h("span", { class: "nowrap" }, "Edge: ", code(`edge://${path}`))];
+  const steps = IS_MAC
+    ? [h("li", {}, h("b", {}, "Turn on graphics acceleration: "), "open ", ...both("settings/system"), ", switch on ", h("i", {}, "Use graphics acceleration when available"), " and click Relaunch."),
+       h("li", {}, h("b", {}, "Check it: "), "open ", ...both("gpu"), ". Next to ", h("i", {}, "WebGPU"), " it should say ", h("i", {}, "Hardware accelerated"), "."),
+       h("li", {}, h("b", {}, "Watch it work: "), "open Activity Monitor → Window → GPU History, then ask a question. The GPU graph should jump up.")]
+    : [h("li", {}, h("b", {}, "Turn on graphics acceleration: "), "open ", ...both("settings/system"), ", switch on ", h("i", {}, "Use graphics acceleration when available"), " and click Relaunch."),
+       h("li", {}, h("b", {}, "Tell Windows to use the graphics card: "), "Windows Settings → System → Display → Graphics. Find ",
+         h("i", {}, "Google Chrome"), " (or ", h("i", {}, "Microsoft Edge"), "; if it's not listed, add it), set it to ",
+         h("b", {}, "High performance"), " (your NVIDIA / AMD card) and save. Then close the browser completely and open it again."),
+       h("li", {}, h("b", {}, "Check it: "), "open ", ...both("gpu"), ". Next to ", h("i", {}, "WebGPU"), " it should say ", h("i", {}, "Hardware accelerated"), ". The line above (", h("i", {}, "This browser is using…"), ") should now name your graphics card."),
+       h("li", {}, h("b", {}, "Watch it work: "), "press ", h("b", {}, "Ctrl + Shift + Esc"), " (Task Manager) → ", h("b", {}, "Performance"),
+         " → click your graphics card (", h("i", {}, "GPU 1 – NVIDIA…"), "), then ask a question here. The GPU graph should jump up (if not, switch one of the small graphs to ",
+         h("i", {}, "Compute"), " or ", h("i", {}, "Cuda"), "). If the ", h("b", {}, "CPU"), " shoots to 100% while the GPU stays flat, the browser isn't using the graphics card.")];
+  const [cls, ...msg] = status;
+  const details = h("details", { class: "gpu-steps" }, h("summary", {}, "How to make sure it runs on the GPU"), h("ol", {}, ...steps));
+  details.open = true;
+  box.className = `gpu-box small ${cls}`;
+  box.replaceChildren(h("div", { class: "gpu-title" }, "⚡ Browser AI is much faster on a graphics card (GPU)"),
+    h("div", { class: "gpu-status" }, ...msg), h("div", {}, ...browserLine), details);
+}
+
 async function renderBrowserCard() {
   const hw = state.hw || {}, note = $("#browser-note"), box = $("#bai-status"), warn = $("#bai-warn");
+  renderGpuHelp(hw);
   const m = BrowserAI.models().find((x) => x.id === $("#browser-model").value);
   const allRed = BrowserAI.models().every((x) => x.rating === "red");
   warn.classList.toggle("hidden", hw.webgpu && !allRed);
@@ -541,7 +588,6 @@ async function loadOllamaModels(wanted) {
 // Top-right of the Ollama card: is Ollama there? (null = still checking)
 // A web page can't search the computer or start programs, so we tell the user how to find Ollama,
 // then quietly keep checking while the Brain window is open: the chip turns green once Ollama starts.
-const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
 const FIND_OLLAMA = IS_MAC
   ? "Press ⌘\u00a0+\u00a0Space, search for “Ollama” and open it."
   : "Click 🔍 on the taskbar or press Windows\u00a0key\u00a0+\u00a0S, search for “Ollama” and open it.";
