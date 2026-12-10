@@ -380,6 +380,30 @@ async function refreshBrowserCached() {
   if ([...baiCached].sort().join() !== before) { fillBrowserOptions(); renderBrowserCard(); }
 }
 
+// One floating screenshot popover, placed next to whatever is hovered and kept inside the window.
+function showShot(anchor, [src, caption]) {
+  let pop = $("#shot-pop");
+  if (!pop) {
+    pop = h("div", { id: "shot-pop", class: "shot-pop", role: "tooltip" }, h("img", { alt: "" }), h("div", { class: "shot-cap" }));
+    document.body.append(pop);
+  }
+  const img = pop.querySelector("img");
+  if (img.getAttribute("src") !== src) img.src = src;
+  img.alt = caption;
+  pop.querySelector(".shot-cap").textContent = caption;
+  pop.classList.add("on");
+  const place = () => {
+    const a = anchor.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight, m = 8;
+    const left = Math.min(Math.max(m, a.left + a.width / 2 - w / 2), innerWidth - w - m);
+    const below = a.bottom + m + ht <= innerHeight;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${below ? a.bottom + m : Math.max(m, a.top - m - ht)}px`;
+  };
+  place();
+  if (!img.complete) img.onload = place;
+}
+function hideShot() { $("#shot-pop")?.classList.remove("on"); }
+
 // "Is Browser AI on the graphics card?" WebLLM runs on the same WebGPU adapter we detect, so its name
 // tells the user what the browser is really using. Then: steps for Chrome / Edge, and a Task Manager test.
 let gpuHelpKey = "";
@@ -400,7 +424,22 @@ function renderGpuHelp(hw) {
     : ["🌐 ", h("b", {}, "Google Chrome is the preferred browser"), " for Browser AI. For the best speed, open this app in Chrome."];
   const code = (txt) => h("button", { type: "button", class: "code-copy", title: "Copy (browsers don't let pages open this link)",
     onclick: async () => { try { await navigator.clipboard.writeText(txt); toast(`Copied ${txt}. Paste it in the address bar.`); } catch { toast(`Type ${txt} in the address bar.`); } } }, txt, " ⧉");
-  const both = (path) => [h("span", { class: "nowrap" }, "Chrome: ", code(`chrome://${path}`)), " · ", h("span", { class: "nowrap" }, "Edge: ", code(`edge://${path}`))];
+  // Hovering a link (or the ⓘ next to it) shows a screenshot of the setting, where we have one.
+  const SHOTS = { "chrome://settings/system": ["/static/help/chrome-settings-system.png", "Chrome settings → System: switch on “Use graphics acceleration when available”"] };
+  const withShot = (txt) => {
+    const shot = SHOTS[txt], btn = code(txt);
+    if (!shot) return btn;
+    const info = h("span", { class: "shot-info", tabindex: "0", role: "img", "aria-label": `What it looks like: ${shot[1]}` }, "ⓘ");
+    const wrap = h("span", { class: "shot-wrap" }, info, btn);
+    [btn, info].forEach((el) => {
+      el.addEventListener("mouseenter", () => showShot(el, shot));
+      el.addEventListener("focus", () => showShot(el, shot));
+      el.addEventListener("mouseleave", hideShot);
+      el.addEventListener("blur", hideShot);
+    });
+    return wrap;
+  };
+  const both = (path) => [h("span", { class: "nowrap" }, "Chrome: ", withShot(`chrome://${path}`)), " · ", h("span", { class: "nowrap" }, "Edge: ", withShot(`edge://${path}`))];
   const steps = IS_MAC
     ? [h("li", {}, h("b", {}, "Turn on graphics acceleration: "), "open ", ...both("settings/system"), ", switch on ", h("i", {}, "Use graphics acceleration when available"), " and click Relaunch."),
        h("li", {}, h("b", {}, "Check it: "), "open ", ...both("gpu"), ". Next to ", h("i", {}, "WebGPU"), " it should say ", h("i", {}, "Hardware accelerated"), "."),
@@ -811,6 +850,7 @@ function renderModelReq() {
 
 function closeBrainModal() {
   stopOllamaWait();
+  hideShot();
   $("#brain-modal").classList.add("hidden");
 }
 

@@ -13,6 +13,7 @@ load at any time. See **Working with versions** below.
   the browser fully (including from the hidden taskbar icons), or the computer if needed, check
   `chrome://gpu` / `edge://gpu` for *WebGPU: Hardware accelerated*, then watch the GPU graph rise in Task Manager
   while a question runs (Activity Monitor's GPU History on a Mac).
+  Hovering `chrome://settings/system` (or the ⓘ in front of it) shows a screenshot of the Chrome setting to switch on.
 
 ## v2.0.0 (2026-12-10): Data Orbit
 
