@@ -3,7 +3,9 @@
 Versions are git tags (`data-copilot-v1.0.0`, …). Each one is a fixed snapshot you can
 load at any time. See **Working with versions** below.
 
-## Unreleased (after v2.0.0)
+## v2.0.0 (2026-12-10): Data Orbit
+
+Saved as the git tag `data-copilot-v2.0.0` (see *Working with versions* at the bottom).
 
 - **Browser AI: "make sure it runs on the GPU" panel.** Shows which graphics chip the browser is really using
   (the same WebGPU adapter WebLLM runs on): ✓ a graphics card, ⚠ built-in graphics, or ⚠ none (graphics
@@ -14,10 +16,6 @@ load at any time. See **Working with versions** below.
   `chrome://gpu` / `edge://gpu` for *WebGPU: Hardware accelerated*, then watch the GPU graph rise in Task Manager
   while a question runs (Activity Monitor's GPU History on a Mac).
   Hovering either settings link (or the ⓘ in front of it) shows a screenshot of the Chrome / Edge setting to switch on.
-
-## v2.0.0 (2026-12-10): Data Orbit
-
-Saved as the git tag `data-copilot-v2.0.0` (see *Working with versions* at the bottom).
 
 - **Dark theme by default:** the app now opens in dark mode for everyone, whatever the system setting. If you
   switch to light with the theme button, that choice is remembered.
